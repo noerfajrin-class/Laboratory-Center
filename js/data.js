@@ -18,7 +18,7 @@ export const JURUSAN = [
     // TODO: ganti dengan nama laboratorium DE yang resmi.
     lab: [
       { id: 'lab-de', nama: 'Laboratorium DE (nama menyusul)', praktikum: [
-        { id: 'desain-pemodelan-produk', nama: 'Desain dan Pemodelan Produk', modul: 'de' } ] },
+        { id: 'cad-basic-modeling', nama: 'CAD Basic Modeling', modul: 'de' } ] },
     ],
   },
   {

@@ -41,7 +41,7 @@ function remah(...item) {
 function dashboard() {
   content.innerHTML = `
     <h1>Laboratorium virtual</h1>
-    <p class="pengantar">Untuk mahasiswa semester 1 yang sedang membangun dasar di jurusannya. Baca konsepnya, amati modelnya, lalu uji pemahamanmu.</p>
+    <p class="pengantar">Untuk mahasiswa tingkat 1 yang sedang membangun dasar di jurusannya. Baca konsepnya, amati modelnya, lalu uji pemahamanmu.</p>
     <p class="pengantar">Pilih jurusan untuk melihat laboratoriumnya. Tanda ${CEK} berarti praktikum sudah bisa diakses.</p>
     <div class="kartu-grid">${JURUSAN.map((j) => {
       const siap = j.lab.flatMap(aktif);

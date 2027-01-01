@@ -1,11 +1,11 @@
 # Laboratory Center
 
-Kerangka laboratorium virtual untuk jurusan AE, DE, ME, dan FE. Dibuat dengan HTML, CSS, JavaScript, dan Three.js, tanpa proses build. Sasarannya mahasiswa semester 1 yang sedang mempelajari konsep dasar di jurusannya.
+Kerangka laboratorium virtual untuk jurusan AE, DE, ME, dan FE. Dibuat dengan HTML, CSS, JavaScript, dan Three.js, tanpa proses build. Sasarannya mahasiswa tingkat 1 yang sedang mempelajari konsep dasar di jurusannya.
 
 | Jurusan | Praktikum yang sudah bisa diakses |
 |---|---|
 | AE | Algoritma dan Pemrograman (percabangan dan perulangan, dengan penelusuran alur) |
-| DE | Desain dan Pemodelan Produk (bentangan balok, pemakaian lembaran, dan ruang kerja dari Halaman Bentuk) |
+| DE | CAD Basic Modeling (bentangan balok, pemakaian lembaran, dan ruang kerja dari Halaman Bentuk) |
 | ME | Kerja Bangku dan Pemesinan Dasar (jangka sorong, mengebor dan mengetap, membubut, mengefrais) |
 | FE | Perancangan Tuangan (ukuran pola, kemiringan, saluran tuang, penambah) |
 
