@@ -13,13 +13,45 @@ export function bacaAngka(teks) {
   return s === '' ? NaN : Number(s);
 }
 
-export function kerangka(wadah, { tujuan, kontrol, tanya, satuan, catatan }) {
+// Tombol topik di atas praktikum. buka(topik, wadahIsi) boleh mengembalikan fungsi pembersih.
+export function pasangTopik(wadah, pengantar, topik, buka) {
+  const bagian = [...new Set(topik.map((t) => t.bagian))];
+  wadah.innerHTML = `
+    <p class="pengantar">${pengantar}</p>
+    <div class="topik">${bagian.map((b) => `<div>${b ? `<span>${b}</span>` : ''}${topik.filter((t) => t.bagian === b).map((t) =>
+      `<button type="button" data-topik="${t.id}" aria-pressed="false">${t.nama}</button>`).join('')}</div>`).join('')}</div>
+    <div class="isi-topik"></div>`;
+  const isi = wadah.querySelector('.isi-topik');
+  let lepas = null;
+  const pilih = (t) => {
+    lepas?.();
+    wadah.querySelectorAll('[data-topik]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.topik === t.id)));
+    lepas = buka(t, isi);
+  };
+  wadah.querySelector('.topik').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-topik]');
+    if (b) pilih(topik.find((t) => t.id === b.dataset.topik));
+  });
+  pilih(topik[0]);
+  return () => lepas?.();
+}
+
+// Topik berisi bacaan, simulasi, lalu latihan: { id, nama, teks, contoh, simulasi(wadah), latihan: [], uji }
+export function topikSimulasi(t, isi) {
+  isi.innerHTML = `<section class="bacaan"><h2>${t.nama}</h2>${t.teks}${t.contoh ? `<details><summary>Lihat contoh hitungan</summary><p>${t.contoh}</p></details>` : ''}</section><div class="simulasi"></div>
+    ${t.latihan ? `<section class="coba"><h2>Latihan</h2><ol>${t.latihan.map((l) => `<li>${l}</li>`).join('')}</ol>${t.uji ? `<p>${t.uji}</p>` : ''}</section>` : ''}`;
+  return t.simulasi(isi.querySelector('.simulasi'));
+}
+
+export function kerangka(wadah, { tujuan, kontrol, tanya, satuan, catatan, datar = false }) {
   wadah.innerHTML = `
     <p class="pengantar">${tujuan}</p>
     <div class="praktikum">
-      <div class="kanvas" role="img" aria-label="Simulasi 3D"><span class="petunjuk-kanvas">Geser untuk memutar, gulir untuk memperbesar</span></div>
+      <div class="kanvas" role="img" aria-label="${datar ? 'Gambar simulasi' : 'Simulasi 3D'}">${datar ? '' : '<span class="petunjuk-kanvas">Geser untuk memutar, gulir untuk memperbesar</span>'}</div>
       <form class="panel" novalidate>${kontrol.map((k) => k.jenis === 'cek'
         ? `<label class="baris-cek"><input type="checkbox" name="${k.id}" ${k.nilai ? 'checked' : ''}> ${k.label}</label>`
+        : k.jenis === 'pilih'
+          ? `<label class="baris"><span>${k.label}</span><select name="${k.id}">${k.opsi.map(([n, x]) => `<option value="${n}"${n === k.nilai ? ' selected' : ''}>${x}</option>`).join('')}</select></label>`
         : `<label class="baris"><span>${k.label}</span><output data-untuk="${k.id}"></output>
            <input type="range" name="${k.id}" min="${k.min}" max="${k.max}" step="${k.langkah}" value="${k.nilai}"></label>`).join('')}
       </form>
@@ -41,7 +73,7 @@ export function kerangka(wadah, { tujuan, kontrol, tanya, satuan, catatan }) {
       for (const k of kontrol) {
         const el = panel.elements[k.id];
         v[k.id] = k.jenis === 'cek' ? el.checked : Number(el.value);
-        if (k.jenis !== 'cek') panel.querySelector(`[data-untuk="${k.id}"]`).textContent = `${angka(v[k.id], 2)} ${k.satuan || ''}`;
+        if (!k.jenis) panel.querySelector(`[data-untuk="${k.id}"]`).textContent = k.rahasia ? '' : `${angka(v[k.id], 2)} ${k.satuan || ''}`;
       }
       return v;
     },
@@ -102,7 +134,7 @@ export function panggung(kanvas, posisi) {
   };
   return {
     scene, gambar, kosongkan, kendali,
-    hapus() { pengamat.disconnect(); kendali.dispose(); kosongkan(scene); renderer.dispose(); },
+    hapus() { pengamat.disconnect(); kendali.dispose(); kosongkan(scene); renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove(); },
   };
 }
 

@@ -1,85 +1,38 @@
-import { THREE, angka, kerangka, panggung, garisTepi } from './umum.js';
-import { bentangan, dekat } from '../hitung.js';
+import { pasangTopik, topikSimulasi } from './umum.js';
+import { pasang as bentangan } from './de-bentangan.js';
 
-const WARNA = { alas: 0x0d9488, panjang: 0xf59e0b, lebar: 0x6366f1, tutup: 0x2dd4bf };
+// Ruang kerja dari Halaman Bentuk, disimpan di modul/bentuk/.
+const ruang = (hash, judul) => (wadah) => {
+  const alamat = `./modul/bentuk/index.html#${hash}`;
+  wadah.innerHTML = `<p class="catatan"><a href="${alamat}" target="_blank" rel="noopener">Buka di layar penuh</a>, terutama jika memakai ponsel.</p>
+    <iframe class="ruang-kerja" src="${alamat}" title="${judul}"></iframe>`;
+  return null;
+};
 
-export function pasang(wadah) {
-  const ui = kerangka(wadah, {
-    tujuan: 'Rancang sebuah balok, bentangkan sisi-sisinya, lalu hitung bahan dan pemakaian lembarannya.',
-    kontrol: [
-      { id: 'p', label: 'Panjang', min: 40, max: 200, langkah: 10, nilai: 100, satuan: 'mm' },
-      { id: 'l', label: 'Lebar', min: 40, max: 200, langkah: 10, nilai: 60, satuan: 'mm' },
-      { id: 't', label: 'Tinggi', min: 20, max: 150, langkah: 10, nilai: 40, satuan: 'mm' },
-      { id: 'tutup', label: 'Balok memakai tutup', jenis: 'cek', nilai: true },
-      { id: 'w', label: 'Lebar lembaran', min: 300, max: 1200, langkah: 50, nilai: 600, satuan: 'mm' },
-      { id: 'h', label: 'Panjang lembaran', min: 300, max: 2400, langkah: 50, nilai: 1200, satuan: 'mm' },
-      { id: 'buka', label: 'Bentangkan', min: 0, max: 100, langkah: 1, nilai: 0, satuan: '%' },
-    ],
-    tanya: 'Berapa luas bahan untuk satu balok dengan ukuran di atas?',
-    satuan: 'mm²',
-    catatan: 'Tebal bahan, sambungan, dan lebar potong belum dihitung. Jumlah per lembar memakai susunan baris sejajar, jadi susunan lain mungkin memuat lebih banyak.',
-  });
-  const pg = panggung(ui.kanvas, [170, 260, 330]);
-  const grup = new THREE.Group();
-  pg.scene.add(grup);
+const TOPIK = [
+  {
+    id: 'balok', bagian: 'Hitung bahan', nama: 'Balok dan lembaran', simulasi: bentangan,
+    teks: `<p>Produk dari pelat atau karton dimulai dari bentangan, yaitu semua sisi yang dibuka menjadi satu bidang datar. Luas bentangan menunjukkan bahan untuk satu produk.</p>
+      <p>Balok tertutup memiliki tiga pasang sisi, jadi luasnya 2 × (p × l + p × t + l × t). Jika balok tanpa tutup, kurangi satu sisi p × l.</p>
+      <p>Ukuran lembaran yang baik memuat banyak bentangan dengan sisa bahan sedikit.</p>`,
+    contoh: 'Balok tertutup 80 × 50 × 30 mm memerlukan bahan 2 × (80 × 50 + 80 × 30 + 50 × 30) = 15.800 mm².',
+    latihan: ['Cari ukuran lembaran dengan persentase terpakai paling tinggi untuk balok 100 × 60 × 40 mm.', 'Bandingkan luas bahan dua balok yang isinya sama, tetapi bentuknya berbeda.', 'Hitung selisih bahan antara kotak dengan tutup dan tanpa tutup.'],
+  },
+  {
+    id: 'jaring', bagian: 'Ruang kerja bentuk', nama: 'Jaring-jaring', simulasi: ruang('nets', 'Jaring-jaring bangun ruang'),
+    teks: '<p>Pilih bangun ruang, lalu lipat bidangnya satu per satu. Amati rusuk mana yang bertemu saat jaring-jaring menutup.</p>',
+    latihan: ['Lipat kubus dan balok. Catat sisi yang saling berhadapan.', 'Bandingkan jumlah bidang, rusuk, dan titik sudut pada prisma dan limas.'],
+  },
+  {
+    id: '3d2d', bagian: 'Ruang kerja bentuk', nama: '3D ke 2D', simulasi: ruang('draw', 'Ruang kerja 3D ke 2D'),
+    teks: '<p>Susun model dari bentuk dasar, atur ukurannya, lalu buat bentangannya. Bentuk dengan peran Hole bisa dipakai untuk melubangi bentuk lain.</p>',
+    latihan: ['Buat balok dengan satu lubang silinder.', 'Buat bentangan kerucut, lalu jelaskan bentuk selimutnya.'],
+  },
+  {
+    id: '2d3d', bagian: 'Ruang kerja bentuk', nama: '2D ke 3D', simulasi: ruang('build', 'Ruang kerja 2D ke 3D'),
+    teks: '<p>Mulai dari satu alas, pasang bidang lain pada rusuknya, lalu lipat. Bangun tertutup hanya terbentuk jika setiap rusuk bertemu pasangannya.</p>',
+    latihan: ['Buat jaring-jaring kotak tanpa tutup.', 'Cari dua jaring-jaring kubus yang berbeda.'],
+  },
+];
 
-  const sisi = (x, z, warna) => garisTepi(new THREE.Mesh(
-    new THREE.BoxGeometry(x, 1, z), new THREE.MeshStandardMaterial({ color: warna, side: THREE.DoubleSide })));
-
-  function bangun(v) {
-    pg.kosongkan(grup);
-    const sudut = (1 - v.buka / 100) * Math.PI / 2;
-    grup.add(sisi(v.p, v.l, WARNA.alas));
-    // Tiap dinding berputar pada engsel di tepi alas.
-    const dinding = (px, pz, putar, lebar, warna) => {
-      const arah = new THREE.Group();
-      arah.position.set(px, 0, pz);
-      arah.rotation.y = putar;
-      const engsel = new THREE.Group();
-      engsel.rotation.x = -sudut;
-      const m = sisi(lebar, v.t, warna);
-      m.position.z = v.t / 2;
-      engsel.add(m);
-      arah.add(engsel);
-      grup.add(arah);
-      return engsel;
-    };
-    dinding(0, v.l / 2, 0, v.p, WARNA.panjang);
-    const belakang = dinding(0, -v.l / 2, Math.PI, v.p, WARNA.panjang);
-    dinding(v.p / 2, 0, Math.PI / 2, v.l, WARNA.lebar);
-    dinding(-v.p / 2, 0, -Math.PI / 2, v.l, WARNA.lebar);
-    if (v.tutup) {
-      const engsel = new THREE.Group();
-      engsel.position.z = v.t;
-      engsel.rotation.x = -sudut;
-      const m = sisi(v.p, v.l, WARNA.tutup);
-      m.position.z = v.l / 2;
-      engsel.add(m);
-      belakang.add(engsel);
-    }
-    pg.gambar();
-  }
-
-  ui.saatBerubah((nama) => { bangun(ui.baca()); if (nama !== 'buka') ui.kosongkan(); });
-  ui.saatPeriksa((jawab) => {
-    const v = ui.baca();
-    const r = bentangan(v, v);
-    if (dekat(jawab, r.luas)) {
-      return { benar: true, pesan: 'Benar. Luasnya sesuai dengan jumlah semua sisi.', hasil: `<dl>
-        <dt>Luas bahan satu balok</dt><dd>${angka(r.luas)} mm²</dd>
-        <dt>Ukuran pola bentangan</dt><dd>${angka(r.lebarPola)} × ${angka(r.tinggiPola)} mm</dd>
-        <dt>Jumlah balok per lembar</dt><dd>${angka(r.jumlah)}</dd>
-        <dt>Lembaran yang terpakai</dt><dd>${angka(r.efisiensi * 100, 1)}%</dd></dl>
-        <p>Ubah ukuran lembaran, lalu cari ukuran yang membuat persentase terpakai paling tinggi.</p>` };
-    }
-    const satuSisi = v.p * v.l + v.p * v.t + v.l * v.t;
-    let pesan = 'Belum tepat. Bentangkan balok sampai 100%, lalu hitung luas tiap sisi satu per satu.';
-    if (dekat(jawab, satuSisi)) pesan = 'Sisi mana saja yang sudah kamu hitung? Cocokkan jumlahnya dengan sisi pada bentangan.';
-    else if (dekat(jawab, v.p * v.l * v.t)) pesan = 'Besaran apa yang kamu hitung, isi balok atau luas bahannya?';
-    else if (dekat(jawab * 100, r.luas)) pesan = 'Periksa satuannya. Jawaban diminta dalam mm².';
-    else if (!v.tutup && dekat(jawab, 2 * satuSisi)) pesan = 'Apakah balok ini memakai tutup?';
-    return { benar: false, pesan };
-  });
-  bangun(ui.baca());
-  return () => pg.hapus();
-}
+export const pasang = (wadah) => pasangTopik(wadah, 'Rancang produk, buka menjadi bentangan, lalu hitung bahan yang diperlukan.', TOPIK, topikSimulasi);

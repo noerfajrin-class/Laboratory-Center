@@ -1,4 +1,5 @@
 import { TOPIK, programC } from './ae-materi.js';
+import { pasangTopik } from './umum.js';
 
 const ASAL = 'https://onecompiler.com';
 const aman = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -19,18 +20,7 @@ function gambarDiagram(d, aktif) {
 }
 
 export function pasang(wadah) {
-  const bagian = [...new Set(TOPIK.map((t) => t.bagian))];
-  wadah.innerHTML = `
-    <p class="pengantar">Baca materinya, prediksi keluaran program, lalu telusuri alurnya langkah demi langkah.</p>
-    <div class="topik">${bagian.map((b) => `<div><span>${b}</span>${TOPIK.filter((t) => t.bagian === b).map((t) =>
-      `<button type="button" data-topik="${t.id}" aria-pressed="false">${t.nama}</button>`).join('')}</div>`).join('')}</div>
-    <div class="isi-topik"></div>`;
-  const isi = wadah.querySelector('.isi-topik');
-  let lepas = null;
-
-  function buka(t) {
-    lepas?.();
-    wadah.querySelectorAll('[data-topik]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.topik === t.id)));
+  return pasangTopik(wadah, 'Baca materinya, prediksi keluaran program, lalu telusuri alurnya langkah demi langkah.', TOPIK, (t, isi) => {
     isi.innerHTML = `
       <section class="bacaan"><h2>${t.nama}</h2>${t.teks}</section>
       <form class="atur" novalidate>${t.kontrol.map((k) => (k.jenis === 'cek'
@@ -44,7 +34,7 @@ export function pasang(wadah) {
       </form>
       <section class="telusur">
         <h2>Telusuri alur</h2>
-        <div class="dua"><ol class="kode"></ol><div class="diagram"></div></div>
+        <div class="dua"><ol class="baris-kode"></ol><div class="diagram"></div></div>
         <p class="keterangan" aria-live="polite"></p>
         <dl class="memori"></dl>
         <div class="tombol"><button type="button" class="sekunder" data-aksi="mundur">Mundur</button><button type="button" data-aksi="maju">Maju</button><button type="button" class="sekunder" data-aksi="ulang">Ulangi</button></div>
@@ -69,7 +59,7 @@ export function pasang(wadah) {
     function tampil() {
       const v = nilai();
       const s = langkah[ke];
-      $('.kode').innerHTML = t.kode(v).map((b, i) => `<li${i + 1 === s.b ? ' class="aktif"' : ''}><code>${aman(b)}</code></li>`).join('');
+      $('.baris-kode').innerHTML = t.kode(v).map((b, i) => `<li${i + 1 === s.b ? ' class="aktif"' : ''}><code>${aman(b)}</code></li>`).join('');
       $('.diagram').innerHTML = gambarDiagram(typeof t.diagram === 'function' ? t.diagram(v) : t.diagram, s.n);
       $('.keterangan').textContent = `Langkah ${ke + 1} dari ${langkah.length}: ${s.k}`;
       $('.memori').innerHTML = Object.entries(s.v).map(([n, x]) => `<div><dt>${n}</dt><dd>${x}</dd></div>`).join('') + `<div class="keluaran"><dt>Keluaran</dt><dd>${s.o ? aman(s.o) : 'belum ada'}</dd></div>`;
@@ -117,14 +107,7 @@ export function pasang(wadah) {
         catch { $('.status').textContent = 'Kode tidak bisa disalin otomatis. Pilih teks kodenya, lalu salin manual.'; }
       }
     };
-    lepas = () => { isi.onclick = null; };
     mulai();
-  }
-
-  wadah.querySelector('.topik').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-topik]');
-    if (b) buka(TOPIK.find((t) => t.id === b.dataset.topik));
+    return () => { isi.onclick = null; };
   });
-  buka(TOPIK[0]);
-  return () => lepas?.();
 }

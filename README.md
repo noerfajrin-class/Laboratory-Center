@@ -1,13 +1,13 @@
 # Laboratory Center
 
-Kerangka laboratorium virtual untuk jurusan AE, DE, ME, dan FE. Dibuat dengan HTML, CSS, JavaScript, dan Three.js, tanpa proses build.
+Kerangka laboratorium virtual untuk jurusan AE, DE, ME, dan FE. Dibuat dengan HTML, CSS, JavaScript, dan Three.js, tanpa proses build. Sasarannya mahasiswa semester 1 yang sedang mempelajari konsep dasar di jurusannya.
 
 | Jurusan | Praktikum yang sudah bisa diakses |
 |---|---|
 | AE | Algoritma dan Pemrograman (percabangan dan perulangan, dengan penelusuran alur) |
-| DE | Desain dan Pemodelan Produk (bentangan balok dan pemakaian lembaran) |
-| ME | Kerja Bangku dan Pemesinan Dasar (lintasan pahat bubut) |
-| FE | Perancangan Tuangan (ukuran pola) |
+| DE | Desain dan Pemodelan Produk (bentangan balok, pemakaian lembaran, dan ruang kerja dari Halaman Bentuk) |
+| ME | Kerja Bangku dan Pemesinan Dasar (jangka sorong, mengebor dan mengetap, membubut, mengefrais) |
+| FE | Perancangan Tuangan (ukuran pola, kemiringan, saluran tuang, penambah) |
 
 ## Menjalankan
 
@@ -20,5 +20,7 @@ Buka lewat server web, misalnya `python3 -m http.server`, lalu buka `http://loca
 3. Berkas modul mengekspor fungsi `pasang(wadah)` yang mengisi halaman dan, bila perlu, mengembalikan fungsi pembersih.
 
 Rumus ada di `js/hitung.js` dan diuji dengan `node tests/hitung.mjs`. Materi AE ada di `js/praktikum/ae-materi.js`. Hasil penelusurannya dicocokkan dengan program C yang sebenarnya lewat `node tests/ae.mjs` (perlu gcc). Editor kode memakai layanan OneCompiler.
+
+Tiap topik ME dan FE ada di berkas sendiri, misalnya `js/praktikum/me-bor.js`. Ruang kerja DE ada di `modul/bentuk/`, disalin dari [Halaman Bentuk](https://github.com/noerfajrin-class/Halaman-Bentuk) pada 2 Januari 2027 dengan warna dan navigasi yang disesuaikan. Perubahan di repositori asalnya tidak ikut otomatis. Ujinya dijalankan satu per satu dengan jalur Three.js, misalnya `node tests/bentuk/net-hinges.mjs vendor/three/three.module.min.js`.
 
 Belum tersedia: asisten AI, pencatatan tindakan mahasiswa, dan nama resmi laboratorium DE. Jangan menyimpan kunci API atau data mahasiswa di repositori ini.

@@ -1,0 +1,1196 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ruang kerja sederhana untuk menggambar dan melihat ide dalam bentuk 3D.">
+  <title>Bentuk dan bentangan | Laboratory Center</title>
+  <link rel="stylesheet" href="./styles/workspace-layout.css">
+  <style>
+    :root {
+      --ink: #1e3f3c;
+      --muted: #4b6b67;
+      --line: #d0e8e6;
+      --wash: #f1f8f7;
+      --paper: #fff;
+      --brown: #0f766e;
+      --brown-dark: #357a74;
+      --accent: #b5532f;
+      --shadow: 0 12px 34px rgba(78, 58, 37, .08);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--wash); color: var(--ink); font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    button { font: inherit; }
+    .layout { min-height:100vh; }
+    main { min-width:0; padding:16px; }
+    .page-heading { display:flex; align-items:end; justify-content:space-between; gap:20px; margin-bottom:22px; }
+    .page-kicker { margin:0 0 4px; color:#7d9c99; font-size:12px; }
+    h1 { margin:0; font-size:25px; letter-spacing:-.045em; }
+    .subheading { max-width:620px; margin:8px 0 0; color:var(--muted); }
+    .button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:36px; padding:0 14px; border:1px solid #d2e5e3; border-radius:6px; color:#416764; background:#fff; font-size:12px; font-weight:700; cursor:pointer; transition:.16s ease; }
+    .button:hover { border-color:#99cbc7; background:#f6fcfc; }
+    .button.primary { color:#fff; border-color:#0f766e; background:#0f766e; box-shadow:0 4px 9px #49948e2b; }
+    .button.primary:hover { background:#0f766e; }
+    .button.dark { color:#fff; border-color:#4a6f6c; background:#4a6f6c; }
+    .button.dark:hover { background:#395e5b; }
+    .editor-head { align-items:center; }
+    .editor-head .title-block { align-self:center; }
+    .editor-actions { display:flex; flex-wrap:wrap; gap:8px; }
+    .editor { height:min(680px,calc(100vh - 180px)); min-height:460px; display:grid; grid-template-columns:164px minmax(0,1fr); overflow:hidden; border:1px solid #ccdfdd; border-radius:8px; background:#fff; box-shadow:var(--shadow); }
+    .tools { padding:15px 11px; border-right:1px solid var(--line); background:#fff; }
+    .tools-title { padding:0 5px 10px; color:#87a2a0; font-size:10px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+    .tool { width:100%; display:flex; align-items:center; gap:9px; padding:9px 8px; margin:2px 0; border:0; border-radius:6px; color:#608481; background:transparent; text-align:left; font-size:11px; cursor:pointer; }
+    .tool:hover { background:#f1fbfa; }
+    .tool.active { color:#0f766e; background:#e8f8f7; font-weight:750; }
+    .tool-icon { width:18px; font-size:14px; text-align:center; }
+    .tool-divider { height:1px; margin:11px 4px; background:#e2f2f1; }
+    .tool-setting { margin:11px 5px; color:#7d9b98; font-size:10px; }
+    .tool-setting label { display:block; margin-bottom:6px; }
+    .tool-setting input[type=color] { width:100%; height:28px; padding:2px; border:1px solid #d4eae8; border-radius:5px; background:#fff; }
+    .tool-setting input[type=range] { width:100%; accent-color:#0f766e; }
+    .canvas-area { min-width:0; display:flex; flex-direction:column; padding:20px; background:#f2f9f8; }
+    .canvas-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; color:#7a9a97; font-size:11px; }
+    .canvas-shell { min-height:0; flex:1; display:grid; place-items:center; overflow:hidden; border:1px solid #d2e5e3; background:#fff; }
+    .category-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 18px; }
+    .category-tab { min-height:36px; padding:0 14px; border:1px solid #cee9e7; border-radius:7px; color:#547a77; background:#fff; font-size:12px; font-weight:700; cursor:pointer; }
+    .category-tab.active { border-color:#0f766e; color:#fff; background:#0f766e; }
+    .example-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+    .net-card { min-height:165px; display:flex; flex-direction:column; align-items:flex-start; padding:17px; border:1px solid var(--line); border-radius:9px; background:#fff; box-shadow:var(--shadow); }
+    .net-card h2 { margin:0 0 6px; font-size:15px; }
+    .net-card p { flex:1; margin:0 0 14px; color:var(--muted); font-size:13px; }
+    .net-card .button { min-height:32px; }
+    .numbered-note { margin:0 0 18px; color:#678d8a; font-size:13px; }
+    .fold-modal .modal-card { width:min(900px,100%); }
+    .fold-stage { height:min(57vh,500px); min-height:320px; overflow:hidden; border:1px solid #d5edeb; border-radius:9px; background:radial-gradient(ellipse at center,#f1fbfa,#fff 72%); cursor:grab; }
+    .fold-stage:active { cursor:grabbing; }
+    #threeStage { width:100%; height:100%; }
+    .fold-layout { display:grid; grid-template-columns:minmax(0,1fr) 210px; gap:14px; }
+    .fold-info { padding:13px; border:1px solid #dbeeec; border-radius:8px; color:#5d8380; font-size:12px; }
+    .fold-info h3 { margin:0 0 10px; color:#28504d; font-size:13px; }
+    .fold-info p { margin:7px 0; }
+    .fold-controls { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; margin-top:13px; }
+    .fold-controls input[type=range] { width:min(260px,36vw); accent-color:#0f766e; }
+    .fold-status { min-width:185px; color:#678e8b; font-size:12px; text-align:center; }
+    .fold-speed { display:inline-flex; align-items:center; gap:6px; color:#688e8b; font-size:11px; }
+    .fold-speed input { width:75px; accent-color:#0f766e; }
+    .net-modal-card { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); width:min(1100px,calc(100vw - 32px)); min-width:0; max-height:calc(100vh - 32px); overflow:hidden; }.unfold-sheet-wrap { width:100%; min-width:0; max-height:calc(100vh - 220px); overflow:auto; border:1px solid var(--line); background:#f4fbfa; border-radius:8px; }.unfold-sheet-wrap svg { display:block; max-width:none; background:#fff; }.unfold-summary { margin:0 0 10px; color:#5d8380; font-size:12px; }.net-box-layout{display:grid;grid-template-columns:minmax(260px,1fr) minmax(260px,1fr);gap:10px;max-height:calc(100vh - 260px)}.net-3d-preview{min-height:300px;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:#f6fdfc}.net-3d-preview canvas{display:block;width:100%;height:100%;touch-action:none}.net-box-layout .unfold-sheet-wrap{max-height:calc(100vh - 260px)}.net-box-layout #netBoxSheet{overflow:hidden}.net-box-layout #netBoxSheet svg{width:100%;height:auto;max-width:100%}
+    .button:disabled { cursor:not-allowed; opacity:.55; }
+    .draw-actions { display:flex; flex-wrap:wrap; gap:7px; }
+    .advanced-editor { height:min(790px,calc(100vh - 145px)); min-height:550px; display:grid; grid-template-columns:176px minmax(0,1fr) 270px; overflow:hidden; border:1px solid #ccdfdd; border-radius:9px; background:#fff; box-shadow:var(--shadow); }
+    .model-library,.model-properties { padding:14px; overflow:auto; background:#fff; }.model-library { border-right:1px solid var(--line); }.model-properties { border-left:1px solid var(--line); }
+    .model-library h3,.model-properties h3 { margin:0 0 8px; font-size:13px; }.model-library p { margin:0 0 10px; color:var(--muted); font-size:11px; }
+    .model-library button { width:100%; margin:3px 0; padding:9px; border:1px solid #d5edeb; border-radius:6px; background:#fff; color:var(--ink); text-align:left; cursor:pointer; }.model-library button:hover { border-color:var(--brown); background:#f2fbfa; }
+    .model-library input[type=search]{width:100%;box-sizing:border-box;margin:4px 0 10px;padding:8px;border:1px solid #d5edeb;border-radius:6px;color:var(--ink)}.shape-group{margin:5px 0;border:1px solid #dceeec;border-radius:6px}.shape-group summary{padding:8px;font-size:11px;font-weight:650;color:var(--ink);cursor:pointer}.shape-group button{width:calc(100% - 10px);margin:2px 5px;padding:7px;font-size:11px}.shape-group[hidden]{display:none}
+    .vector-tools { padding:12px 9px; overflow:auto; border-right:1px solid var(--line); }
+    .vector-tool { width:100%; padding:8px 9px; margin:2px 0; border:0; border-radius:6px; color:#567e7b; background:transparent; text-align:left; font-size:11px; cursor:pointer; }
+    .vector-tool:hover { background:#effaf9; }
+    .vector-tool.active { color:#388d86; background:#e5f8f6; font-weight:750; }
+    .vector-tool small { float:right; color:#96b0ae; }
+    .vector-center { min-width:0; display:flex; flex-direction:column; background:#ebf5f4; }
+    .vector-toolbar { min-height:42px; display:flex; align-items:center; flex-wrap:wrap; gap:5px; padding:5px 8px; border-bottom:1px solid var(--line); background:#fff; }
+    .vector-toolbar .button { min-height:29px; padding:0 9px; font-size:10px; }
+    .vector-canvas-wrap { min-height:0; flex:1; padding:10px; }
+    #geometrySvg { width:100%; height:100%; display:block; border:1px solid #d2e5e3; background:#fff; touch-action:none; }
+    #geometrySvg[data-tool="select"],#geometrySvg[data-tool="move"] { cursor:default; }
+    #geometrySvg[data-tool="rectangle"],#geometrySvg[data-tool="square"],#geometrySvg[data-tool="triangle"],#geometrySvg[data-tool="polygon"],#geometrySvg[data-tool="line"] { cursor:crosshair; }
+    .geometry-face { cursor:move; vector-effect:non-scaling-stroke; }
+    .geometry-number { font:700 18px ui-sans-serif,system-ui,sans-serif; fill:#26504d; text-anchor:middle; dominant-baseline:middle; pointer-events:none; }
+    .geometry-name { font:500 10px ui-sans-serif,system-ui,sans-serif; fill:#4b7370; text-anchor:middle; dominant-baseline:middle; pointer-events:none; }
+    .workspace-switch { display:flex; gap:4px; margin-left:4px; }
+    .role-creator { display:flex; align-items:center; gap:6px; padding:0 6px; color:#59827f; font-size:10px; }
+    .role-creator select { max-width:180px; height:27px; border:1px solid #cee9e7; border-radius:5px; color:#3d6965; background:#fff; font-size:10px; }
+    .role-creator small { max-width:145px; color:#87a19f; font-size:9px; }
+    .workspace-switch .active { color:#fff; background:#0f766e; }
+    .face-library-card { padding:7px; margin:4px 0; border:1px solid #d0ebe9; border-radius:6px; color:#4d7370; background:#f6fdfc; font-size:10px; cursor:grab; }
+    .face-library-card small { display:block; margin-top:3px; color:#7f9f9c; }
+    .face-library-card.selected { border-color:#0f766e; background:#e8f8f7; }
+    .role-group { margin:6px 0; color:#5e8582; font-size:10px; }
+    .designer-card-title { margin:22px 0 9px; color:#2d5854; font-size:16px; }
+    .assembly-card { margin-top:18px; overflow:hidden; border:1px solid #ccdfdd; border-radius:10px; background:#fff; box-shadow:var(--shadow); }
+    .assembly-card-header { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; padding:15px 18px; border-bottom:1px solid #daedeb; }
+    .assembly-card-header h2 { margin:0; color:#27504d; font-size:17px; }
+    .assembly-card-header p { margin:4px 0 0; color:#719491; font-size:11px; }
+    .assembly-layout { min-height:500px; display:grid; grid-template-columns:230px minmax(0,1fr); }
+    .assembly-library { padding:12px; overflow:auto; border-right:1px solid #dbeeec; }
+    .assembly-library h3 { margin:0 0 8px; color:#4c7471; font-size:12px; }
+    .assembly-list { display:flex; flex-direction:column; gap:6px; }
+    .assembly-source { padding:8px; border:1px solid #d2ebe9; border-radius:6px; background:#f6fdfc; cursor:grab; }
+    .assembly-source b { display:block; color:#3b6763; font-size:11px; }
+    .assembly-source small { color:#7e9b99; font-size:9px; }
+    .assembly-stage { min-width:0; display:flex; flex-direction:column; }
+    .assembly-tools { display:flex; align-items:center; flex-wrap:wrap; gap:6px; padding:8px; border-bottom:1px solid #daedeb; }
+    .assembly-tools .button { min-height:30px; padding:0 10px; font-size:10px; }
+    #assemblySvg { display:block; width:100%; min-height:450px; flex:1; background:#fff; touch-action:none; }
+    .assembly-status { padding:6px 10px; border-top:1px solid #ddefee; color:#6f918e; font-size:10px; }
+    .analysis-check { display:flex; justify-content:space-between; gap:8px; padding:5px 0; border-bottom:1px solid #e4f1f0; }
+    .analysis-check b { color:#4c7773; }
+    .fold-action { width:100%; min-height:42px; margin:10px 0; font-size:13px; font-weight:750; }
+    .role-legend { display:grid; gap:5px; margin-top:10px; padding:9px; border:1px solid #ddf0ee; border-radius:7px; color:#5b807d; font-size:10px; }
+    .role-legend span { display:flex; align-items:center; gap:7px; }
+    .role-swatch { width:11px; height:11px; border-radius:3px; display:inline-block; }
+    .role-swatch.base { background:#71c0b9; }.role-swatch.lateral { background:#cf6f52; }.role-swatch.top { background:#4dbb75; }.role-swatch.unassigned { background:#a6bbb9; }
+    @media (max-width:760px) { .assembly-layout { grid-template-columns:1fr; } .assembly-library { max-height:180px; border-right:0; border-bottom:1px solid #dbeeec; } #assemblySvg { min-height:360px; } }
+    .node-handle { fill:#fff; stroke:#307a74; stroke-width:1.5; vector-effect:non-scaling-stroke; cursor:crosshair; }
+    .bezier-node { fill:#fff; stroke:#0f766e; stroke-width:2; vector-effect:non-scaling-stroke; cursor:move; }
+    .workspace-note { margin:4px 0 8px; color:#6e928f; font-size:10px; line-height:1.4; }
+    .selection-box { fill:none; stroke:#43a098; stroke-width:1.5; stroke-dasharray:5 3; vector-effect:non-scaling-stroke; pointer-events:none; }
+    .transform-handle { fill:#fff; stroke:#40968f; stroke-width:1.5; vector-effect:non-scaling-stroke; cursor:nwse-resize; }
+    .rotate-handle { fill:#0f766e; stroke:#fff; stroke-width:2; vector-effect:non-scaling-stroke; cursor:grab; }
+    .draw-status { min-height:26px; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:3px 10px; color:#729491; background:#fff; border-top:1px solid var(--line); font-size:10px; }
+    .object-panel { min-width:0; display:flex; flex-direction:column; overflow:auto; border-left:1px solid var(--line); background:#fff; }
+    .panel-section { padding:11px; border-bottom:1px solid #e4f1f0; }
+    .panel-section h3 { margin:0 0 8px; color:#3a6360; font-size:11px; }
+    #objectList { display:flex; flex-direction:column; gap:3px; max-height:200px; overflow:auto; }
+    .object-row { display:grid; grid-template-columns:23px minmax(0,1fr) 23px; align-items:center; gap:4px; padding:4px; border:1px solid transparent; border-radius:5px; color:#557a77; font-size:10px; }
+    .object-row.selected { border-color:#b4e7e3; background:#ecfaf8; color:#3f817c; }
+    .object-row button { width:22px; height:22px; padding:0; border:0; border-radius:4px; color:#6c9390; background:transparent; cursor:pointer; }
+    .object-row button:hover { background:#e4f7f5; }
+    .object-row .object-name { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; cursor:pointer; }
+    .property-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .property-grid label { display:flex; flex-direction:column; gap:3px; color:#7d9b98; font-size:9px; }
+    .property-grid input,.property-grid select { width:100%; min-width:0; height:27px; padding:3px 5px; border:1px solid #d2eae8; border-radius:4px; color:#38605d; background:#fff; font-size:11px; }
+    .property-grid .wide { grid-column:1/-1; }
+    .inspector-text { color:#668a87; font-size:10px; line-height:1.45; white-space:pre-line; }
+    .inspector-text strong { color:#45807b; }
+    .snap-control { display:flex; align-items:center; gap:5px; margin-left:auto; color:#6f9491; font-size:10px; }
+    .snap-control input { accent-color:#0f766e; }
+    .vector-tools .tool-setting { margin:10px 4px; }
+    #drawingCanvas { width:100%; height:100%; display:block; touch-action:none; cursor:crosshair; }
+    .hint { color:#7d9c99; }
+    .toast { position:fixed; left:50%; bottom:24px; z-index:20; padding:10px 15px; transform:translate(-50%,12px); border-radius:7px; color:#fff; background:#2e5451; box-shadow:var(--shadow); opacity:0; pointer-events:none; transition:.2s; font-size:12px; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    .modal { position:fixed; inset:0; z-index:30; display:none; place-items:center; padding:20px; background:#0f302d99; backdrop-filter:blur(5px); }
+    .modal.open { display:grid; }
+    .modal-card { width:min(760px,100%); padding:20px; border:1px solid #d3ebe9; border-radius:12px; background:#fff; box-shadow:0 30px 90px #143d3a4d; }
+    .modal-head { display:flex; align-items:center; justify-content:space-between; gap:15px; margin-bottom:12px; }
+    .modal-head h2 { margin:0; font-size:18px; }
+    .close-button { width:34px; height:34px; border:0; border-radius:7px; color:#5c8380; background:#eef8f7; font-size:19px; cursor:pointer; }
+    .model-stage { height:410px; display:grid; place-items:center; overflow:hidden; border:1px solid #daedeb; border-radius:8px; background:radial-gradient(ellipse at center,#ecf9f8,#f7fbfb 66%); perspective:900px; cursor:grab; touch-action:none; }
+    .model-stage:active { cursor:grabbing; }
+    .model { --ry:-18deg; --rx:18deg; width:min(55vw,270px); height:min(55vw,270px); position:relative; transform-style:preserve-3d; transform:rotateX(var(--rx)) rotateY(var(--ry)); transition:transform .16s linear; }
+    .model.is-net { width:100%; height:100%; position:absolute; inset:0; display:grid; place-items:center; }
+    .model-help { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px; margin:12px 0 0; color:#789492; font-size:11px; text-align:center; }
+    .model-side { position:absolute; inset:0; transform:translateZ(-24px); border:1px solid #599792; border-radius:2px; background:#80bcb7; box-shadow:14px 12px 0 #58908b; }
+    .model-face { position:absolute; inset:0; display:grid; place-items:center; overflow:hidden; transform:translateZ(25px); border:1px solid #84b5b1; background:#fff; box-shadow:0 15px 28px #56848024; }
+    #modelTexture { width:100%; height:100%; object-fit:contain; }
+    .model-empty { color:#86a5a2; font-size:13px; text-align:center; }
+    .model-help { margin:12px 0 0; color:#789492; font-size:11px; text-align:center; }
+    .hidden { display:none !important; }
+    @media (max-width:850px) {
+    }
+    @media (max-width:580px) {
+      main { padding:20px 13px 30px; }
+      .page-heading { align-items:flex-start; flex-direction:column; }
+      .editor-head { align-items:flex-start; }
+      .editor-actions { width:100%; }
+      .editor-actions .button { flex:1; padding:0 9px; font-size:10px; }
+      .editor { height:calc(100vh - 190px); min-height:460px; grid-template-columns:82px minmax(0,1fr); }
+      .tools { padding:10px 5px; }
+      .tools-title { display:none; }
+      .tool { justify-content:center; padding:10px 3px; font-size:0; }
+      .tool-icon { font-size:15px; }
+      .tool-setting { margin:10px 2px; font-size:9px; }
+      .canvas-area { padding:9px; }
+      .canvas-toolbar { font-size:9px; }
+      .category-tabs { gap:5px; }
+      .category-tab { flex:1; padding:0 8px; font-size:10px; }
+      .model-stage { height:330px; }
+      .fold-layout { grid-template-columns:1fr; }
+      .fold-info { display:grid; grid-template-columns:repeat(2,1fr); gap:0 10px; }
+      .fold-info h3 { grid-column:1/-1; }
+      .fold-stage { min-height:290px; }
+      .advanced-editor { height:auto; min-height:calc(100vh - 190px); grid-template-columns:58px minmax(0,1fr); }
+      .vector-tools { padding:8px 4px; }
+      .vector-tool { padding:9px 2px; font-size:0; text-align:center; }
+      .vector-tool::first-letter { font-size:14px; }
+      .object-panel { grid-column:1/-1; max-height:245px; border-left:0; border-top:1px solid var(--line); }
+    }
+    @media print {
+      body { background:#fff; }
+      main { padding:0; }
+      #drawView { display:block !important; }
+      .editor { height:95vh; min-height:0; display:block; border:0; box-shadow:none; }
+      .canvas-area { height:95vh; padding:0; }
+      .canvas-shell { border:0; }
+      #drawingCanvas { object-fit:contain; }
+      .advanced-editor { height:95vh; min-height:0; display:block; border:0; box-shadow:none; }
+      .vector-center { height:95vh; }
+      .vector-canvas-wrap { padding:0; }
+      #geometrySvg { border:0; }
+    }
+   .net-face-roles{display:grid;grid-template-columns:repeat(3,minmax(130px,1fr));gap:8px;margin:8px 0;padding:10px;border:1px solid #ceedea;border-radius:10px;background:#f5fcfb}.net-face-roles label{display:grid;gap:4px;color:#4b7471;font-size:12px}.net-face-roles select{min-width:0;padding:7px;border:1px solid #c8dedc;border-radius:6px;background:white;color:#1f4946}.net-role-help{grid-column:1/-1;margin:0;color:#618481;font-size:11px}@media(max-width:700px){.net-face-roles{grid-template-columns:1fr}} .net-face-roles{display:grid;grid-template-columns:repeat(3,minmax(130px,1fr));gap:8px;margin:8px 0;padding:10px;border:1px solid #ceedea;border-radius:10px;background:#f5fcfb}.net-face-roles label{display:grid;gap:4px;color:#4b7471;font-size:12px}.net-face-roles select{min-width:0;padding:7px;border:1px solid #c8dedc;border-radius:6px;background:white;color:#1f4946}.net-role-help{grid-column:1/-1;margin:0;color:#618481;font-size:11px}@media(max-width:700px){.net-face-roles{grid-template-columns:1fr}}</style>
+  <link rel="stylesheet" href="./styles/net-editor.css?v=cokelat1">
+</head>
+<body>
+  <div class="layout">
+    <main>
+      <section id="drawView" class="hidden">
+        <div class="page-heading editor-head">
+          <div class="title-block"><h1>3D to 2D</h1></div>
+          <div class="draw-actions"><button class="button hidden" id="exportPdf">⇩ PDF</button><button class="button" id="newProject">New</button><button class="button" id="openProject">Upload JSON</button><button class="button" id="exportJson">Download JSON</button><button class="button hidden" id="exportSvg">SVG</button><button class="button hidden" id="exportPng">PNG</button><input id="projectFile" type="file" accept="application/json,.json" hidden></div>
+        </div>
+        <div class="hidden" aria-hidden="true"><button id="mode2d" aria-selected="false"></button><button id="mode3d" aria-selected="true"></button></div>
+        <h2 class="designer-card-title">3D to 2D · 3D Modeling Workspace</h2>
+        <div class="advanced-editor hidden" id="editor2d" aria-label="Legacy 2D workspace">
+          <aside class="vector-tools" aria-label="Alat geometri">
+            <div class="tools-title">Tools</div>
+            <button class="vector-tool active" data-editor-tool="select" title="Select (V)">↖ Select <small>V</small></button>
+            <button class="vector-tool" data-editor-tool="move" title="Move (M)">✥ Move <small>M</small></button>
+            <button class="vector-tool" data-editor-tool="rectangle" title="Rectangle">▭ Rectangle</button>
+            <button class="vector-tool" data-editor-tool="square" title="Square">□ Square</button>
+            <button class="vector-tool" data-editor-tool="triangle" title="Triangle">△ Triangle</button>
+            <button class="vector-tool" data-editor-tool="pentagon" title="Pentagon">Pentagon</button>
+            <button class="vector-tool" data-editor-tool="hexagon" title="Hexagon">Hexagon</button>
+            <button class="vector-tool" data-editor-tool="polygon" title="Polygon; press Enter to finish">⬠ Polygon</button>
+            <button class="vector-tool" data-editor-tool="line" title="Line">╱ Line</button>
+            <button class="vector-tool" data-editor-tool="freehand" title="Draw a freehand polygon">Pencil</button>
+            <button class="vector-tool" data-editor-tool="rotate" title="Rotate">⟳ Rotate</button>
+            <button class="vector-tool" data-editor-tool="duplicate" title="Duplicate">▣ Duplicate</button>
+            <button class="vector-tool" data-editor-tool="delete" title="Delete">⌫ Delete</button>
+            <button class="vector-tool" data-editor-tool="eraser" title="Eraser">◩ Eraser</button>
+            <div class="tool-divider"></div>
+            <div class="tool-setting"><label for="vectorFill">Fill</label><input id="vectorFill" type="color" value="#ead2b7"></div>
+            <div class="tool-setting"><label for="vectorStroke">Outline</label><input id="vectorStroke" type="color" value="#8b6e4d"></div>
+          </aside>
+          <div class="vector-center">
+            <div class="vector-toolbar"><button class="button" id="undoGeometry" title="Undo">Undo</button><button class="button" id="redoGeometry" title="Redo">Redo</button><button class="button" id="zoomOut">Zoom −</button><button class="button" id="zoomIn">Zoom +</button><button class="button" id="fitGeometry">Fit</button><button class="button" id="bringFront">Bring front</button><button class="button" id="sendBack">Send back</button><label class="snap-control"><input id="snapGrid" type="checkbox" checked> Snap</label></div>
+            <div class="vector-canvas-wrap"><svg id="geometrySvg" viewBox="0 0 1000 680" data-tool="select" aria-label="Kanvas geometri 3D to 2D">
+              <defs><pattern id="geometryGrid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M 25 0 L 0 0 0 25" fill="none" stroke="#e3f3f2" stroke-width="1"/></pattern></defs>
+              <rect width="1000" height="680" fill="#fff"/><g id="geometryWorld"><rect x="-5000" y="-5000" width="10000" height="10000" fill="url(#geometryGrid)" pointer-events="none"/><g id="geometryFaces"></g><g id="geometryOverlay"></g></g>
+            </svg></div>
+            <div class="draw-status"><span id="cursorStatus">x: 0 · y: 0</span><span id="selectionStatus">No selection</span><span id="zoomStatus">100%</span><span id="geometryStatus">Geometry ready</span></div>
+          </div>
+                              <aside class="object-panel" aria-label="Pengaturan bidang dan Fold 3D">
+            <section class="panel-section"><h3>Properti Bidang</h3><div id="objectList" class="layer-list"></div><div class="vector-toolbar"><button class="button" id="showAllObjects">Tampilkan semua</button><button class="button" id="unlockAllObjects">Buka kunci</button></div><div id="propertyEmpty" class="inspector-text">Pilih bidang pada canvas untuk mengatur ukuran dan perannya.</div><div id="propertyForm" class="property-grid hidden"><div id="selectedFaceSummary" class="wide inspector-text"></div><label class="wide">Nama<input id="propName" type="text"></label><label>Layer #<input id="propNumber" type="number" min="1"></label><label>Jenis Bidang<select id="propRole"><option value="UNASSIGNED">Belum Ditentukan</option><option value="BASE">Bidang Alas</option><option value="LATERAL">Bidang Selimut</option><option value="TOP">Bidang Tutup</option></select></label><label>Lebar<input id="propWidth" type="number" min="5" step="1"></label><label>Tinggi<input id="propHeight" type="number" min="5" step="1"></label><label>Rotasi °<input id="propRotation" type="number" step="1"></label><label>Posisi X<input id="propX" type="number" step="1"></label><label>Posisi Y<input id="propY" type="number" step="1"></label><button class="button" id="duplicateSelected">Duplikat</button><button class="button" id="deleteSelected">Hapus</button></div></section>
+            <section class="panel-section"><details><summary>Contoh jaring & lipatan</summary><p class="workspace-note">Pilih sampel untuk memuat jaring bernomor ke canvas, lalu tekan Fold 3D.</p><select id="foldTemplate"><option value="cube">Kubus</option><option value="cuboid">Balok</option><option value="triPrism">Prisma segitiga</option><option value="pentPrism">Prisma segi lima</option><option value="squarePyramid">Limas segiempat</option><option value="triPyramid">Limas segitiga</option><option value="tetra">Tetrahedron</option><option value="octa">Octahedron</option><option value="cylinderApprox">Tabung · pendekatan 24 sisi</option></select> <button class="button" id="loadFoldTemplate">Muat contoh</button></details><button class="button" id="repairNet">Perbaiki susunan</button><button class="button primary fold-action" id="show3dAssembly">Fold 3D</button><div id="assemblyStatus" class="workspace-note">Fold 3D akan menganalisis semua layer.</div><div id="geometryReport" class="inspector-text">Pilih bidang untuk melihat propertinya, lalu tekan Fold 3D untuk analisis seluruh canvas.</div><div class="role-legend"><b>Keterangan warna bidang</b><span><i class="role-swatch base"></i> Alas</span><span><i class="role-swatch lateral"></i> Selimut</span><span><i class="role-swatch top"></i> Tutup</span><span><i class="role-swatch unassigned"></i> Belum Ditentukan</span></div></section>
+            <div class="hidden" aria-hidden="true"><div id="faceLibrary"></div><div id="assemblyLibrary"></div><span id="assemblySelection"></span><span id="managerTitle"></span><span id="workspaceHint"></span><span id="roleSummary"></span><button id="validateNet"></button><button id="confirmFace"></button><button id="analyzeFace"></button><button id="closePath"></button><button id="finishPath"></button><button id="deleteNode"></button><button id="assemblyRotateLeft"></button><button id="assemblyRotateRight"></button><button id="assemblyRotateFree"></button><button id="duplicateAssembly"></button><button id="deleteAssembly"></button><button id="assemblyZoomOut"></button><button id="assemblyZoomIn"></button><button id="assemblyFit"></button><button id="assemblySave"></button><select id="draftRole"><option value="UNASSIGNED"></option></select><select id="propType"><option value="polygon"></option></select><input id="propStrokeWidth"><input id="propFill" type="color"><input id="propStroke" type="color"><input id="geometryTolerance" type="number" value="0.01"></div>
+          </aside>
+        </div>
+        <section id="editor3d" class="model-editor" aria-label="3D modeling workspace">
+<aside class="model-library"><h3>Shape Library</h3><p>Model parametrik, bisa dipilih sebagai Solid atau Hole.</p><input id="shapeSearch" type="search" placeholder="Cari bentuk…" aria-label="Cari bentuk 3D"><details class="shape-group" open><summary>Dasar</summary><button data-primitive="box">Kubus / Balok</button><button data-primitive="cylinder">Tabung</button><button data-primitive="cone">Kerucut</button><button data-primitive="sphere">Bola</button><button data-primitive="hemisphere">Setengah bola</button><button data-primitive="elliptical-dome">Kubah elips</button></details><details class="shape-group"><summary>Prisma poligon</summary><button data-primitive="prism">Prisma segitiga</button><button data-primitive="polygon-prism" data-sides="4">Prisma segiempat</button><button data-primitive="polygon-prism" data-sides="5">Prisma segilima</button><button data-primitive="polygon-prism" data-sides="6">Prisma segienam</button><button data-primitive="polygon-prism" data-sides="7">Prisma segitujuh</button><button data-primitive="polygon-prism" data-sides="8">Prisma segidelapan</button><button data-primitive="polygon-prism" data-sides="9">Prisma segisembilan</button><button data-primitive="polygon-prism" data-sides="10">Prisma segisepuluh</button><button data-primitive="polygon-prism" data-sides="12">Prisma segiduabelas</button></details><details class="shape-group"><summary>Limas poligon</summary><button data-primitive="pyramid">Limas segiempat</button><button data-primitive="polygon-pyramid" data-sides="3">Limas segitiga</button><button data-primitive="polygon-pyramid" data-sides="5">Limas segilima</button><button data-primitive="polygon-pyramid" data-sides="6">Limas segienam</button><button data-primitive="polygon-pyramid" data-sides="8">Limas segidelapan</button><button data-primitive="frustum">Kerucut terpancung</button><button data-primitive="wedge">Baji</button></details><details class="shape-group"><summary>Lengkung & ekstrusi</summary><button data-primitive="half-cylinder">Setengah tabung</button><button data-primitive="quarter-cylinder">Seperempat tabung</button><button data-primitive="elliptic-cylinder">Tabung elips</button><button data-primitive="pipe">Pipa berongga</button><button data-primitive="torus">Torus</button></details><details class="shape-group"><summary>Polyhedra beraturan</summary><button data-primitive="tetrahedron">Tetrahedron</button><button data-primitive="octahedron">Octahedron</button><button data-primitive="dodecahedron">Dodecahedron</button><button data-primitive="icosahedron">Icosahedron</button></details></aside>
+          <div class="model-center"><div class="vector-toolbar"><button class="button" id="modelMove">Pindah</button><button class="button" id="modelRotate">Putar</button><button class="button" id="modelFlipHorizontal" title="Balik kiri/kanan">Flip kiri/kanan</button><button class="button" id="modelScale">Skala</button><button class="button" id="modelDuplicate">Duplikat</button><button class="button" id="modelDelete">Hapus</button><button class="button" id="clearModels">Clear All</button><button class="button" id="modelFit">Pas ke layar</button></div><div id="model3dStage" class="model-work-canvas"></div><div id="model3dStatus" class="draw-status">Pilih bentuk di pustaka untuk mulai.</div></div>
+          <aside class="model-properties"><h3>Object Manager</h3><div id="modelObjectList" class="layer-list"></div><h3>Properti objek</h3><div id="modelPropertyEmpty" class="inspector-text">Pilih objek 3D.</div><div id="modelPropertyForm" class="property-grid hidden"><label class="wide">Nama<input id="modelName"></label><label>Tipe<select id="modelRole"><option value="solid">Solid</option><option value="hole">Hole</option></select></label><label>X<input id="modelX" type="number" step="0.1"></label><label>Y<input id="modelY" type="number" step="0.1"></label><label>Z<input id="modelZ" type="number" step="0.1"></label><label id="modelWField">Lebar<input id="modelW" type="number" min="0.1" step="0.1"></label><label id="modelHField">Tinggi<input id="modelH" type="number" min="0.1" step="0.1"></label><label id="modelDField">Panjang<input id="modelD" type="number" min="0.1" step="0.1"></label><label id="modelRField">Radius<input id="modelR" type="number" min="0.1" step="0.1"></label><label id="modelSidesField" class="hidden">Jumlah sisi<input id="modelSides" type="number" min="3" max="32" step="1"></label><label id="modelTopRadiusField" class="hidden">Radius atas<input id="modelTopRadius" type="number" min="0.1" step="0.1"></label><label id="modelTubeField" class="hidden">Radius tabung torus<input id="modelTube" type="number" min="0.1" step="0.1"></label><label id="modelRxField" class="hidden">Radius alas X<input id="modelRx" type="number" min="0.1" step="0.1"></label><label id="modelRyField" class="hidden">Radius alas Y<input id="modelRy" type="number" min="0.1" step="0.1"></label><label id="modelHorizontalSegmentsField" class="hidden">Segmen horizontal<input id="modelHorizontalSegments" type="number" min="6" max="72" step="1"></label><label id="modelVerticalSegmentsField" class="hidden">Segmen vertikal<input id="modelVerticalSegments" type="number" min="2" max="36" step="1"></label><button class="button wide primary" id="modelSubtractHole">Subtract Hole</button><label class="wide">Metode lipat<select id="foldMethod"><option value="auto">Otomatis</option><option value="surface">Surface Lab</option><option value="mesh">Mesh-Based</option></select></label><button class="button wide" id="generateNet">Generate 2D Net</button><p class="workspace-note wide">Pilih satu Solid dan satu Hole. Pemotong harus benar-benar masuk ke Solid; sentuhan tepat di permukaan belum membentuk cekungan.</p></div><p class="workspace-note">Satuan model: cm.</p></aside>
+        </section>
+        <div class="hidden" aria-hidden="true"><input id="colorPicker" type="color" value="#a27947"><input id="sizePicker" type="range" min="1" max="24" value="4"><span id="sizeValue">4</span><button id="clearCanvas"></button><canvas id="drawingCanvas"></canvas></div>
+      </section>
+
+      <section id="buildView" class="hidden">
+        <div class="page-heading">
+          <div><h1>2D to 3D</h1></div>
+          <div class="net-actions">
+            <button class="button" id="nbNew">Baru</button>
+            <button class="button" id="nbUndo">Urungkan</button>
+            <button class="button" id="nbExample">Contoh kubus</button>
+            <button class="button" id="nbUpload">Upload JSON</button>
+            <input type="file" hidden id="nbFile" accept=".json,application/json">
+            <button class="button" id="nbDownload">Download JSON</button>
+          </div>
+        </div>
+        <form class="nb-tools" id="nbForm" novalidate>
+          <svg id="nbSample" viewBox="0 0 112 80" aria-label="Pratinjau bentuk" role="img"></svg>
+          <label>Jenis bidang<select id="nbType">
+            <option value="regular">Poligon beraturan</option>
+            <option value="rectangle">Persegi panjang</option>
+            <option value="triangle">Segitiga sama kaki</option>
+            <option value="semi">Setengah lingkaran</option>
+            <option value="arc">Juring cincin</option>
+          </select></label>
+          <label id="nbSidesLabel">Jumlah sisi<input id="nbSides" type="number" min="3" max="32" step="1" value="4"></label>
+          <label id="nbSizeLabel"><span id="nbMeasure">Panjang sisi (cm)</span><input type="number" id="nbSize" min=".1" max="1000" step="any" value="4"></label>
+          <label id="nbHeightLabel" hidden>Tinggi (cm)<input type="number" id="nbHeight" min=".1" max="1000" step="any" value="4"></label>
+          <label id="nbRadiusLabel" hidden>Radius luar (cm)<input id="nbRadius" type="number" min=".2" max="1000" step="any" value="8"></label>
+          <label id="nbWidthLabel" hidden>Tebal (cm)<input id="nbWidth" type="number" min=".1" max="1000" step="any" value="2"></label>
+          <label id="nbSweepLabel" hidden>Sudut busur (°)<input id="nbSweep" type="number" min="1" max="359" step="any" value="130"></label>
+          <button type="submit" class="button primary" id="nbStart">Buat alas</button>
+          <p id="nbHint" role="status"></p>
+        </form>
+        <div class="nb-panes">
+          <div class="nb-panel">
+            <div class="nb-heading"><strong>Bentangan 2D</strong><span id="nbCount"></span></div>
+            <div id="nbDraw" hidden>
+              <div class="nb-palette" role="group" aria-label="Gambar pada rusuk">
+                <button data-tool="square">□ Persegi</button>
+                <button data-tool="rectangle">▭ Persegi panjang</button>
+                <button data-tool="apex">△ Segitiga</button>
+                <button data-tool="pen">✎ Pena</button>
+                <button data-tool="preset">Bentuk lain</button>
+              </div>
+              <div id="nbLock"></div>
+              <div class="nb-palette">
+                <button id="nbApply">Pasang</button><button id="nbBack" hidden>Hapus titik</button>
+                <button id="nbCancel">Batal</button>
+              </div>
+            </div>
+            <svg id="nbSheet" viewBox="0 0 480 400" aria-label="Editor jaring-jaring"></svg>
+            <div class="nb-foot"><span>Klik + untuk menggambar pada rusuk bebas.</span><button class="button" id="nbRemove">Hapus bidang</button></div>
+          </div>
+          <div class="nb-panel">
+            <div class="nb-heading"><strong>Simulasi 3D</strong><span>Seret untuk memutar</span></div>
+            <div id="nbScene"></div>
+            <div class="nb-foot">
+              <button class="button primary" id="nbPlay">Lipat</button>
+              <input type="range" min="0" max="100" value="0" id="nbProgress" aria-label="Progres lipatan">
+              <output id="nbPercent">0%</output>
+            </div>
+          </div>
+        </div>
+        <div class="nb-tools">
+          <label>Bidang terpilih<select id="nbFace"></select></label>
+          <button class="button" id="nbRoot">Jadikan alas</button>
+          <label>Sudut (°)<input id="nbAngle" type="number" min="0" max="180" step="any" value="90"></label>
+          <label>Arah lipatan<select id="nbDirection"><option value="1">Ke atas</option><option value="-1">Ke bawah</option></select></label>
+          <p id="nbStatus"></p>
+        </div>
+      </section>
+      <section id="netsView" class="hidden">
+        <div class="page-heading">
+          <div><h1>Jaring-jaring</h1><p class="subheading">Pilih bentuk untuk melihat jaring bernomor, lalu lipat bidang satu per satu langsung di sini.</p></div>
+        </div>
+        <div class="category-tabs" role="tablist" aria-label="Kategori bangun ruang">
+          <button class="category-tab active" role="tab" aria-selected="true" data-category="platonic">Platonic</button>
+          <button class="category-tab" role="tab" aria-selected="false" data-category="cuboid">Cuboid</button>
+          <button class="category-tab" role="tab" aria-selected="false" data-category="prisms">Prisms</button>
+          <button class="category-tab" role="tab" aria-selected="false" data-category="pyramids">Pyramids</button>
+        </div>
+        <div class="example-grid">
+          <article class="net-card" data-example="platonic"><h2>Kubus</h2><p>6 bidang persegi. Lipat tiap sisi pada engsel rusuknya.</p><button class="button primary" data-model="cube">Buka simulator</button></article>
+          <article class="net-card" data-example="platonic"><h2>Tetrahedron</h2><p>4 bidang segitiga yang terlipat pada rusuk bersama.</p><button class="button primary" data-model="tetra">Buka simulator</button></article>
+          <article class="net-card" data-example="platonic"><h2>Octahedron</h2><p>8 bidang segitiga dalam jaring berantai bernomor.</p><button class="button primary" data-model="octa">Buka simulator</button></article>
+          <article class="net-card" data-example="cuboid"><h2>Balok 3 × 2 × 1</h2><p>6 bidang persegi panjang dengan dimensi berbeda.</p><button class="button primary" data-model="cuboid">Buka simulator</button></article>
+          <article class="net-card" data-example="prisms"><h2>Prisma segitiga</h2><p>2 bidang segitiga dan 3 sisi tegak.</p><button class="button primary" data-model="triPrism">Buka simulator</button></article>
+          <article class="net-card" data-example="prisms"><h2>Prisma segi lima</h2><p>2 bidang segi lima dan 5 sisi tegak.</p><button class="button primary" data-model="pentPrism">Buka simulator</button></article>
+          <article class="net-card" data-example="prisms"><h2>Tabung · pendekatan 24 sisi</h2><p>Jaring alas, 24 bidang selimut berengsel, dan tutup. Bentuk silinder didekati prisma bersisi banyak.</p><button class="button primary" data-model="cylinderApprox">Buka simulator</button></article>
+          <article class="net-card" data-example="pyramids"><h2>Limas segitiga</h2><p>4 bidang segitiga.</p><button class="button primary" data-model="triPyramid">Buka simulator</button></article>
+          <article class="net-card" data-example="pyramids"><h2>Limas segiempat</h2><p>1 alas persegi dan 4 sisi segitiga.</p><button class="button primary" data-model="squarePyramid">Buka simulator</button></article>
+        </div>
+      </section>
+
+    </main>
+  </div>
+  <div class="modal fold-modal" id="foldModal" role="dialog" aria-modal="true" aria-labelledby="foldTitle">
+    <div class="modal-card"><div class="modal-head"><h2 id="foldTitle">Jaring bernomor</h2><button class="close-button" id="closeFold" aria-label="Tutup">×</button></div>
+      <div class="fold-layout"><div class="fold-stage" id="threeStage" aria-label="Model lipatan 3D dapat diputar dengan mouse"></div><aside class="fold-info"><h3>Informasi bangun</h3><p id="foldFaces">Bidang: 6</p><p id="foldEdges">Rusuk: 12</p><p id="foldVertices">Titik sudut: 8</p><p id="foldNames">Bidang 1–6 bernomor</p><p id="geometryCheck">Validasi geometri menunggu.</p><p id="foldStatus">Jaring terbuka · 0%</p></aside></div>
+      <div class="fold-controls"><button class="button primary" id="foldAll">Fold All</button><button class="button" id="unfoldAll">Unfold All</button><button class="button" id="foldPrev">← Previous</button><button class="button" id="foldNext">Next →</button><button class="button" id="foldReset">Reset</button><label class="fold-speed">Speed <input id="foldSpeed" type="range" min="0.4" max="2" step="0.1" value="1"></label><input id="foldRange" type="range" min="0" max="100" value="0" aria-label="Progress lipatan 0 sampai 100 persen"></div>
+    </div>
+  </div>
+  <div class="modal" id="netModal" role="dialog" aria-modal="true" aria-labelledby="netTitle"><div class="modal-card net-modal-card"><div class="modal-head"><h2 id="netTitle">Jaring papercraft</h2><button class="close-button" id="closeNet" aria-label="Tutup">×</button></div><p class="unfold-summary" id="netSummary"></p><section id="netFaceRoles" class="net-face-roles hidden" aria-label="Peran bidang sebelum folding"></section><div id="netBoxLayout" class="net-box-layout hidden"><div id="net3dPreview" class="net-3d-preview"></div><div class="unfold-sheet-wrap" id="netBoxSheet"></div></div><div class="unfold-sheet-wrap" id="netSheet"></div><div class="fold-controls"><label class="hidden" id="netFacetControl">Segmen permukaan cekung <input id="netFacetSegments" type="range" min="4" max="36" step="2" value="12"><span id="netFacetValue">12</span></label><button class="button hidden" id="applyNetFacetSegments">Terapkan segmen</button><button class="button primary hidden" id="netFold3d">Lipat ke 3D</button><button class="button hidden" id="netUnfold2d">Bentangkan ke 2D</button><label class="hidden" id="netProgressLabel">Progres <input id="netFoldProgress" type="range" min="0" max="100" value="0"></label><button class="button" id="splitNetSheets">Susun panel terpisah</button><button class="button primary" id="downloadNetSvg">Unduh SVG</button><button class="button" id="closeNetBottom">Tutup</button></div></div></div>
+
+  <div class="modal" id="modelModal" role="dialog" aria-modal="true" aria-labelledby="modelTitle">
+    <div class="modal-card">
+      <div class="modal-head"><h2 id="modelTitle">Pratinjau hasil 3D</h2><button class="close-button" id="closeModal" aria-label="Tutup">×</button></div>
+      <div class="model-stage" id="modelStage" aria-label="Seret untuk memutar objek 3D">
+        <div class="model" id="model"></div>
+      </div>
+      <div class="model-help"><span id="modelHint">Seret pratinjau ke kiri atau kanan untuk memutar objek.</span></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const drawView = document.getElementById('drawView');
+    const netsView = document.getElementById('netsView');
+    const canvas = document.getElementById('drawingCanvas');
+    const ctx = canvas.getContext('2d');
+    let currentTool = 'pencil';
+    let drawing = false;
+    let startPoint = null;
+    let savedFrame = null;
+    let hasInk = false;
+    let rotationY = -28;
+    let rotationX = 58;
+    let draggingModel = false;
+    let lastModelPoint = null;
+    let toastTimer;
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function resizeCanvas() {
+      const box = canvas.getBoundingClientRect();
+      if (!box.width || !box.height) return;
+      const old = document.createElement('canvas');
+      old.width = canvas.width;
+      old.height = canvas.height;
+      if (old.width && old.height) old.getContext('2d').drawImage(canvas, 0, 0);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(box.width * dpr);
+      canvas.height = Math.round(box.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, box.width, box.height);
+      if (old.width && old.height) ctx.drawImage(old, 0, 0, old.width, old.height, 0, 0, box.width, box.height);
+    }
+
+    function changeView(view) {
+      const drawingView = view === 'draw';
+      const enteringDraw = drawingView && drawView.classList.contains('hidden');
+      drawView.classList.toggle('hidden', !drawingView);
+      if (enteringDraw) drawView.dispatchEvent(new Event('draw-enter'));
+      document.getElementById('buildView').classList.toggle('hidden',view!=='build');
+      netsView.classList.toggle('hidden', view !== 'nets');
+      if (drawingView) requestAnimationFrame(resizeCanvas);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    document.querySelectorAll('[data-category]').forEach(button => button.addEventListener('click', () => {
+      document.querySelectorAll('[data-category]').forEach(tab => {
+        const selected = tab === button;
+        tab.classList.toggle('active', selected);
+        tab.setAttribute('aria-selected', String(selected));
+      });
+      document.querySelectorAll('[data-example]').forEach(card => card.classList.toggle('hidden', card.dataset.example !== button.dataset.category));
+    }));
+    document.querySelector('[data-category="platonic"]').click();
+
+    function pointFromEvent(event) {
+      const box = canvas.getBoundingClientRect();
+      return { x: event.clientX - box.left, y: event.clientY - box.top };
+    }
+    function configureStroke() {
+      const erasing = currentTool === 'eraser';
+      ctx.globalCompositeOperation = erasing ? 'destination-out' : 'source-over';
+      ctx.strokeStyle = erasing ? '#000' : document.getElementById('colorPicker').value;
+      ctx.lineWidth = Number(document.getElementById('sizePicker').value) * (erasing ? 3 : 1);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+    }
+    function drawShape(from, to) {
+      ctx.beginPath();
+      if (currentTool === 'line') {
+        ctx.moveTo(from.x, from.y); ctx.lineTo(to.x, to.y);
+      } else if (currentTool === 'rect') {
+        ctx.rect(from.x, from.y, to.x - from.x, to.y - from.y);
+      } else if (currentTool === 'circle') {
+        const radius = Math.hypot(to.x - from.x, to.y - from.y);
+        ctx.arc(from.x, from.y, radius, 0, Math.PI * 2);
+      }
+      ctx.stroke();
+    }
+    canvas.addEventListener('pointerdown', event => {
+      drawing = true;
+      canvas.setPointerCapture(event.pointerId);
+      startPoint = pointFromEvent(event);
+      savedFrame = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      configureStroke();
+      if (currentTool === 'pencil' || currentTool === 'eraser') {
+        ctx.beginPath(); ctx.moveTo(startPoint.x, startPoint.y); ctx.lineTo(startPoint.x + .1, startPoint.y + .1); ctx.stroke();
+      }
+    });
+    canvas.addEventListener('pointermove', event => {
+      if (!drawing) return;
+      const point = pointFromEvent(event);
+      configureStroke();
+      if (currentTool === 'pencil' || currentTool === 'eraser') {
+        ctx.lineTo(point.x, point.y); ctx.stroke();
+      } else {
+        ctx.putImageData(savedFrame, 0, 0);
+        drawShape(startPoint, point);
+      }
+    });
+    function finishDrawing() { if (drawing) { drawing = false; ctx.globalCompositeOperation = 'source-over'; hasInk = true; } }
+    canvas.addEventListener('pointerup', finishDrawing);
+    canvas.addEventListener('pointercancel', finishDrawing);
+
+    document.querySelectorAll('[data-tool]').forEach(button => button.addEventListener('click', () => {
+      currentTool = button.dataset.tool;
+      document.querySelectorAll('[data-tool]').forEach(item => item.classList.toggle('active', item === button));
+    }));
+    document.getElementById('sizePicker').addEventListener('input', event => document.getElementById('sizeValue').textContent = event.target.value);
+    document.getElementById('clearCanvas').addEventListener('click', () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      hasInk = false; showToast('Kanvas sudah dibersihkan.');
+    });
+    document.getElementById('exportPdf').addEventListener('click', () => window.print());
+
+    const modal = document.getElementById('modelModal');
+    const model = document.getElementById('model');
+    const modelHint = document.getElementById('modelHint');
+    document.getElementById('show3d')?.addEventListener('click', () => {
+      showToast('3D folding is unavailable for this freeform net until shared-edge and closed-solid validation passes.');
+      return;
+      model.classList.remove('is-net');
+      rotationX = 58; rotationY = -28;
+      model.style.setProperty('--rx', '58deg'); model.style.setProperty('--ry', '-28deg');
+      model.innerHTML = '<div class="model-side"></div><div class="model-face"><img id="modelTexture" alt="Tekstur sketsa pada bentuk 3D"><span class="model-empty">Gambar sesuatu di kanvas untuk melihatnya di sini.</span></div>';
+      const modelTexture = model.querySelector('#modelTexture');
+      const modelEmpty = model.querySelector('.model-empty');
+      const vectorPreview=window.geometryEditor?.faces?.length?window.geometryEditor.exportDataUrl():null;
+      if(vectorPreview){modelTexture.src=vectorPreview;modelEmpty.classList.add('hidden');}
+      else if(hasInk){modelTexture.src=canvas.toDataURL('image/png');modelEmpty.classList.add('hidden');}
+      else modelTexture.classList.add('hidden');
+      document.getElementById('modelTitle').textContent='Artwork preview';
+      modelHint.textContent=vectorPreview?'Vector artwork on a 3D panel. Custom solid prediction is still unverified.':'Draw a face first, then open this artwork preview.';
+      modal.classList.add('open');
+    });
+    function closeModal() { modal.classList.remove('open'); }
+    document.getElementById('closeModal').addEventListener('click', closeModal);
+    modal.addEventListener('click', event => { if (event.target === modal) closeModal(); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') closeModal(); });
+    const modelStage = document.getElementById('modelStage');
+    modelStage.addEventListener('pointerdown', event => { draggingModel = true; lastModelPoint = { x:event.clientX, y:event.clientY }; modelStage.setPointerCapture(event.pointerId); });
+    modelStage.addEventListener('pointermove', event => {
+      if (!draggingModel) return;
+      const dx = event.clientX - lastModelPoint.x;
+      const dy = event.clientY - lastModelPoint.y;
+      rotationY += dx * .7; rotationX = Math.max(15, Math.min(85, rotationX - dy * .35));
+      model.style.setProperty('--ry', rotationY + 'deg'); model.style.setProperty('--rx', rotationX + 'deg');
+      lastModelPoint = { x:event.clientX, y:event.clientY };
+    });
+    modelStage.addEventListener('pointerup', () => draggingModel = false);
+    modelStage.addEventListener('pointercancel', () => draggingModel = false);
+    window.addEventListener('resize', () => { if (!drawView.classList.contains('hidden')) resizeCanvas(); });
+    requestAnimationFrame(resizeCanvas);
+  </script>
+  <script type="importmap">
+    {"imports":{"three":"../../vendor/three/three.module.min.js","three/addons/controls/":"../../vendor/three/","three-bvh-csg":"../../vendor/three-bvh-csg/index.module.js","three-mesh-bvh":"../../vendor/three-mesh-bvh/index.module.js"}}
+  </script>
+  <script type="module" src="./ui/net-editor.js?v=cokelat1"></script>
+  <script type="module">
+    import { fitCameraToObjects, watchCanvasSize } from './ui/layout.js';
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { TransformControls } from 'three/addons/controls/TransformControls.js';
+    import { createParametricGeometry, modelLabel, PARAMETRIC_MODEL_KINDS } from './models/parametric-models.js?v=bbf9a35';
+    import { createSurfaceLabState } from './folding/surface-lab.js';
+    import { createVertexFoldState } from './folding/vertex-fold-engine.js?v=cokelat1';
+
+    // Draw It data is the source of truth for the vector canvas, object manager,
+    // project files, geometry analysis, and the existing 3D preview texture.
+    const geometrySvg=document.getElementById('geometrySvg'),geometryWorld=document.getElementById('geometryWorld');
+    const geometryFaces=document.getElementById('geometryFaces'),geometryOverlay=document.getElementById('geometryOverlay');
+    const objectList=document.getElementById('objectList'),geometryReport=document.getElementById('geometryReport');
+    const fillInput=document.getElementById('vectorFill'),strokeInput=document.getElementById('vectorStroke');
+    const modelStage=document.getElementById('model3dStage');
+    let modelScene,modelCamera,modelRenderer,modelOrbit,modelTransform,modelSelected=null,modelObjects=[],modelCounter=1;
+    let csgModule=null;
+    function modelMeshVolume(mesh){const p=mesh.geometry.attributes.position,index=mesh.geometry.index?.array,total=index?index.length:p.count,start=mesh.geometry.drawRange?.start||0,count=Math.min(mesh.geometry.drawRange?.count??Infinity,total-start);mesh.updateMatrixWorld(true);let volume=0;const point=i=>new THREE.Vector3(p.getX(i),p.getY(i),p.getZ(i)).applyMatrix4(mesh.matrixWorld);for(let i=start;i<start+count;i+=3){const a=point(index?index[i]:i),b=point(index?index[i+1]:i+1),c=point(index?index[i+2]:i+2);volume+=a.dot(b.cross(c))/6;}return Math.abs(volume);}
+    async function subtractHole(){const cutter=modelSelected?.role==='hole'?modelSelected:modelObjects.find(o=>o.role==='hole'&&o.mesh.visible),target=modelSelected?.role==='solid'?modelSelected:modelObjects.find(o=>o.role==='solid'&&o!==cutter&&o.mesh.visible);if(!target||!cutter){showToast('Pilih satu objek Solid dan satu objek Hole di Object Manager.');return;}if(target===cutter||!target.mesh.visible||!cutter.mesh.visible){showToast('Pilih Solid dan Hole yang masih terlihat.');return;}target.mesh.updateMatrixWorld(true);cutter.mesh.updateMatrixWorld(true);const boxA=new THREE.Box3().setFromObject(target.mesh),boxB=new THREE.Box3().setFromObject(cutter.mesh),overlap=new THREE.Vector3(Math.min(boxA.max.x,boxB.max.x)-Math.max(boxA.min.x,boxB.min.x),Math.min(boxA.max.y,boxB.max.y)-Math.max(boxA.min.y,boxB.min.y),Math.min(boxA.max.z,boxB.max.z)-Math.max(boxA.min.z,boxB.min.z));if(overlap.x<=1e-5||overlap.y<=1e-5||overlap.z<=1e-5){showToast('Hole baru menyentuh permukaan. Geser sedikit masuk ke Solid agar cekungan terbentuk.');return;}try{if(!csgModule)csgModule=await import('three-bvh-csg');const {Brush,Evaluator,SUBTRACTION}=csgModule,makeBrush=o=>{const b=new Brush(o.mesh.geometry.clone(),o.mesh.material.clone());b.position.copy(o.mesh.position);b.rotation.copy(o.mesh.rotation);b.scale.copy(o.mesh.scale);b.updateMatrixWorld(true);return b;},a=makeBrush(target),b=makeBrush(cutter),evaluator=new Evaluator(),result=evaluator.evaluate(a,b,SUBTRACTION);if(!result.geometry?.attributes?.position?.count){showToast('Operasi tidak menghasilkan solid. Coba ubah posisi pemotong.');return;}result.updateMatrixWorld(true);const beforeVolume=modelMeshVolume(target.mesh),afterVolume=modelMeshVolume(result);if(afterVolume>=beforeVolume-Math.max(1e-5,beforeVolume*1e-6)){showToast('Tidak ada volume yang terpotong. Geser Hole lebih dalam ke Solid.');return;}checkpoint();const color=target.mesh.material.color?.clone()||new THREE.Color(0xbe9e79);result.material=new THREE.MeshStandardMaterial({color,roughness:.55,metalness:.03,side:THREE.DoubleSide});result.name=`Subtract ${target.name}`;result.castShadow=true;result.receiveShadow=true;target.mesh.visible=false;cutter.mesh.visible=false;modelScene.add(result);const out={id:`csg-${modelCounter++}`,name:`Hasil potong ${modelCounter-1}`,kind:'csg',role:'solid',dims:{...target.dims},sourceSolidId:target.id,sourceHoleId:cutter.id,geometryData:result.geometry.toJSON(),mesh:result};modelObjects.push(out);selectModel(out);renderModelList();showToast(`Berhasil: ${cutter.name} memotong ${target.name}. Sumber tetap tersimpan.`);}catch(error){console.error(error);showToast(`Operasi Boolean gagal: ${error.message||'geometri tidak dapat diproses'}`);}}
+    function initModelWorkspace(){if(modelRenderer)return;modelScene=new THREE.Scene();modelScene.background=new THREE.Color('#f6fdfc');modelCamera=new THREE.PerspectiveCamera(45,1,.1,1000);modelCamera.position.set(12,11,15);modelCamera.lookAt(0,1,0);modelRenderer=new THREE.WebGLRenderer({antialias:true});modelRenderer.setPixelRatio(Math.min(devicePixelRatio,2));modelRenderer.shadowMap.enabled=true;modelStage.appendChild(modelRenderer.domElement);modelOrbit=new OrbitControls(modelCamera,modelRenderer.domElement);modelOrbit.target.set(0,1,0);modelOrbit.enableDamping=true;modelScene.add(new THREE.HemisphereLight(0xffffff,0x948472,2));const light=new THREE.DirectionalLight(0xffffff,2.2);light.position.set(8,14,10);light.castShadow=true;modelScene.add(light);const grid=new THREE.GridHelper(30,30,0xb5a695,0xede2d5);modelScene.add(grid);modelScene.add(new THREE.AxesHelper(5));modelTransform=new TransformControls(modelCamera,modelRenderer.domElement);modelScene.add(modelTransform);modelTransform.addEventListener('dragging-changed',e=>{modelOrbit.enabled=!e.value;if(!e.value&&modelSelected){for(const k of ['x','y','z'])modelSelected.dims[k]=modelSelected.dims[k]||1;if(modelSelected.kind!=='csg'){modelSelected.dims.w*=modelSelected.mesh.scale.x;modelSelected.dims.h*=modelSelected.mesh.scale.y;modelSelected.dims.d*=modelSelected.mesh.scale.z;modelSelected.dims.r*=Math.max(modelSelected.mesh.scale.x,modelSelected.mesh.scale.z);modelSelected.mesh.scale.set(1,1,1);const old=modelSelected.mesh.geometry;modelSelected.mesh.geometry=modelGeometry(modelSelected.kind,modelSelected.dims);old.dispose();}updateModelInputs();}});modelTransform.addEventListener('objectChange',()=>{updateModelInputs();renderModelList();});watchCanvasSize({stage:modelStage,renderer:modelRenderer,camera:modelCamera});const animate=()=>{requestAnimationFrame(animate);modelOrbit.update();modelRenderer.render(modelScene,modelCamera);};animate();modelRenderer.domElement.addEventListener('pointerdown',e=>{if(modelTransform.dragging)return;const r=modelRenderer.domElement.getBoundingClientRect(),mouse=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),ray=new THREE.Raycaster();ray.setFromCamera(mouse,modelCamera);const hit=ray.intersectObjects(modelObjects.map(o=>o.mesh),false)[0];if(hit)selectModel(modelObjects.find(o=>o.mesh===hit.object));});}
+function modelGeometry(kind,p){return createParametricGeometry(THREE,kind,p);}
+    function addModelObject(kind,sides){initModelWorkspace();const dims={w:4,h:4,d:4,r:2,n:sides||((kind==='prism')?3:(kind==='pyramid')?4:5),segments:32,verticalSegments:16,topRadius:1.2,tube:.5,wall:.35,rx:2,ry:1.5,horizontalSegments:12,domeVerticalSegments:6};const id=`obj-${modelCounter++}`,mesh=new THREE.Mesh(modelGeometry(kind,dims),new THREE.MeshStandardMaterial({color:0xbe9e79,roughness:.55,metalness:.03}));mesh.name=id;mesh.position.set((modelObjects.length%3)*2,2,Math.floor(modelObjects.length/3)*2);mesh.castShadow=true;mesh.receiveShadow=true;modelScene.add(mesh);const o={id,name:`${modelLabel(kind,dims)} ${id.slice(-1)}`,kind,role:'solid',dims,mesh};modelObjects.push(o);selectModel(o);renderModelList();}
+function updateModelPropertyFields(o){const show=(id,on)=>document.getElementById(id).classList.toggle('hidden',!on),kind=o.kind,box=kind==='box',polygon=['polygon-prism','polygon-pyramid'].includes(kind),elliptic=kind==='elliptic-cylinder',frustum=kind==='frustum',torus=kind==='torus',dome=kind==='elliptical-dome',csg=kind==='csg';show('modelWField',box||elliptic||kind==='wedge');show('modelHField',!csg&&!['sphere','torus','tetrahedron','octahedron','dodecahedron','icosahedron'].includes(kind));show('modelDField',box||elliptic||kind==='wedge');show('modelRField',!csg&&!box&&!elliptic&&!dome&&kind!=='wedge');show('modelSidesField',polygon||frustum);show('modelTopRadiusField',frustum);show('modelTubeField',torus);show('modelRxField',dome);show('modelRyField',dome);const striped=dome||torus||kind==='sphere'||kind==='hemisphere';show('modelHorizontalSegmentsField',striped);show('modelVerticalSegmentsField',striped);}
+    function selectModel(o){modelSelected=o||null;modelTransform?.detach();if(o){modelTransform.attach(o.mesh);document.getElementById('modelPropertyEmpty').classList.add('hidden');document.getElementById('modelPropertyForm').classList.remove('hidden');updateModelPropertyFields(o);updateModelInputs();}else{document.getElementById('modelPropertyEmpty').classList.remove('hidden');document.getElementById('modelPropertyForm').classList.add('hidden');}renderModelList();}
+    function updateModelInputs(){if(!modelSelected)return;const o=modelSelected;for(const [id,v] of [['modelName',o.name],['modelRole',o.role],['modelX',o.mesh.position.x.toFixed(1)],['modelY',o.mesh.position.y.toFixed(1)],['modelZ',o.mesh.position.z.toFixed(1)],['modelW',(o.dims.w*o.mesh.scale.x).toFixed(1)],['modelH',(o.dims.h*o.mesh.scale.y).toFixed(1)],['modelD',(o.dims.d*o.mesh.scale.z).toFixed(1)],['modelR',(o.dims.r*Math.max(o.mesh.scale.x,o.mesh.scale.z)).toFixed(1)],['modelSides',o.dims.n||5],['modelTopRadius',o.dims.topRadius||1.2],['modelTube',o.dims.tube||.5],['modelRx',o.dims.rx||2],['modelRy',o.dims.ry||1.5],['modelHorizontalSegments',o.kind==='elliptical-dome'?o.dims.horizontalSegments||12:o.dims.segments||32],['modelVerticalSegments',o.kind==='elliptical-dome'?o.dims.domeVerticalSegments||6:o.dims.verticalSegments||16]]){const input=document.getElementById(id);if(input)input.value=v;}}
+    function renderModelList(){const list=document.getElementById('modelObjectList');if(!list)return;list.innerHTML=modelObjects.map(o=>`<button class="layer-item ${o===modelSelected?'selected':''}" data-model-id="${o.id}">${o.name} · ${o.role==='hole'?'Hole':'Solid'}${o.mesh.visible?'':' · Sumber tersembunyi'}</button>`).join('')||'<p class="inspector-text">Belum ada objek.</p>';list.querySelectorAll('[data-model-id]').forEach(b=>b.onclick=()=>selectModel(modelObjects.find(o=>o.id===b.dataset.modelId)));}
+
+    function restoreModelObjects(data){if(!Array.isArray(data)||data.length>500||data.some(d=>(!PARAMETRIC_MODEL_KINDS.includes(d.kind)&&!(d.kind==='csg'&&d.geometryData))||![d.position?.[0],d.position?.[1],d.position?.[2],d.dims?.w,d.dims?.h,d.dims?.d,d.dims?.r].every(Number.isFinite)))throw new Error('Data model 3D tidak valid.');clearModelObjects();loadModelState(data);}
+    function loadModelState(data){try{for(const d of data){const geometry=d.kind==='csg'&&d.geometryData?new THREE.BufferGeometryLoader().parse(d.geometryData):modelGeometry(d.kind,d.dims),mesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:d.role==='hole'?0xaba298:0xbe9e79,transparent:d.role==='hole',opacity:d.role==='hole'?.42:1,side:d.kind==='csg'?THREE.DoubleSide:THREE.FrontSide}));mesh.position.fromArray(d.position);mesh.rotation.set(...d.rotation);if(Array.isArray(d.scale))mesh.scale.fromArray(d.scale);mesh.visible=d.visible!==false;mesh.castShadow=true;modelScene.add(mesh);modelObjects.push({...d,mesh});}modelCounter=modelObjects.length+1;renderModelList();}catch(error){console.error(error);}}
+    document.getElementById('mode2d').addEventListener('click',()=>{document.getElementById('mode2d').classList.add('active');document.getElementById('mode3d').classList.remove('active');document.getElementById('mode2d').setAttribute('aria-selected','true');document.getElementById('mode3d').setAttribute('aria-selected','false');document.getElementById('editor2d').classList.remove('hidden');document.getElementById('editor3d').classList.add('hidden');});
+    document.getElementById('mode3d').addEventListener('click',()=>{document.getElementById('mode3d').classList.add('active');document.getElementById('mode2d').classList.remove('active');document.getElementById('mode3d').setAttribute('aria-selected','true');document.getElementById('mode2d').setAttribute('aria-selected','false');document.getElementById('editor2d').classList.add('hidden');document.getElementById('editor3d').classList.remove('hidden');initModelWorkspace();});
+    document.querySelectorAll('[data-primitive]').forEach(b=>b.addEventListener('click',()=>addModelObject(b.dataset.primitive,b.dataset.sides?Number(b.dataset.sides):undefined)));document.getElementById('shapeSearch').addEventListener('input',e=>{const q=e.target.value.trim().toLocaleLowerCase('id');for(const group of document.querySelectorAll('.shape-group')){let visible=0;for(const button of group.querySelectorAll('[data-primitive]')){const match=button.textContent.toLocaleLowerCase('id').includes(q);button.hidden=!match;if(match)visible++;}group.hidden=visible===0;if(q&&visible)group.open=true;}});
+    document.getElementById('modelMove').onclick=()=>modelTransform?.setMode('translate');document.getElementById('modelRotate').onclick=()=>{if(modelTransform)modelTransform.rotationSnap=null;modelTransform?.setMode('rotate');};const flipSelectedModel=axis=>{if(!modelSelected)return;modelSelected.mesh.rotation[axis]+=Math.PI;modelSelected.mesh.updateMatrixWorld(true);updateModelInputs();renderModelList();};document.getElementById('modelFlipHorizontal').onclick=()=>flipSelectedModel('y');document.getElementById('modelScale').onclick=()=>modelTransform?.setMode('scale');
+    document.getElementById('modelDuplicate').onclick=()=>{if(!modelSelected)return;const o=modelSelected,copy={...o,id:`obj-${modelCounter++}`,name:`${o.name} copy`,dims:{...o.dims},mesh:o.mesh.clone()};copy.mesh.geometry=o.mesh.geometry.clone();copy.mesh.material=o.mesh.material.clone();copy.mesh.position.x+=1;modelScene.add(copy.mesh);modelObjects.push(copy);selectModel(copy);};
+    document.getElementById('modelDelete').onclick=()=>{if(!modelSelected)return;modelScene.remove(modelSelected.mesh);modelSelected.mesh.geometry.dispose();modelSelected.mesh.material.dispose();modelObjects=modelObjects.filter(o=>o!==modelSelected);selectModel(null);};
+    function clearModelObjects(){for(const o of modelObjects){modelScene.remove(o.mesh);o.mesh.geometry.dispose();o.mesh.material.dispose();}modelObjects=[];modelCounter=1;selectModel(null);}
+    document.getElementById('clearModels').addEventListener('click',()=>{clearModelObjects();showToast('Semua komponen 3D dihapus.');});
+    function fitModelWorkspace(){fitCameraToObjects({THREE,stage:modelStage,camera:modelCamera,orbit:modelOrbit,objects:modelObjects});}
+    document.getElementById('modelFit').onclick=fitModelWorkspace;document.getElementById('modelSubtractHole').addEventListener('click',subtractHole);
+    let lastUnfoldSvg='';
+    let netBoxFaces=[],netBoxObject=null,netHiddenMeshes=[],netFoldFrame=0,netCameraState=null,netFoldingState=null;
+
+    function focusFoldViewer(root){if(!root?.points?.length)return;const xs=root.points.map(p=>p[0]),zs=root.points.map(p=>p[2]),cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2,bounds=new THREE.Box3().setFromObject(netBoxObject?.mesh),size=bounds.getSize(new THREE.Vector3()),span=Math.max(size.x,size.y,size.z,2),mount=document.getElementById('net3dPreview');const targetY=-span*.5;modelOrbit.target.set(cx,targetY,cz);modelCamera.position.set(cx+span*1.8,targetY+span*1.55,cz+span*2.1);modelCamera.lookAt(modelOrbit.target);modelCamera.aspect=mount.clientWidth/Math.max(1,mount.clientHeight);modelCamera.updateProjectionMatrix();modelOrbit.update();modelRenderer.setSize(mount.clientWidth,mount.clientHeight,false);}
+    function fitFoldedGeometry(){if(!netBoxFaces.length)return;const bounds=new THREE.Box3();for(const f of netBoxFaces)bounds.expandByObject(f.mesh);if(bounds.isEmpty())return;const center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3()),radius=Math.max(size.length()*.5,1),mount=document.getElementById('net3dPreview');modelCamera.aspect=mount.clientWidth/Math.max(1,mount.clientHeight);modelCamera.updateProjectionMatrix();const distance=radius/Math.tan(THREE.MathUtils.degToRad(modelCamera.fov*.5))*1.22,direction=new THREE.Vector3(1.5,1.2,1.8).normalize();modelOrbit.target.copy(center);modelCamera.position.copy(center).addScaledVector(direction,distance);modelCamera.lookAt(center);modelOrbit.update();modelRenderer.setSize(mount.clientWidth,mount.clientHeight,false);}    function paintNetRole(face){const colors={base:0xb68e60,lateral:0xd0826a,top:0x66b981,unassigned:0xbeb2a6};if(face.mesh?.material)face.mesh.material.color.setHex(colors[face.role]||colors.unassigned);}
+    function rebuildNetFoldHierarchy(){}
+    function renderNetFaceRoles(){const host=document.getElementById('netFaceRoles');if(!host||!netBoxFaces.length)return;const faces=netBoxFaces;host.classList.remove('hidden');const options=faces.map((f,i)=>`<option value="${i}">${f.name||((f.kind==='facet'?'Facet ':'Bidang ')+(i+1))}</option>`).join(''),base=faces.findIndex(f=>f.role==='base'),cap=faces.findIndex(f=>f.role==='top');host.innerHTML=`<label>Bidang alas<select id="netRoleBase">${options}</select></label><label>Bidang selimut<select id="netRoleLateral" multiple size="3">${options}</select></label><label>Bidang tutup (opsional)<select id="netRoleTop"><option value="">Tidak ada tutup</option>${options}</select></label><p class="net-role-help">Pilih alas sebagai pangkal. Bidang lain dapat ditetapkan sebagai selimut atau tutup; gunakan Ctrl/⌘ untuk memilih beberapa selimut.</p>`;const baseSelect=host.querySelector('#netRoleBase'),latSelect=host.querySelector('#netRoleLateral'),topSelect=host.querySelector('#netRoleTop');baseSelect.value=String(Math.max(0,base));topSelect.value=cap<0?'':String(cap);for(const opt of latSelect.options)opt.selected=faces[Number(opt.value)].role==='lateral';let lastFocusedBase=Math.max(0,base);const update=()=>{const b=Number(baseSelect.value);if(topSelect.value!==''&&Number(topSelect.value)===b)topSelect.value='';const capValue=topSelect.value===''?-1:Number(topSelect.value),laterals=new Set([...latSelect.selectedOptions].map(o=>Number(o.value)));laterals.delete(b);if(capValue>=0)laterals.delete(capValue);for(const opt of latSelect.options)if(Number(opt.value)===b||Number(opt.value)===capValue)opt.selected=false;faces.forEach((f,i)=>{f.role=i===b?'base':(topSelect.value!==''&&i===Number(topSelect.value)?'top':laterals.has(i)?'lateral':'unassigned');paintNetRole(f);});rebuildNetFoldHierarchy(b);if(b!==lastFocusedBase){focusFoldViewer(faces[b]);lastFocusedBase=b;}setBoxFoldProgress(Number(document.getElementById('netFoldProgress').value));};let lastBase=Math.max(0,base);baseSelect.onchange=()=>{const next=Number(baseSelect.value);if(lastBase!==next&&lastBase!==Number(topSelect.value))latSelect.options[lastBase].selected=true;lastBase=next;update();};latSelect.onchange=update;topSelect.onchange=()=>{if(topSelect.value!=='')latSelect.options[Number(topSelect.value)].selected=false;update();};update();}
+    function setBoxFoldProgress(percent){if(!netFoldingState||!netBoxFaces.length)return;netFoldingState.apply(percent/100,netBoxFaces.map(face=>face.mesh));document.getElementById('netFoldProgress').value=percent;
+      if(netFoldingState.surface){
+        // Follow the moving sheet without resetting the orbit direction.
+        const bounds=new THREE.Box3();
+        for(const face of netBoxFaces)bounds.union(face.mesh.geometry.boundingBox);
+        const center=bounds.getCenter(new THREE.Vector3());
+        const radius=bounds.getSize(new THREE.Vector3()).length()/2;
+        const distance=radius*1.15/(Math.sin(THREE.MathUtils.degToRad(modelCamera.fov/2))*Math.min(1,modelCamera.aspect));
+        modelCamera.position.sub(modelOrbit.target).setLength(distance).add(center);
+        modelOrbit.target.copy(center);
+        modelOrbit.update();
+        const result=netFoldingState.validation;
+        const state=netFoldingState;
+        const parts=[netBoxObject.name,'Surface Lab',state.method,(state.components?.length??state.faces.length)+' bagian',Math.round(percent)+'%', 'Luas ≈ '+state.area.toFixed(2)+' cm²'];
+        if(result){
+          parts.push('Posisi '+result.status,'Galat '+result.maxVertexError.toExponential(2)+' cm');
+          if(result.maxEdgeLengthError!==undefined)parts.push('Galat rusuk '+result.maxEdgeLengthError.toExponential(2)+' cm');
+        }
+        if(state.note)parts.push(state.note);
+        document.getElementById('netSummary').textContent=parts.join(' · ');
+        return;
+      }
+      if(percent>=99.999){fitFoldedGeometry();const result=netFoldingState.validation;if(result)document.getElementById('netSummary').textContent=netBoxObject.name+': '+netFoldingState.faces.length+' bidang planar/faceted; '+result.checkedVertices+' pemeriksaan vertex; error vertex '+result.maxVertexError.toExponential(2)+' cm, rusuk '+result.maxEdgeLengthError.toExponential(2)+' cm, engsel '+result.maxHingeError.toExponential(2)+' cm. Status: '+result.status+'.';}else{document.getElementById('netSummary').textContent=netBoxObject.name+': '+netFoldingState.faces.length+' panel planar/faceted; '+netFoldingState.vertices.length+' vertex; progres '+Math.round(percent)+'%. Validasi penutupan dilakukan pada 100%.';}}
+function animateBoxFold(target){cancelAnimationFrame(netFoldFrame);const input=document.getElementById('netFoldProgress'),from=Number(input.value),duration=950,started=performance.now();const tick=now=>{const q=Math.min(1,(now-started)/duration),ease=q*q*(3-2*q);setBoxFoldProgress(from+(target-from)*ease);if(q<1)netFoldFrame=requestAnimationFrame(tick);};netFoldFrame=requestAnimationFrame(tick);}
+    function closeNetViewer(){cancelAnimationFrame(netFoldFrame);for(const item of netHiddenMeshes){modelScene.add(item.mesh);item.mesh.visible=item.visible;}netHiddenMeshes=[];for(const f of netBoxFaces){modelScene.remove(f.mesh);f.mesh.geometry.dispose();f.mesh.material.dispose();}netBoxFaces=[];netBoxObject=null;netFoldingState=null;document.getElementById('netBoxLayout').classList.add('hidden');document.getElementById('netSheet').classList.remove('hidden');for(const id of ['netFold3d','netUnfold2d','netProgressLabel','netFacetControl','applyNetFacetSegments','netFaceRoles'])document.getElementById(id).classList.add('hidden');document.getElementById('splitNetSheets').classList.remove('hidden');document.getElementById('netModal').classList.remove('open');modelStage.appendChild(modelRenderer.domElement);if(netCameraState){modelCamera.position.copy(netCameraState.position);modelCamera.zoom=netCameraState.zoom;modelOrbit.target.copy(netCameraState.target);netCameraState=null;}else{modelCamera.position.set(12,11,15);modelOrbit.target.set(0,1,0);}modelOrbit.update();modelCamera.lookAt(modelOrbit.target);modelCamera.aspect=modelStage.clientWidth/Math.max(1,modelStage.clientHeight);modelCamera.updateProjectionMatrix();modelRenderer.setSize(modelStage.clientWidth,modelStage.clientHeight,false);if(modelSelected)modelTransform.attach(modelSelected.mesh);fitModelWorkspace();}
+    function generateSelectiveMeshNet(object){const state=createVertexFoldState(THREE,object.mesh);const closed=state.topology.boundaryEdges===0&&state.topology.nonManifoldEdges===0,summary=object.name+': '+state.faces.length+' panel; '+state.vertices.length+' vertex; '+state.topology.edgeCount+' rusuk mesh; '+state.components.length+' komponen. '+(closed?'Mesh tertutup.':'Mesh memiliki '+state.topology.boundaryEdges+' rusuk terbuka dan '+state.topology.nonManifoldEdges+' rusuk non-manifold.');openFoldableNetViewer(object,state,state.getSvg(),summary);}
+    function openFoldableNetViewer(object,state,svg,summary){netFoldingState=state;document.getElementById('netFoldProgress').value=0;lastUnfoldSvg=svg;document.getElementById('netFacetControl').classList.add('hidden');document.getElementById('applyNetFacetSegments').classList.add('hidden');document.getElementById('netBoxSheet').innerHTML=svg;document.getElementById('netSheet').classList.add('hidden');document.getElementById('netBoxLayout').classList.remove('hidden');document.getElementById('splitNetSheets').classList.add('hidden');document.getElementById('netFold3d').classList.remove('hidden');document.getElementById('netUnfold2d').classList.remove('hidden');document.getElementById('netProgressLabel').classList.remove('hidden');document.getElementById('netSummary').textContent=summary;netBoxObject=object;netCameraState={position:modelCamera.position.clone(),target:modelOrbit.target.clone(),zoom:modelCamera.zoom};document.getElementById('netModal').classList.add('open');modelTransform.detach();netHiddenMeshes=modelObjects.map(o=>({mesh:o.mesh,visible:o.mesh.visible}));for(const item of netHiddenMeshes)modelScene.remove(item.mesh);netBoxFaces=state.faces.map((face,i)=>{const points=face._triangles.flatMap(triangle=>triangle.ids.map(id=>{const p=face.map.get(id);return [p[0],0,-p[1]];}));const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(points.flat(),3));geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0xc4a888,side:THREE.DoubleSide,roughness:.7}));mesh.castShadow=true;mesh.receiveShadow=true;modelScene.add(mesh);return {...face,name:'Bidang '+(i+1),kind:face._triangles.length>1?'planar':'facet',mesh,points,role:face.parent<0?'base':'lateral',links:face.parentLink?[{a:face.parent,b:i,edgePoints:[face.map.get(face.parentLink.u),face.map.get(face.parentLink.v)]}]:[]};});const mount=document.getElementById('net3dPreview');mount.appendChild(modelRenderer.domElement);const flat=state.faces.flatMap(face=>face.vertexIds.map(id=>face.map.get(id))),minX=Math.min(...flat.map(p=>p[0])),maxX=Math.max(...flat.map(p=>p[0])),minY=Math.min(...flat.map(p=>p[1])),maxY=Math.max(...flat.map(p=>p[1])),centerX=(minX+maxX)/2,centerY=(minY+maxY)/2,span=Math.max(maxX-minX,maxY-minY,1);modelOrbit.target.set(centerX,0,-centerY);modelCamera.position.set(centerX+span*1.3,span*1.2,-centerY+span*1.7);modelOrbit.update();modelCamera.aspect=mount.clientWidth/Math.max(1,mount.clientHeight);modelCamera.updateProjectionMatrix();modelRenderer.setSize(mount.clientWidth,mount.clientHeight,false);if(state.surface){
+        modelCamera.position.copy(modelOrbit.target).add(new THREE.Vector3(.15,1,.35));
+        netBoxFaces.forEach((face,i)=>{face.role=state.faces[i].role;paintNetRole(face);});
+        modelCamera.zoom=1;
+        modelCamera.updateProjectionMatrix();
+      }else renderNetFaceRoles();
+      setBoxFoldProgress(0);
+    }
+    function applyCsgFacetSegments(){const object=netBoxObject;if(!object)return;closeNetViewer();generateSelectiveMeshNet(object);}
+    function generatePapercraftNet(object=modelSelected){if(!object||object.role==='hole'||!object.mesh.visible){showToast('Pilih hasil Solid yang terlihat di Object Manager.');return;}try{
+        const method=document.getElementById('foldMethod').value;
+        const state=method==='mesh'?null:createSurfaceLabState(THREE,object);
+        if(state) openFoldableNetViewer(object,state,state.getSvg(),'Surface Lab');
+
+        else generateSelectiveMeshNet(object);
+      }catch(error){console.error('Unfold failed',error);showToast('Jaring gagal dibuat: '+(error.message||'geometri tidak dapat dibentangkan'));}}
+    document.getElementById('netFacetSegments').addEventListener('input',e=>document.getElementById('netFacetValue').textContent=e.target.value);document.getElementById('applyNetFacetSegments').addEventListener('click',applyCsgFacetSegments);document.getElementById('generateNet').addEventListener('click',()=>generatePapercraftNet());document.getElementById('splitNetSheets').addEventListener('click',()=>generatePapercraftNet());document.getElementById('closeNet').addEventListener('click',closeNetViewer);document.getElementById('closeNetBottom').addEventListener('click',closeNetViewer);document.getElementById('netFold3d').addEventListener('click',()=>{if(netBoxFaces.length&&(!netBoxFaces.some(f=>f.role==='base')||!netBoxFaces.some(f=>f.role==='lateral'))){showToast('Tentukan satu alas dan minimal satu bidang selimut sebelum melipat.');return;}animateBoxFold(100);});document.getElementById('netUnfold2d').addEventListener('click',()=>animateBoxFold(0));document.getElementById('netFoldProgress').addEventListener('input',e=>{cancelAnimationFrame(netFoldFrame);setBoxFoldProgress(Number(e.target.value));});document.getElementById('downloadNetSvg').addEventListener('click',()=>{if(lastUnfoldSvg)download('jaring-papercraft.svg',new Blob([lastUnfoldSvg],{type:'image/svg+xml'}));});
+    for(const [id,key] of [['modelX','x'],['modelY','y'],['modelZ','z']])document.getElementById(id).addEventListener('change',e=>{if(modelSelected){modelSelected.mesh.position[key]=Number(e.target.value)||0;}});
+    for(const [id,key] of [['modelW','w'],['modelH','h'],['modelD','d'],['modelR','r']])document.getElementById(id).addEventListener('change',e=>{if(!modelSelected||modelSelected.kind==='csg')return;for(const k of ['w','h','d'])modelSelected.dims[k]*=modelSelected.mesh.scale[k==='w'?'x':k==='h'?'y':'z'];modelSelected.dims.r*=Math.max(modelSelected.mesh.scale.x,modelSelected.mesh.scale.z);modelSelected.mesh.scale.set(1,1,1);modelSelected.dims[key]=Math.max(.1,Number(e.target.value)||1);const old=modelSelected.mesh.geometry;modelSelected.mesh.geometry=modelGeometry(modelSelected.kind,modelSelected.dims);old.dispose();updateModelInputs();});
+    for(const [id,key] of [['modelSides','n'],['modelTopRadius','topRadius'],['modelTube','tube'],['modelRx','rx'],['modelRy','ry'],['modelHorizontalSegments','horizontalSegments'],['modelVerticalSegments','domeVerticalSegments']])document.getElementById(id).addEventListener('change',e=>{if(!modelSelected||modelSelected.kind==='csg')return;let value=Number(e.target.value)||1;if(key==='n')value=Math.max(3,Math.min(32,Math.round(value)));if(key==='horizontalSegments')value=Math.max(6,Math.min(72,Math.round(value)));if(key==='domeVerticalSegments')value=Math.max(2,Math.min(36,Math.round(value)));  if(key==='topRadius')value=Math.min(value,modelSelected.dims.r);
+      let property=key;
+      if(modelSelected.kind!=='elliptical-dome'){
+        if(key==='horizontalSegments')property='segments';
+        if(key==='domeVerticalSegments'){
+          property='verticalSegments';
+          if(modelSelected.kind==='torus')value=Math.max(3,value);
+        }
+      }
+      modelSelected.dims[property]=value;const old=modelSelected.mesh.geometry;modelSelected.mesh.geometry=modelGeometry(modelSelected.kind,modelSelected.dims);old.dispose();updateModelInputs();});
+    document.getElementById('modelName').addEventListener('change',e=>{if(modelSelected){modelSelected.name=e.target.value||modelSelected.name;renderModelList();}});document.getElementById('modelRole').addEventListener('change',e=>{if(!modelSelected)return;modelSelected.role=e.target.value;modelSelected.mesh.material.color.set(e.target.value==='hole'?0xaba298:0xbe9e79);modelSelected.mesh.material.transparent=e.target.value==='hole';modelSelected.mesh.material.opacity=e.target.value==='hole'?.42:1;renderModelList();});
+    initModelWorkspace();
+    const emptyGeometryState=()=>({lastFoldValid:false,faces:[],selected:new Set(),tool:'select',workspace:'draw',draftRole:'UNASSIGNED',assemblyInstances:[],assemblyConnections:[],selectedAssembly:null,selectedAssemblies:new Set(),nextAssemblyId:1,foldTemplateKey:null,foldTemplateSignature:'',assemblyZoom:1,assemblyPanX:0,assemblyPanY:0,zoom:1,panX:0,panY:0,snap:true,grid:25,polygonPoints:[],drag:null,preview:null,space:false});
+    const geometryState=emptyGeometryState();
+    const assemblySvg=geometrySvg,assemblyViewport=geometryWorld,assemblyFaces=geometryFaces,assemblyLibrary=document.getElementById('assemblyLibrary');
+    const undoStack=[],redoStack=[];let nextFaceId=1,lastAnalysis=null,geometryClipboard=[];
+    const baseVertices={rectangle:[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]],square:[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]],triangle:[[0,-.5],[.5,.5],[-.5,.5]],line:[[-.5,0],[.5,0]]};
+    const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const cloneFaces=faces=>JSON.parse(JSON.stringify(faces));
+    function snapshot(){return {faces:cloneFaces(geometryState.faces),assemblyInstances:JSON.parse(JSON.stringify(geometryState.assemblyInstances)),assemblyConnections:JSON.parse(JSON.stringify(geometryState.assemblyConnections)),nextAssemblyId:geometryState.nextAssemblyId,foldTemplateKey:geometryState.foldTemplateKey,foldTemplateSignature:geometryState.foldTemplateSignature,nextFaceId};}
+    function checkpoint(){if(geometryReport.dataset.fresh==='true'){geometryReport.innerHTML='<p>Hasil analisis kedaluwarsa karena geometri atau peran berubah. Jalankan Analisis Bangun Ruang lagi.</p>';delete geometryReport.dataset.fresh;}undoStack.push(snapshot());if(undoStack.length>100)undoStack.shift();redoStack.length=0;if(geometryState.foldTemplateSignature){geometryState.foldTemplateSignature='';geometryState.lastFoldValid=false;document.getElementById('show3dAssembly').disabled=false;}}
+    function restore(data){geometryState.faces=cloneFaces(data.faces);geometryState.assemblyInstances=JSON.parse(JSON.stringify(data.assemblyInstances||[]));geometryState.assemblyConnections=JSON.parse(JSON.stringify(data.assemblyConnections||[]));geometryState.nextAssemblyId=data.nextAssemblyId||1;geometryState.foldTemplateKey=data.foldTemplateKey||null;geometryState.foldTemplateSignature=data.foldTemplateSignature||'';geometryState.lastFoldValid=false;document.getElementById('show3dAssembly').disabled=false;nextFaceId=data.nextFaceId;geometryState.selected.clear();geometryState.selectedAssemblies.clear();geometryState.selectedAssembly=null;renderEditor();}
+    function undo(){if(!undoStack.length)return;redoStack.push(snapshot());restore(undoStack.pop());showToast('Undo');}
+    function redo(){if(!redoStack.length)return;undoStack.push(snapshot());restore(redoStack.pop());showToast('Redo');}
+    function getFace(id){return geometryState.faces.find(f=>f.id===id);}
+    function snap(v){return geometryState.snap?Math.round(v/geometryState.grid)*geometryState.grid:v;}
+    function localToWorld(face,p){const x=p[0]*face.width,y=p[1]*face.height,a=face.rotation*Math.PI/180;return [face.position.x+x*Math.cos(a)-y*Math.sin(a),face.position.y+x*Math.sin(a)+y*Math.cos(a)];}
+    function worldToLocal(face,p){const dx=p[0]-face.position.x,dy=p[1]-face.position.y,a=-face.rotation*Math.PI/180;return [(dx*Math.cos(a)-dy*Math.sin(a))/face.width,(dx*Math.sin(a)+dy*Math.cos(a))/face.height];}
+    function nextNumber(){return Math.max(0,...geometryState.faces.map(f=>Number(f.faceNumber)||0))+1;}
+    function makeFace(type,x,y,w,h,vertices,name){const id=`face-${nextFaceId++}`,points=vertices||baseVertices[type]||baseVertices.rectangle;return {id,faceId:id,sourceFaceId:id,name:name||`${type[0].toUpperCase()+type.slice(1)} ${nextFaceId-1}`,faceName:name||`${type[0].toUpperCase()+type.slice(1)} ${nextFaceId-1}`,faceNumber:nextNumber(),type,geometryType:type,geometryData:{type,vertices:JSON.parse(JSON.stringify(points))},vertices:points,edges:[],analysis:null,analysisResults:null,position:{x,y},width:Math.max(5,w),height:Math.max(5,h),rotation:0,fillColor:fillInput.value,strokeColor:strokeInput.value,strokeWidth:2,visible:true,locked:false,confirmed:true,role:'UNASSIGNED',assemblyTransform:null,layerOrder:Math.max(0,...geometryState.faces.map(f=>f.layerOrder))+1};}
+    function updateWorldTransform(){geometryWorld.setAttribute('transform',`translate(${geometryState.panX} ${geometryState.panY}) scale(${geometryState.zoom})`);document.getElementById('zoomStatus').textContent=`${Math.round(geometryState.zoom*100)}%`;}
+    function renderEditor(){
+      updateWorldTransform();geometryFaces.innerHTML='';geometryOverlay.innerHTML='';
+      const ordered=[...geometryState.faces].filter(f=>f.visible&&geometryState.workspace==='draw').sort((a,b)=>a.layerOrder-b.layerOrder);
+      for(const face of ordered){
+        const selected=geometryState.selected.has(face.id),g=document.createElementNS('http://www.w3.org/2000/svg','g');g.dataset.faceId=face.id;const t=geometryState.workspace==='assembly'?(face.assemblyTransform||face):face;g.setAttribute('transform',`translate(${t.x??t.position?.x??face.position.x} ${t.y??t.position?.y??face.position.y}) rotate(${t.rotation??face.rotation})`);g.style.opacity=face.opacity??1;
+        const inner=document.createElementNS('http://www.w3.org/2000/svg','g');inner.setAttribute('transform',`scale(${face.width} ${face.height})`);
+        const role=String(face.role||'UNASSIGNED').toUpperCase();const shape=document.createElementNS('http://www.w3.org/2000/svg',face.type==='line'?'polyline':'polygon');shape.setAttribute('points',face.vertices.map(p=>p.join(',')).join(' '));shape.setAttribute('class','geometry-face');shape.setAttribute('fill',face.type==='line'?'none':(role==='BASE'?'#ebd2b8':role==='LATERAL'?'#eeb3a0':role==='TOP'?'#bde7c4':face.fillColor));shape.setAttribute('stroke',face.strokeColor);shape.setAttribute('stroke-width',String(face.strokeWidth));shape.setAttribute('stroke-linejoin','round');shape.setAttribute('stroke-linecap','round');shape.setAttribute('vector-effect','non-scaling-stroke');inner.appendChild(shape);g.appendChild(inner);
+        if(face.type!=='line'){
+          const num=document.createElementNS('http://www.w3.org/2000/svg','text');num.setAttribute('x','0');num.setAttribute('y','-0.03');num.setAttribute('class','geometry-number');num.setAttribute('font-size',String(18/geometryState.zoom));num.textContent=String(face.faceNumber);g.appendChild(num);
+          const label=document.createElementNS('http://www.w3.org/2000/svg','text');label.setAttribute('x','0');label.setAttribute('y',String(14/geometryState.zoom));label.setAttribute('class','geometry-name');label.setAttribute('font-size',String(10/geometryState.zoom));label.textContent=face.name;g.appendChild(label);
+        }
+        if(selected){
+          const box=document.createElementNS('http://www.w3.org/2000/svg','rect');box.setAttribute('x',String(-face.width/2));box.setAttribute('y',String(-face.height/2));box.setAttribute('width',String(face.width));box.setAttribute('height',String(face.height));box.setAttribute('class','selection-box');g.appendChild(box);
+          const hs=8/geometryState.zoom,points={nw:[-face.width/2,-face.height/2],n:[0,-face.height/2],ne:[face.width/2,-face.height/2],e:[face.width/2,0],se:[face.width/2,face.height/2],s:[0,face.height/2],sw:[-face.width/2,face.height/2],w:[-face.width/2,0]};
+          for(const [key,p] of Object.entries(points)){const handle=document.createElementNS('http://www.w3.org/2000/svg','rect');handle.setAttribute('x',String(p[0]-hs/2));handle.setAttribute('y',String(p[1]-hs/2));handle.setAttribute('width',String(hs));handle.setAttribute('height',String(hs));handle.setAttribute('class','transform-handle');handle.dataset.handle=key;g.appendChild(handle);}
+          const rotate=document.createElementNS('http://www.w3.org/2000/svg','circle');rotate.setAttribute('cx','0');rotate.setAttribute('cy',String(-face.height/2-20/geometryState.zoom));rotate.setAttribute('r',String(6/geometryState.zoom));rotate.setAttribute('class','rotate-handle');rotate.dataset.handle='rotate';g.appendChild(rotate);
+        }
+        geometryFaces.appendChild(g);
+      }
+      if(geometryState.preview){const p=geometryState.preview,shape=document.createElementNS('http://www.w3.org/2000/svg',p.type==='line'?'polyline':'polygon');shape.setAttribute('points',p.points.map(v=>v.join(',')).join(' '));shape.setAttribute('fill',p.type==='line'?'none':`${fillInput.value}99`);shape.setAttribute('stroke',strokeInput.value);shape.setAttribute('stroke-width','2');shape.setAttribute('stroke-dasharray','5 4');geometryOverlay.appendChild(shape);}
+      renderObjectList();renderProperties();renderFaceLibrary();renderRoleGroups();
+      const selected=[...geometryState.selected].map(getFace).filter(Boolean);document.getElementById('selectionStatus').textContent=selected.length?`${selected.length} selected · ${selected.map(f=>f.name).join(', ')}`:'No selection';
+      document.getElementById('geometryStatus').textContent=lastAnalysis?lastAnalysis.summary:'Geometry ready';renderAssembly();
+    }
+    function faceRoleColor(face){return ({BASE:'#ebd2b8',LATERAL:'#eeb3a0',TOP:'#bde7c4',UNASSIGNED:'#e9e0d6'})[String(face.role||'UNASSIGNED').toUpperCase()]||'#e9e0d6';}
+    function renderAssembly(){if(!assemblyFaces)return;assemblyLibrary.innerHTML=geometryState.faces.filter(f=>f.confirmed).map(f=>`<div class="assembly-source" draggable="true" data-source-face="${esc(f.id)}"><b>#${f.faceNumber} · ${esc(f.name)}</b><small>${String(f.role||'UNASSIGNED').toUpperCase()} · ${esc(f.id)} · ${f.type}</small></div>`).join('')||'<div class="inspector-text">Konfirmasi bidang di mode Rancang bidang untuk menggunakannya di sini.</div>';if(geometryState.workspace!=='assembly')return;assemblyFaces.innerHTML='';for(const instance of geometryState.assemblyInstances){const face=getFace(instance.sourceFaceId);if(!face||!face.visible)continue;const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.dataset.instanceId=instance.instanceId;g.setAttribute('transform',`translate(${instance.x} ${instance.y}) rotate(${instance.rotation})`);const shape=document.createElementNS('http://www.w3.org/2000/svg','polygon');shape.setAttribute('points',face.vertices.map(p=>`${p[0]*face.width},${p[1]*face.height}`).join(' '));shape.setAttribute('fill',faceRoleColor(face));shape.setAttribute('fill-opacity','.78');shape.setAttribute('stroke',geometryState.selectedAssemblies.has(instance.instanceId)?'#886030':face.strokeColor);shape.setAttribute('stroke-width',geometryState.selectedAssemblies.has(instance.instanceId)?'3':'1.5');shape.setAttribute('vector-effect','non-scaling-stroke');g.appendChild(shape);const label=document.createElementNS('http://www.w3.org/2000/svg','text');label.setAttribute('x','0');label.setAttribute('y','0');label.setAttribute('text-anchor','middle');label.setAttribute('dominant-baseline','middle');label.setAttribute('font-size','22');label.setAttribute('font-weight','700');label.setAttribute('fill','#5a462f');label.setAttribute('pointer-events','none');label.textContent=`${face.faceNumber} · ${instance.instanceId}`;g.appendChild(label);assemblyFaces.appendChild(g);}document.getElementById('assemblySelection').textContent=`${geometryState.selectedAssemblies.size} selected · Shift+click to add or remove`;document.getElementById('assemblyStatus').textContent=`${geometryState.assemblyInstances.length} face instance${geometryState.assemblyInstances.length===1?'':'s'} · ${geometryState.assemblyConnections.length} recorded shared-edge connection${geometryState.assemblyConnections.length===1?'':'s'}`;}
+    function renderObjectList(){
+      const ordered=[...geometryState.faces].sort((a,b)=>b.layerOrder-a.layerOrder);objectList.innerHTML=ordered.map(f=>`<div class="object-row ${geometryState.selected.has(f.id)?'selected':''}" data-row-id="${esc(f.id)}" draggable="true"><button data-row-action="visible" title="Toggle visibility">${f.visible?'◉':'○'}</button><span class="object-name" data-row-action="select">${String(f.faceNumber).padStart(2,'0')} · ${esc(f.name)}${f.locked?' 🔒':''}</span><button data-row-action="lock" title="Toggle lock">${f.locked?'🔒':'⌑'}</button></div>`).join('')||'<div class="inspector-text">No objects yet. Draw a face to begin.</div>';
+    }
+    function renderFaceLibrary(){const el=document.getElementById('faceLibrary');if(!el)return;const faces=geometryState.faces.filter(f=>f.confirmed);el.innerHTML=faces.map(f=>`<div class="face-library-card" draggable="true" data-library-id="${esc(f.id)}">${String(f.faceNumber).padStart(2,'0')} · ${esc(f.name)} <b>${f.role==='base'?'BASE':f.role==='lateral'?'LATERAL':f.role==='cap'?'CAP':'UNASSIGNED'}</b><small>${f.type==='line'?'Open path':'Confirmed source face'}</small></div>`).join('')||'<div class="inspector-text">No confirmed faces yet.</div>';const count=r=>geometryState.faces.filter(f=>(f.role||'unassigned')===r).length;document.getElementById('roleSummary').textContent=`Base: ${count('base')} · Lateral: ${count('lateral')} · Cap: ${count('cap')} · Unassigned: ${count('unassigned')}`;}
+    function renderRoleGroups(){const el=document.getElementById('faceLibrary');if(!el)return;const roles=[['BASE','Base Face'],['LATERAL','Lateral Faces'],['TOP','Top / Cap Face'],['UNASSIGNED','Unassigned Faces']];el.innerHTML=roles.map(([role,label])=>{const faces=geometryState.faces.filter(f=>f.confirmed&&(f.role||'UNASSIGNED').toUpperCase()===role);return `<div class="role-group"><b>${label} (${faces.length})</b>${faces.map(f=>`<div class="face-library-card ${geometryState.selected.has(f.id)?'selected':''}" draggable="true" data-library-id="${esc(f.id)}" data-role-face="${esc(f.id)}">#${f.faceNumber} · ${esc(f.name)}<small>ID ${esc(f.id)} · ${role}${role==='BASE'?' · folding reference':''}</small></div>`).join('')}</div>`;}).join('')||'<div class="inspector-text">No confirmed faces yet.</div>';const count=role=>geometryState.faces.filter(f=>(f.role||'UNASSIGNED').toUpperCase()===role).length;document.getElementById('roleSummary').textContent=`Base: ${count('BASE')} · Lateral: ${count('LATERAL')} · Cap: ${count('TOP')} · Unassigned: ${count('UNASSIGNED')}`;}
+    function renderProperties(){
+      const face=geometryState.selected.size===1?getFace([...geometryState.selected][0]):null;document.getElementById('propertyEmpty').classList.toggle('hidden',!!face);document.getElementById('propertyForm').classList.toggle('hidden',!face);if(!face)return;
+      for(const [id,val] of [['propName',face.name],['propNumber',face.faceNumber],['propRole',face.role||'UNASSIGNED'],['propType',face.type],['propX',Math.round(face.position.x)],['propY',Math.round(face.position.y)],['propWidth',Math.round(face.width)],['propHeight',Math.round(face.height)],['propRotation',Math.round(face.rotation)],['propStrokeWidth',face.strokeWidth],['propFill',face.fillColor],['propStroke',face.strokeColor]])document.getElementById(id).value=val;const p=pointsFor(face),area=face.type==='line'?0:Math.abs(polygonArea(p)),perimeter=p.reduce((n,q,i)=>n+(i<p.length-1||face.type!=='line'?Math.hypot(q[0]-p[(i+1)%p.length][0],q[1]-p[(i+1)%p.length][1]):0),0);document.getElementById('selectedFaceSummary').textContent=`Layer ${String(face.faceNumber).padStart(2,'0')} · ${face.type} · ${face.vertices.length} vertices · area ${area.toFixed(1)} · perimeter ${perimeter.toFixed(1)}`;
+    }
+    function svgMarkup(){const clone=geometrySvg.cloneNode(true);clone.setAttribute('xmlns','http://www.w3.org/2000/svg');clone.querySelector('#geometryOverlay')?.remove();return new XMLSerializer().serializeToString(clone);}
+    function download(name,blob){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+    function exportProject(){return {format:'menjadi3d-drawit',version:3,metadata:{name:'Draw It project',savedAt:new Date().toISOString()},faces:cloneFaces(geometryState.faces),assemblyInstances:JSON.parse(JSON.stringify(geometryState.assemblyInstances)),assemblyConnections:JSON.parse(JSON.stringify(geometryState.assemblyConnections)),modelObjects:modelObjects.map(o=>({id:o.id,name:o.name,kind:o.kind,role:o.role,dims:{...o.dims},sourceSolidId:o.sourceSolidId,sourceHoleId:o.sourceHoleId,position:o.mesh.position.toArray(),rotation:o.mesh.rotation.toArray().slice(0,3),scale:o.mesh.scale.toArray(),visible:o.mesh.visible,geometryData:o.kind==='csg'?o.mesh.geometry.toJSON():undefined}))};}
+    function importProject(data){if(!data||data.format!=='menjadi3d-drawit'||!Array.isArray(data.faces)||data.faces.length>1000)throw new Error('File proyek tidak valid atau formatnya tidak didukung.');
+      const allowed=['rectangle','square','triangle','polygon','line'],ids=new Set();for(const f of data.faces){if(typeof f.id!=='string'||ids.has(f.id)||!allowed.includes(f.type)||!Array.isArray(f.vertices)||f.vertices.length<2||f.vertices.some(p=>!Array.isArray(p)||p.length!==2||p.some(v=>!Number.isFinite(v)))||![f.position?.x,f.position?.y,f.width,f.height,f.rotation,f.faceNumber,f.strokeWidth].every(Number.isFinite)||f.width<=0||f.height<=0||typeof f.name!=='string')throw new Error(`Objek ${f.name||f.id||''} tidak valid.`);ids.add(f.id);}
+      checkpoint();geometryState.faces=cloneFaces(data.faces);for(const f of geometryState.faces){const role=String(f.role||'UNASSIGNED').toUpperCase();f.role=role==='CAP'?'TOP':['BASE','LATERAL','TOP'].includes(role)?role:'UNASSIGNED';f.geometryType=f.geometryType||f.type;f.confirmed=Boolean(f.confirmed);}geometryState.assemblyInstances=Array.isArray(data.assemblyInstances)?data.assemblyInstances.filter(i=>typeof i.instanceId==='string'&&geometryState.faces.some(f=>f.id===i.sourceFaceId)&&[i.x,i.y,i.rotation].every(Number.isFinite)).map(i=>({...i,scale:Number(i.scale)||1,connectionData:Array.isArray(i.connectionData)?i.connectionData:[]})):[];geometryState.assemblyConnections=Array.isArray(data.assemblyConnections)?data.assemblyConnections:[];geometryState.nextAssemblyId=1+geometryState.assemblyInstances.reduce((m,i)=>Math.max(m,Number(i.instanceId.replace(/^inst-/,''))||0),0);const numericIds=geometryState.faces.map(f=>Number.parseInt(String(f.id).replace(/^face-/,''),10)).filter(Number.isFinite);nextFaceId=Math.max(1,...numericIds.map(n=>n+1));geometryState.selected.clear();geometryState.selectedAssembly=null;lastAnalysis=null;restoreModelObjects(data.modelObjects??[]);renderEditor();
+    }
+    function pointsFor(face){const source=geometryState.workspace==='assembly'&&face.assemblyTransform?{...face,position:{x:face.assemblyTransform.x,y:face.assemblyTransform.y},rotation:face.assemblyTransform.rotation||0}:face;return face.vertices.map(p=>localToWorld(source,p));}
+    function orient(a,b,c){return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);}
+    function segmentsCross(a,b,c,d){const o1=orient(a,b,c),o2=orient(a,b,d),o3=orient(c,d,a),o4=orient(c,d,b);return o1*o2< -1e-7&&o3*o4< -1e-7;}
+    function polygonArea(points){return Math.abs(points.reduce((s,p,i)=>s+p[0]*points[(i+1)%points.length][1]-points[(i+1)%points.length][0]*p[1],0)/2);}
+    function pointInsidePolygon(point,poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j],cross=orient(a,b,point),dot=(point[0]-a[0])*(point[0]-b[0])+(point[1]-a[1])*(point[1]-b[1]);if(Math.abs(cross)<1e-7&&dot<=1e-7)return false;if(((a[1]>point[1])!==(b[1]>point[1]))&&(point[0]<(b[0]-a[0])*(point[1]-a[1])/(b[1]-a[1])+a[0]))inside=!inside;}return inside;}
+    function analyzeGeometry(){
+      const faces=geometryState.faces.filter(f=>f.visible&&(geometryState.workspace!=='assembly'||(f.confirmed&&f.assemblyTransform))),items=faces.map(face=>({face,points:pointsFor(face)})),edges=[],issues=[],overlaps=[],tolerance=Math.max(.001,Number(document.getElementById('geometryTolerance').value)||.01),nearTolerance=tolerance*10;
+      for(const item of items){const p=item.points;if(item.face.type!=='line'&&polygonArea(p)<1e-4)issues.push(`${item.face.name}: polygon area is zero.`);if(item.face.type!=='line'&&p.length>=4){for(let i=0;i<p.length;i++)for(let j=i+2;j<p.length;j++){if(i===0&&j===p.length-1)continue;if(segmentsCross(p[i],p[(i+1)%p.length],p[j],p[(j+1)%p.length]))issues.push(`${item.face.name}: self-intersecting polygon.`);}}
+        for(let i=0;i<p.length-(item.face.type==='line'?1:0);i++)edges.push({face:item.face,a:p[i],b:p[(i+1)%p.length],length:Math.hypot(p[i][0]-p[(i+1)%p.length][0],p[i][1]-p[(i+1)%p.length][1])});}
+      const adjacency=[],near=[],used=new Set();for(let i=0;i<edges.length;i++)for(let j=i+1;j<edges.length;j++){const a=edges[i],b=edges[j];if(a.face.id===b.face.id)continue;const same=Math.hypot(a.a[0]-b.a[0],a.a[1]-b.a[1])<=.01&&Math.hypot(a.b[0]-b.b[0],a.b[1]-b.b[1])<=.01,reverse=Math.hypot(a.a[0]-b.b[0],a.a[1]-b.b[1])<=.01&&Math.hypot(a.b[0]-b.a[0],a.b[1]-b.a[1])<=.01;
+        const close=Math.min(Math.max(Math.hypot(a.a[0]-b.a[0],a.a[1]-b.a[1]),Math.hypot(a.b[0]-b.b[0],a.b[1]-b.b[1])),Math.max(Math.hypot(a.a[0]-b.b[0],a.a[1]-b.b[1]),Math.hypot(a.b[0]-b.a[0],a.b[1]-b.a[1])))<=nearTolerance;
+        if(same||reverse){adjacency.push({a:a.face.id,b:b.face.id,length:(a.length+b.length)/2});used.add(i);used.add(j);}else if(close)near.push(`${a.face.name} ↔ ${b.face.name} (${a.length.toFixed(1)} vs ${b.length.toFixed(1)})`);
+      }
+      for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){const a=items[i],b=items[j];if(a.face.type==='line'||b.face.type==='line')continue;const duplicate=a.points.length===b.points.length&&a.points.every(p=>b.points.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<=tolerance));if(duplicate){issues.push(`Duplicate faces: ${a.face.name} and ${b.face.name}.`);continue;}let overlap=false;for(let x=0;x<a.points.length;x++)for(let y=0;y<b.points.length;y++)if(segmentsCross(a.points[x],a.points[(x+1)%a.points.length],b.points[y],b.points[(y+1)%b.points.length]))overlap=true;if(!overlap&&(pointInsidePolygon(a.points[0],b.points)||pointInsidePolygon(b.points[0],a.points)))overlap=true;if(overlap)overlaps.push(`${a.face.name} overlaps ${b.face.name}.`);}
+      const graph=new Map(faces.map(f=>[f.id,[]]));adjacency.forEach(e=>{graph.get(e.a)?.push(e.b);graph.get(e.b)?.push(e.a);});let components=0,seen=new Set();for(const face of faces){if(seen.has(face.id))continue;components++;const stack=[face.id];seen.add(face.id);while(stack.length){for(const id of graph.get(stack.pop())||[])if(!seen.has(id)){seen.add(id);stack.push(id);}}}
+      const open=edges.length-adjacency.length*2,summary=`${faces.length} face${faces.length===1?'':'s'} · ${adjacency.length} shared edges · ${components} component${components===1?'':'s'}`;
+      lastAnalysis={summary,faces:faces.length,vertices:new Set(items.flatMap(i=>i.points.map(p=>`${p[0].toFixed(2)},${p[1].toFixed(2)}`))).size,edges:edges.length,shared:adjacency,components,open,near,issues,overlaps,tolerance};
+      const lines=[`Faces: ${faces.length}`,`Unique vertices: ${lastAnalysis.vertices}`,`Edges: ${edges.length}`,`Shared edges: ${adjacency.length}`,`Unconnected edges: ${open}`,`Connected components: ${components}`,`Tolerance: ${tolerance}`,`Prediction: ${components===1&&issues.length===0&&overlaps.length===0?'Unknown — closure must be checked in 3D.':'Not ready for 3D prediction.'}`];
+      if(adjacency.length)lines.push('Adjacency:',...adjacency.map(e=>`Face ${getFace(e.a)?.faceNumber} ↔ Face ${getFace(e.b)?.faceNumber} · edge ${e.length.toFixed(1)}`));
+      if(near.length)lines.push('Near matches:',...near);if(issues.length)lines.push('Issues:',...issues);if(overlaps.length)lines.push('Overlaps:',...overlaps);if(components>1)lines.push('Suggestion: move or connect the disconnected faces.');if(open)lines.push('Suggestion: match free edge endpoints to create shared hinges.');
+      geometryReport.textContent=lines.join('\n');renderEditor();return lastAnalysis;
+    }
+    function clientToWorld(event){const pt=geometrySvg.createSVGPoint();pt.x=event.clientX;pt.y=event.clientY;const p=pt.matrixTransform(geometrySvg.getScreenCTM().inverse());return [(p.x-geometryState.panX)/geometryState.zoom,(p.y-geometryState.panY)/geometryState.zoom];}
+    function selectFace(id,additive=false){if(!additive)geometryState.selected.clear();if(id){if(additive&&geometryState.selected.has(id))geometryState.selected.delete(id);else geometryState.selected.add(id);}renderEditor();}
+    function deleteSelected(){const ids=[...geometryState.selected];if(!ids.length)return;checkpoint();geometryState.faces=geometryState.faces.filter(f=>!ids.includes(f.id));const removed=geometryState.assemblyInstances.filter(i=>ids.includes(i.sourceFaceId)).map(i=>i.instanceId);geometryState.assemblyInstances=geometryState.assemblyInstances.filter(i=>!ids.includes(i.sourceFaceId));geometryState.assemblyConnections=geometryState.assemblyConnections.filter(c=>!removed.includes(c.faceAId)&&!removed.includes(c.faceBId));if(removed.includes(geometryState.selectedAssembly))geometryState.selectedAssembly=null;geometryState.selected.clear();lastAnalysis=null;renderEditor();}
+    function duplicateSelected(){const originals=[...geometryState.selected].map(getFace).filter(f=>f&&!f.locked);if(!originals.length)return;checkpoint();geometryState.selected.clear();for(const f of originals){const copy=JSON.parse(JSON.stringify(f));copy.id=`face-${nextFaceId++}`;copy.faceId=copy.id;copy.sourceFaceId=copy.id;copy.name=`${f.name} copy`;copy.faceName=copy.name;copy.faceNumber=nextNumber();copy.position.x+=25;copy.position.y+=25;copy.layerOrder=Math.max(0,...geometryState.faces.map(o=>o.layerOrder))+1;geometryState.faces.push(copy);geometryState.selected.add(copy.id);}lastAnalysis=null;renderEditor();}
+    function commitDraw(type,start,end){let x1=start[0],y1=start[1],x2=end[0],y2=end[1];if(geometryState.snap){x1=snap(x1);y1=snap(y1);x2=snap(x2);y2=snap(y2);}let w=Math.abs(x2-x1),h=Math.abs(y2-y1);if(type==='square'){w=h=Math.max(w,h);}if(type==='triangle')h=Math.max(20,h);if(type==='line')h=Math.max(5,h);
+      if(w<8||h<8){showToast('Shape is too small. Drag farther to create a face.');return;}
+      const cx=(x1+x2)/2,cy=(y1+y2)/2;let base=type==='line'?baseVertices.line:baseVertices[type];if(type==='pentagon'||type==='hexagon'){const n=type==='pentagon'?5:6;base=Array.from({length:n},(_,i)=>[Math.cos(-Math.PI/2+i*2*Math.PI/n),Math.sin(-Math.PI/2+i*2*Math.PI/n)]);type='polygon';}checkpoint();const face=makeFace(type,cx,cy,w,h,base);geometryState.faces.push(face);geometryState.selected.clear();geometryState.selected.add(face.id);geometryState.preview=null;lastAnalysis=null;renderEditor();
+    }
+    function commitPolygon(points){if(points.length<3){geometryState.polygonPoints=[];geometryState.preview=null;renderEditor();showToast('A polygon needs at least 3 points.');return;}const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),x=(Math.min(...xs)+Math.max(...xs))/2,y=(Math.min(...ys)+Math.max(...ys))/2,w=Math.max(8,Math.max(...xs)-Math.min(...xs)),h=Math.max(8,Math.max(...ys)-Math.min(...ys));const vertices=points.map(p=>[(p[0]-x)/w,(p[1]-y)/h]);checkpoint();const face=makeFace('polygon',x,y,w,h,vertices);geometryState.faces.push(face);geometryState.selected.clear();geometryState.selected.add(face.id);geometryState.polygonPoints=[];geometryState.preview=null;lastAnalysis=null;renderEditor();}
+    function foldTemplateSignature(){return JSON.stringify({faces:geometryState.faces.map(f=>({id:f.id,role:f.role,type:f.type,x:f.position.x,y:f.position.y,rotation:f.rotation,width:f.width,height:f.height,vertices:f.vertices}))});}
+    function loadVerifiedTemplate(key){if(geometryState.faces.length&&!confirm('Muat contoh akan mengganti bidang dan susunan saat ini. Lanjutkan?'))return;checkpoint();if(polyShapes[key]){loadPolyTemplate(key);return;}const cube=key==='cube',w=cube?100:120,h=cube?100:80,d=cube?100:50,root={x:500,y:340};geometryState.faces=[];geometryState.assemblyInstances=[];geometryState.assemblyConnections=[];geometryState.selected.clear();geometryState.selectedAssemblies.clear();geometryState.selectedAssembly=null;geometryState.nextAssemblyId=1;nextFaceId=1;const specs=[{name:'Alas',role:'BASE',w,h,x:root.x,y:root.y},{name:'Depan',role:'LATERAL',w,h:d,x:root.x,y:root.y-h/2-d/2},{name:'Kanan',role:'LATERAL',w:d,h,x:root.x+w/2+d/2,y:root.y},{name:'Belakang',role:'LATERAL',w,h:d,x:root.x,y:root.y+h/2+d/2},{name:'Kiri',role:'LATERAL',w:d,h,x:root.x-w/2-d/2,y:root.y},{name:'Atas',role:'TOP',w,h,x:root.x,y:root.y-h-d}];for(const spec of specs){const type=Math.abs(spec.w-spec.h)<1e-7?'square':'rectangle',face=makeFace(type,spec.x,spec.y,spec.w,spec.h);face.name=face.faceName=spec.name;face.role=spec.role;face.confirmed=true;face.analysis={vertices:4,segments:4,straightSegments:4,curvedSegments:0,area:spec.w*spec.h,perimeter:2*(spec.w+spec.h),width:spec.w,height:spec.h,closed:true,planar:true,selfIntersecting:false};face.analysisResults=JSON.parse(JSON.stringify(face.analysis));face.edges=face.vertices.map((p,i)=>({edgeId:`${face.id}:e${i+1}`,from:i,to:(i+1)%4,length:Math.hypot((p[0]-face.vertices[(i+1)%4][0])*face.width,(p[1]-face.vertices[(i+1)%4][1])*face.height)}));geometryState.faces.push(face);}geometryState.foldTemplateKey=key;geometryState.foldTemplateSignature=foldTemplateSignature();geometryState.zoom=1;geometryState.panX=geometryState.panY=0;geometryState.workspace='draw';renderEditor();showToast(`${cube?'Kubus':'Balok'} net loaded. Press Fold 3D to analyze it.`);}
+    function loadPolyTemplate(key){const shape=polyShapes[key],{points}=preparePoly(shape),rootSpec=shape.faces[0];geometryState.faces=[];geometryState.assemblyInstances=[];geometryState.assemblyConnections=[];geometryState.selected.clear();geometryState.selectedAssemblies.clear();geometryState.selectedAssembly=null;nextFaceId=1;rootSpec.flatCenter=[0,0];rootSpec.flatAngle=0;const built=new Map([[rootSpec.id,rootSpec]]);for(const face of shape.faces.slice(1).sort((a,b)=>a.id-b.id)){const parent=built.get(face.parent);if(!parent)throw new Error(`Parent bidang ${face.parent} belum tersedia.`);const shared=parent.vertices.filter(id=>face.vertices.includes(id));if(shared.length!==2)throw new Error(`Bidang ${face.id} tidak berbagi satu rusuk dengan induknya.`);const [va,vb]=shared,p0=parent.local.get(va),p1=parent.local.get(vb),c0=face.local.get(va),c1=face.local.get(vb),parentEdge=Math.atan2(p1[1]-p0[1],p1[0]-p0[0]),childEdge=Math.atan2(c1[1]-c0[1],c1[0]-c0[0]);face.flatAngle=parent.flatAngle+parentEdge-childEdge;const parentMid=[(p0[0]+p1[0])/2,(p0[1]+p1[1])/2],childMid=rotate2([(c0[0]+c1[0])/2,(c0[1]+c1[1])/2],face.flatAngle),worldParentMid=rotate2(parentMid,parent.flatAngle).map((v,i)=>v+parent.flatCenter[i]);face.flatCenter=worldParentMid.map((v,i)=>v-childMid[i]);built.set(face.id,face);}const scale=105,root={x:500,y:340},sideCount=key==='triPrism'?3:key==='pentPrism'?5:key==='cylinderApprox'?24:0;for(const face of shape.faces){const flat=face.vertices.map(id=>{const p=rotate2(face.local.get(id),face.flatAngle);return [root.x+(p[0]+face.flatCenter[0])*scale,root.y-(p[1]+face.flatCenter[1])*scale];}),xs=flat.map(p=>p[0]),ys=flat.map(p=>p[1]),x=(Math.min(...xs)+Math.max(...xs))/2,y=(Math.min(...ys)+Math.max(...ys))/2,w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys),vertices=flat.map(p=>[(p[0]-x)/Math.max(w,1),(p[1]-y)/Math.max(h,1)]),f=makeFace('polygon',x,y,w,h,vertices);f.name=f.faceName=shape.names[face.id-1]||`Bidang ${face.id}`;f.role=face.id===1?'BASE':(sideCount&&face.id===sideCount+2?'TOP':'LATERAL');f.confirmed=true;f.analysis={vertices:vertices.length,segments:vertices.length,straightSegments:vertices.length,curvedSegments:0,area:Math.abs(polygonArea(flat)),perimeter:flat.reduce((n,p,i)=>n+Math.hypot(p[0]-flat[(i+1)%flat.length][0],p[1]-flat[(i+1)%flat.length][1]),0),closed:true,planar:true,selfIntersecting:false};f.analysisResults=JSON.parse(JSON.stringify(f.analysis));geometryState.faces.push(f);}geometryState.foldTemplateKey=key;geometryState.foldTemplateSignature=foldTemplateSignature();geometryState.zoom=Math.min(1,850/Math.max(...geometryState.faces.flatMap(f=>[f.width,f.height])));geometryState.panX=geometryState.panY=0;geometryState.workspace='draw';renderEditor();showToast(`${shape.title} net loaded. Press Fold 3D to analyze it.`);}
+    function localPointerFor(face,p,start){const dx=p[0]-start.x,dy=p[1]-start.y,a=-start.rotation*Math.PI/180;return [dx*Math.cos(a)-dy*Math.sin(a),dx*Math.sin(a)+dy*Math.cos(a)];}
+    function updateDrag(point){const drag=geometryState.drag;if(!drag)return;
+      if(drag.kind==='pan'){geometryState.panX=drag.panX+(point[0]-drag.start[0])*geometryState.zoom;geometryState.panY=drag.panY+(point[1]-drag.start[1])*geometryState.zoom;updateWorldTransform();return;}
+      if(drag.kind==='draw'){let end=point;if(geometryState.tool==='square'){const side=Math.max(Math.abs(point[0]-drag.start[0]),Math.abs(point[1]-drag.start[1]));end=[drag.start[0]+Math.sign(point[0]-drag.start[0])*side,drag.start[1]+Math.sign(point[1]-drag.start[1])*side];}geometryState.preview={type:geometryState.tool,points:[[drag.start[0],drag.start[1]],[end[0],drag.start[1]],end,[drag.start[0],end[1]]]};renderEditor();return;}
+      if(drag.kind==='freehand'){const last=drag.points[drag.points.length-1];if(Math.hypot(point[0]-last[0],point[1]-last[1])>4){drag.points.push(point);geometryState.preview={type:'polygon',points:drag.points};renderEditor();}return;}
+      {checkpoint();drag.history=true;}
+      if(drag.kind==='move'){const dx=point[0]-drag.start[0],dy=point[1]-drag.start[1];for(const item of drag.items){const face=getFace(item.id);if(face&&!face.locked){const t=geometryState.workspace==='assembly'?(face.assemblyTransform||(face.assemblyTransform={x:face.position.x,y:face.position.y,rotation:0})):face.position;t.x=geometryState.snap?snap(item.x+dx):item.x+dx;t.y=geometryState.snap?snap(item.y+dy):item.y+dy;}}}
+      if(drag.kind==='rotate'){const face=getFace(drag.id);if(face&&!face.locked){const angle=Math.atan2(point[1]-face.position.y,point[0]-face.position.x);face.rotation=drag.rotation+(angle-drag.startAngle)*180/Math.PI;}}
+      if(drag.kind==='resize'){const face=getFace(drag.id);if(face&&!face.locked){const l=localPointerFor(face,point,drag.initial),sx=drag.sx,sy=drag.sy,anchorX=sx?-sx*drag.width/2:0,anchorY=sy?-sy*drag.height/2:0;let newW=sx?Math.max(8,Math.abs(l[0]-anchorX)):drag.width,newH=sy?Math.max(8,Math.abs(l[1]-anchorY)):drag.height;if(face.type==='square'){newW=newH=Math.max(newW,newH);}const centerLocal=[sx?(l[0]+anchorX)/2:0,sy?(l[1]+anchorY)/2:0],a=face.rotation*Math.PI/180;face.position={x:drag.initial.x+centerLocal[0]*Math.cos(a)-centerLocal[1]*Math.sin(a),y:drag.initial.y+centerLocal[0]*Math.sin(a)+centerLocal[1]*Math.cos(a)};face.width=newW;face.height=newH;}}
+      lastAnalysis=null;renderEditor();
+    }
+    function beginHandle(event,face,handle){if(face.locked)return;event.stopPropagation();const p=clientToWorld(event);if(handle==='rotate'){geometryState.drag={kind:'rotate',id:face.id,startAngle:Math.atan2(p[1]-face.position.y,p[0]-face.position.x),rotation:face.rotation,history:false};return;}
+      const sx=handle.includes('e')?1:handle.includes('w')?-1:0,sy=handle.includes('s')?1:handle.includes('n')?-1:0;geometryState.drag={kind:'resize',id:face.id,sx,sy,initial:{...face.position,rotation:face.rotation},width:face.width,height:face.height,history:false};}
+    function setTool(tool){geometryState.tool=tool;geometrySvg.dataset.tool=tool;document.querySelectorAll('[data-editor-tool]').forEach(b=>b.classList.toggle('active',b.dataset.editorTool===tool));if(tool==='duplicate')duplicateSelected();if(tool==='delete'||tool==='eraser')deleteSelected();}
+    function setWorkspace(workspace){geometryState.workspace=workspace;geometryState.selected.clear();geometryState.selectedAssemblies.clear();geometryState.selectedAssembly=null;document.querySelectorAll('[data-workspace]').forEach(b=>b.classList.toggle('active',b.dataset.workspace===workspace));document.getElementById('managerTitle').textContent=workspace==='draw'?'Object Manager':'Jaring · Assembly Layers';document.getElementById('workspaceHint').textContent=workspace==='draw'?'Rancang bidang di canvas. Konfirmasi bidang agar tersedia untuk disusun.':'Susun instance bidang terkonfirmasi pada canvas yang sama. Shift+klik memilih beberapa bidang.';geometrySvg.dataset.tool=workspace==='assembly'?'select':geometryState.tool;renderEditor();}
+    document.querySelectorAll('[data-workspace]').forEach(b=>b.addEventListener('click',()=>setWorkspace(b.dataset.workspace)));
+    document.getElementById('draftRole').addEventListener('change',event=>{geometryState.draftRole=event.target.value;const descriptions={UNASSIGNED:'Peran bidang belum ditentukan.',BASE:'Menjadi bidang dasar atau referensi bangun ruang.',TOP:'Menjadi bidang penutup bagian atas bangun ruang.',LATERAL:'Menjadi bidang sisi yang menghubungkan dan menyelimuti bangun ruang.'};document.getElementById('draftRoleHelp').textContent=descriptions[geometryState.draftRole];});
+    document.getElementById('loadFoldTemplate').addEventListener('click',()=>loadVerifiedTemplate(document.getElementById('foldTemplate').value));
+    document.getElementById('faceLibrary').addEventListener('dragstart',event=>{const card=event.target.closest('[data-library-id]');if(card)event.dataTransfer.setData('text/face-id',card.dataset.libraryId);});
+    document.getElementById('faceLibrary').addEventListener('click',event=>{const card=event.target.closest('[data-role-face]');if(card)selectFace(card.dataset.roleFace);});
+    assemblyLibrary.addEventListener('dragstart',event=>{const card=event.target.closest('[data-source-face]');if(card)event.dataTransfer.setData('text/source-face',card.dataset.sourceFace);});
+    assemblySvg.addEventListener('dragover',event=>event.preventDefault());
+    assemblySvg.addEventListener('drop',event=>{event.preventDefault();const face=getFace(event.dataTransfer.getData('text/source-face'));if(!face?.confirmed||geometryState.workspace!=='assembly')return;const rect=assemblySvg.getBoundingClientRect(),x=(event.clientX-rect.left)/rect.width*1000,y=(event.clientY-rect.top)/rect.height*680;checkpoint();const instance={instanceId:`inst-${geometryState.nextAssemblyId++}`,sourceFaceId:face.id,x:Math.round(x/20)*20,y:Math.round(y/20)*20,rotation:0,scale:1,connectionData:[]};geometryState.assemblyInstances.push(instance);geometryState.assemblyConnections=[];geometryState.selectedAssembly=instance.instanceId;geometryState.selectedAssemblies=new Set([instance.instanceId]);renderEditor();});
+    let assemblyDrag=null;
+    assemblySvg.addEventListener('pointerdown',event=>{const g=event.target.closest?.('[data-instance-id]');if(!g){if(!event.shiftKey){geometryState.selectedAssemblies.clear();geometryState.selectedAssembly=null;geometryState.selected.clear();}renderEditor();return;}const instance=geometryState.assemblyInstances.find(i=>i.instanceId===g.dataset.instanceId);if(!instance)return;geometryState.selected=new Set([instance.sourceFaceId]);if(event.shiftKey){geometryState.selectedAssemblies.has(instance.instanceId)?geometryState.selectedAssemblies.delete(instance.instanceId):geometryState.selectedAssemblies.add(instance.instanceId);geometryState.selectedAssembly=instance.instanceId;renderEditor();return;}if(!geometryState.selectedAssemblies.has(instance.instanceId)){geometryState.selectedAssemblies=new Set([instance.instanceId]);}geometryState.selectedAssembly=instance.instanceId;checkpoint();assemblyDrag={id:instance.instanceId,ids:[...geometryState.selectedAssemblies],x:event.clientX,y:event.clientY,origins:new Map(geometryState.assemblyInstances.filter(i=>geometryState.selectedAssemblies.has(i.instanceId)).map(i=>[i.instanceId,[i.x,i.y]])),rect:assemblySvg.getBoundingClientRect()};assemblySvg.setPointerCapture(event.pointerId);renderEditor();});
+    assemblySvg.addEventListener('pointermove',event=>{if(!assemblyDrag)return;let dx=(event.clientX-assemblyDrag.x)/assemblyDrag.rect.width*1000/geometryState.zoom,dy=(event.clientY-assemblyDrag.y)/assemblyDrag.rect.height*680/geometryState.zoom;const primary=geometryState.assemblyInstances.find(v=>v.instanceId===assemblyDrag.id),origin=assemblyDrag.origins.get(assemblyDrag.id);if(primary){const test={...primary,x:origin[0]+dx,y:origin[1]+dy},moving=instanceVertices(test);let best=null;for(const other of geometryState.assemblyInstances){if(assemblyDrag.ids.includes(other.instanceId))continue;for(const p of moving)for(const q of instanceVertices(other)){const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d<18&&(!best||d<best.d))best={dx:q[0]-p[0],dy:q[1]-p[1],d};}}if(best){dx+=best.dx;dy+=best.dy;}else{dx=Math.round((origin[0]+dx)/20)*20-origin[0];dy=Math.round((origin[1]+dy)/20)*20-origin[1];}}for(const i of geometryState.assemblyInstances)if(assemblyDrag.ids.includes(i.instanceId)){const o=assemblyDrag.origins.get(i.instanceId);i.x=o[0]+dx;i.y=o[1]+dy;}geometryState.assemblyConnections=[];renderEditor();});
+    assemblySvg.addEventListener('pointerup',()=>{assemblyDrag=null;});assemblySvg.addEventListener('pointercancel',()=>{assemblyDrag=null;});
+    function rotateAssembly(degrees){const i=geometryState.assemblyInstances.find(v=>v.instanceId===geometryState.selectedAssembly);if(!i)return;checkpoint();i.rotation=(i.rotation+degrees+360)%360;geometryState.assemblyConnections=[];renderAssembly();}
+    document.getElementById('assemblyRotateLeft').addEventListener('click',()=>rotateAssembly(-90));document.getElementById('assemblyRotateRight').addEventListener('click',()=>rotateAssembly(90));document.getElementById('assemblyRotateFree').addEventListener('click',()=>rotateAssembly(15));
+    document.getElementById('duplicateAssembly').addEventListener('click',()=>{const originals=geometryState.assemblyInstances.filter(i=>geometryState.selectedAssemblies.has(i.instanceId));if(!originals.length)return;checkpoint();geometryState.selectedAssemblies.clear();for(const o of originals){const copy={...JSON.parse(JSON.stringify(o)),instanceId:`inst-${geometryState.nextAssemblyId++}`,x:o.x+30,y:o.y+30,connectionData:[]};geometryState.assemblyInstances.push(copy);geometryState.selectedAssemblies.add(copy.instanceId);geometryState.selectedAssembly=copy.instanceId;}geometryState.assemblyConnections=[];renderAssembly();});
+    document.getElementById('deleteAssembly').addEventListener('click',()=>{if(!geometryState.selectedAssemblies.size&&geometryState.selectedAssembly)geometryState.selectedAssemblies.add(geometryState.selectedAssembly);if(!geometryState.selectedAssemblies.size)return;checkpoint();geometryState.assemblyInstances=geometryState.assemblyInstances.filter(i=>!geometryState.selectedAssemblies.has(i.instanceId));geometryState.selectedAssemblies.clear();geometryState.selectedAssembly=null;geometryState.assemblyConnections=[];renderAssembly();});
+    document.getElementById('assemblyZoomIn').addEventListener('click',()=>{geometryState.zoom=Math.min(4,geometryState.zoom*1.2);renderEditor();});document.getElementById('assemblyZoomOut').addEventListener('click',()=>{geometryState.zoom=Math.max(.25,geometryState.zoom/1.2);renderEditor();});document.getElementById('assemblyFit').addEventListener('click',()=>{geometryState.zoom=1;geometryState.panX=0;geometryState.panY=0;renderEditor();});
+    function instanceVertices(instance){const face=getFace(instance.sourceFaceId);if(!face)return [];const a=(instance.rotation||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return face.vertices.map(p=>{const x=p[0]*face.width,y=p[1]*face.height;return [instance.x+x*c-y*s,instance.y+x*s+y*c];});}
+    function analyzeAssembly(){const instances=geometryState.faces.filter(f=>f.visible).map(f=>({instanceId:f.id,sourceFaceId:f.id,x:f.position.x,y:f.position.y,rotation:f.rotation||0,scale:1})),edges=[],overlaps=[],near=[],connections=[],tol=Math.max(.25,Number(document.getElementById('geometryTolerance').value)||.01);for(const instance of instances){const face=getFace(instance.sourceFaceId),p=instanceVertices(instance);if(face.type==='line'||p.length<3)continue;for(let k=0;k<p.length;k++)edges.push({instanceId:instance.instanceId,sourceFaceId:face.id,edgeId:`${instance.instanceId}:e${k+1}`,a:p[k],b:p[(k+1)%p.length],length:Math.hypot(p[k][0]-p[(k+1)%p.length][0],p[k][1]-p[(k+1)%p.length][1])});}
+      for(let i=0;i<edges.length;i++)for(let j=i+1;j<edges.length;j++){const a=edges[i],b=edges[j];if(a.instanceId===b.instanceId)continue;const same=Math.hypot(a.a[0]-b.a[0],a.a[1]-b.a[1])<=tol&&Math.hypot(a.b[0]-b.b[0],a.b[1]-b.b[1])<=tol,rev=Math.hypot(a.a[0]-b.b[0],a.a[1]-b.b[1])<=tol&&Math.hypot(a.b[0]-b.a[0],a.b[1]-b.a[1])<=tol;if(same||rev)connections.push({connectionId:`conn-${connections.length+1}`,faceAId:a.instanceId,faceBId:b.instanceId,sourceFaceAId:a.sourceFaceId,sourceFaceBId:b.sourceFaceId,edgeAId:a.edgeId,edgeBId:b.edgeId,sharedEdgeLength:(a.length+b.length)/2,connectionStatus:'matched'});else if(Math.abs(a.length-b.length)<=tol*2&&((Math.hypot(a.a[0]-b.a[0],a.a[1]-b.a[1])<=tol*8&&Math.hypot(a.b[0]-b.b[0],a.b[1]-b.b[1])<=tol*8)||(Math.hypot(a.a[0]-b.b[0],a.a[1]-b.b[1])<=tol*8&&Math.hypot(a.b[0]-b.a[0],a.b[1]-b.a[1])<=tol*8)))near.push(`${a.edgeId} ↔ ${b.edgeId}: endpoints near; align exactly to connect.`);}
+      const graph=new Map(instances.map(i=>[i.instanceId,[]]));for(const e of connections){graph.get(e.faceAId)?.push(e.faceBId);graph.get(e.faceBId)?.push(e.faceAId);}let components=0,seen=new Set();for(const i of instances){if(seen.has(i.instanceId))continue;components++;const todo=[i.instanceId];seen.add(i.instanceId);while(todo.length){for(const n of graph.get(todo.pop())||[])if(!seen.has(n)){seen.add(n);todo.push(n);}}}
+      for(let i=0;i<instances.length;i++)for(let j=i+1;j<instances.length;j++){const a=instanceVertices(instances[i]),b=instanceVertices(instances[j]);let crossing=false;for(let x=0;x<a.length;x++)for(let y=0;y<b.length;y++)if(segmentsCross(a[x],a[(x+1)%a.length],b[y],b[(y+1)%b.length]))crossing=true;if(crossing||pointInsidePolygon(a[0],b)||pointInsidePolygon(b[0],a))overlaps.push(`${instances[i].instanceId} overlaps ${instances[j].instanceId}.`);}
+      return {instances,edges,connections,components,near,overlaps};}
+    function repairNearEdges(){const before=analyzeAssembly(),tol=Math.max(.25,Number(document.getElementById('geometryTolerance').value)||.01),limit=Math.max(16,tol*8);let fixed=0,checkpointed=false;for(let pass=0;pass<Math.max(1,before.instances.length-1);pass++){const r=analyzeAssembly(),linked=new Set(r.connections.flatMap(c=>[c.faceAId,c.faceBId]));let best=null;for(let i=0;i<r.edges.length;i++)for(let j=i+1;j<r.edges.length;j++){const a=r.edges[i],b=r.edges[j];if(a.instanceId===b.instanceId||linked.has(b.instanceId)||Math.abs(a.length-b.length)>tol*2)continue;const ds=[Math.hypot(a.a[0]-b.a[0],a.a[1]-b.a[1]),Math.hypot(a.b[0]-b.b[0],a.b[1]-b.b[1])],dr=[Math.hypot(a.a[0]-b.b[0],a.a[1]-b.b[1]),Math.hypot(a.b[0]-b.a[0],a.b[1]-b.a[1])],direct=ds[0]+ds[1]<=dr[0]+dr[1],d=direct?ds:dr;if(Math.max(...d)>limit||Math.abs(d[0]-d[1])>Math.max(4,tol*3))continue;const score=d[0]+d[1];if(!best||score<best.score)best={a,b,direct,score};}if(!best)break;const face=getFace(best.b.sourceFaceId);if(!face)break;if(!checkpointed){checkpoint();checkpointed=true;}const targetA=best.direct?best.a.a:best.a.a,targetB=best.direct?best.a.b:best.a.b,sourceA=best.direct?best.b.a:best.b.b,sourceB=best.direct?best.b.b:best.b.a,dx=((targetA[0]-sourceA[0])+(targetB[0]-sourceB[0]))/2,dy=((targetA[1]-sourceA[1])+(targetB[1]-sourceB[1]))/2;face.position.x+=dx;face.position.y+=dy;fixed++;}if(fixed){geometryState.foldTemplateSignature='';geometryState.foldTemplateKey=null;geometryState.lastFoldValid=false;renderEditor();}document.getElementById('validateNet').click();showToast(fixed?`Perbaikan selesai: ${fixed} celah rusuk dirapatkan. Periksa hasil analisis.`:'Belum ada celah kecil yang aman untuk diperbaiki otomatis. Periksa panjang rusuk, rotasi, atau tumpang tindih bidang.');}
+    document.getElementById('repairNet').addEventListener('click',repairNearEdges);
+    function identifySolidCandidate(instances){const faces=instances.map(i=>getFace(i.sourceFaceId)).filter(Boolean),base=faces.filter(f=>String(f.role).toUpperCase()==='BASE').length,side=faces.filter(f=>String(f.role).toUpperCase()==='LATERAL').length,top=faces.filter(f=>String(f.role).toUpperCase()==='TOP').length;if(faces.length===6&&base===1&&side===4&&top===1){const allQuads=faces.every(f=>f.vertices.length===4);if(allQuads){const lengths=faces.flatMap(f=>f.vertices.map((p,i)=>Math.hypot((p[0]-f.vertices[(i+1)%f.vertices.length][0])*f.width,(p[1]-f.vertices[(i+1)%f.vertices.length][1])*f.height)));const tol=Math.max(.01,Number(document.getElementById('geometryTolerance').value)||.01);return lengths.every(x=>Math.abs(x-lengths[0])<=tol)?'Kubus candidate':'Balok candidate';}}if(faces.length===5&&base===1&&side===3&&top===1)return 'Prisma segitiga candidate';if(faces.length===4&&base===1&&side===3&&top===0)return 'Limas segitiga candidate';if(faces.length===5&&base===1&&side===4&&top===0)return 'Limas segiempat candidate';return 'Unknown / Custom Polyhedron';}
+    document.getElementById('validateNet').addEventListener('click',()=>{const r=analyzeAssembly();geometryState.assemblyConnections=r.connections;renderAssembly();const faces=r.instances.map(i=>getFace(i.sourceFaceId)).filter(Boolean),templateMatch=!!geometryState.foldTemplateSignature&&geometryState.foldTemplateSignature===foldTemplateSignature(),templateLabels={cube:'Kubus',cuboid:'Balok',triPrism:'Prisma segitiga',pentPrism:'Prisma segi lima',squarePyramid:'Limas segiempat',triPyramid:'Limas segitiga',tetra:'Tetrahedron',octa:'Octahedron',cylinderApprox:'Tabung (pendekatan prisma 24 sisi)'},candidate=templateMatch&&templateLabels[geometryState.foldTemplateKey]?`${templateLabels[geometryState.foldTemplateKey]} candidate`:identifySolidCandidate(r.instances),roles={base:faces.filter(f=>String(f.role).toUpperCase()==='BASE').length,lateral:faces.filter(f=>String(f.role).toUpperCase()==='LATERAL').length,top:faces.filter(f=>String(f.role).toUpperCase()==='TOP').length,unassigned:faces.filter(f=>!['BASE','LATERAL','TOP'].includes(String(f.role).toUpperCase())).length},connected=r.instances.length>0&&r.components===1,noOverlap=!r.overlaps.length||templateMatch,netValid=connected&&noOverlap&&r.connections.length>=Math.max(0,r.instances.length-1),composition=candidate!=='Unknown / Custom Polyhedron',templateIntact=templateMatch&&!!templateLabels[geometryState.foldTemplateKey],foldValid=composition&&netValid&&templateIntact,status=foldValid?'FOLD 3D SIAP':composition&&!netValid?'KANDIDAT TERHUBUNG · NET TIDAK VALID':composition&&netValid?'KANDIDAT 3D · BELUM TERVERIFIKASI':'BANGUN RUANG BELUM DIKENALI';geometryState.lastFoldValid=foldValid;document.getElementById('show3dAssembly').disabled=false;const check=(label,ok)=>`<div class="analysis-check"><span>${label}</span><b>${ok?'Lulus':'Perlu diperbaiki'}</b></div>`;geometryReport.innerHTML=`<h4>ANALISIS GEOMETRI</h4><p><b>Kandidat:</b> ${candidate}</p><p>Bidang: ${r.instances.length} · Rusuk bersama: ${r.connections.length} · Komponen: ${r.components}</p><p>Alas ${roles.base} · Selimut ${roles.lateral} · Tutup ${roles.top} · Belum ditentukan ${roles.unassigned}</p><h4>PEMERIKSAAN</h4>${check('Geometri bidang',faces.length>0&&faces.every(f=>f.confirmed))}${check('Komposisi peran',composition)}${check('Koneksi rusuk',connected)}${check('Tidak bertumpuk',noOverlap)}<div class="analysis-check"><span>Template lipatan</span><b>${templateIntact?'Cocok':'Rancangan sendiri'}</b></div>${foldValid?'':`<div class="analysis-check"><span>Penutupan solid 3D</span><b>${composition&&netValid?'Belum diverifikasi':'Net belum siap'}</b></div>`}<h4>${status}</h4><p>${foldValid?'Net ini cocok dengan template tervalidasi; simulasi lipatan menggunakan susunan template tersebut.':composition&&netValid?'Susunan 2D terdeteksi sebagai kandidat bentuk dan koneksinya tersambung. Solver lipatan umum belum memverifikasi bahwa rancangan sendiri menutup menjadi solid 3D.':'Periksa koneksi dan susunan bidang, lalu jalankan analisis lagi.'}</p>${(!foldValid&&r.near.length)||(!templateMatch&&r.overlaps.length)||r.components>1?`<ul>${[...(foldValid?[]:r.near),...(templateMatch?[]:r.overlaps),...(r.components>1?[`${r.components} komponen terpisah.`]:[])].map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}`;geometryReport.dataset.fresh='true';});
+    document.getElementById('assemblySave').addEventListener('click',()=>{localStorage.setItem('menjadi3d.drawit.project',JSON.stringify(exportProject()));showToast('Faces and Card Build instances saved.');});
+    document.getElementById('duplicateSelected').addEventListener('click',duplicateSelected);
+    document.getElementById('deleteSelected').addEventListener('click',deleteSelected);
+    document.getElementById('show3dAssembly').addEventListener('click',()=>{document.getElementById('validateNet').click();if(!geometryState.lastFoldValid)return;try{buildNet(geometryState.foldTemplateKey);foldModal.classList.add('open');}catch(error){showToast(error.message||'Fold validation failed.');}});
+    geometrySvg.addEventListener('dragover',event=>{if(geometryState.workspace==='assembly')event.preventDefault();});
+    geometrySvg.addEventListener('drop',event=>{if(geometryState.workspace!=='assembly')return;const id=event.dataTransfer.getData('text/face-id'),face=getFace(id);if(!face?.confirmed)return;event.preventDefault();const p=clientToWorld(event);checkpoint();face.assemblyTransform={x:snap(p[0]),y:snap(p[1]),rotation:0};geometryState.selected=new Set([id]);renderEditor();});
+    document.getElementById('confirmFace').addEventListener('click',()=>{const face=geometryState.selected.size===1?getFace([...geometryState.selected][0]):null;if(!face){showToast('Select one face first.');return;}const points=pointsFor(face),closed=face.type!=='line'&&points.length>=3,area=Math.abs(polygonArea(points)),perimeter=points.reduce((n,p,i)=>n+Math.hypot(p[0]-points[(i+1)%points.length][0],p[1]-points[(i+1)%points.length][1]),0);if(!closed||area<1){showToast('Face confirmation needs a closed polygon with non-zero area.');return;}checkpoint();face.confirmed=true;face.faceName=face.name;face.analysis={vertices:points.length,area,perimeter,width:face.width,height:face.height,closed:true,planar:true,segments:points.length,straightSegments:points.length,curvedSegments:0};face.analysisResults=JSON.parse(JSON.stringify(face.analysis));face.edges=face.vertices.map((p,i)=>({edgeId:`${face.id}:e${i+1}`,from:i,to:(i+1)%face.vertices.length,length:Math.hypot((p[0]-face.vertices[(i+1)%face.vertices.length][0])*face.width,(p[1]-face.vertices[(i+1)%face.vertices.length][1])*face.height)}));renderEditor();showToast(`${face.name} confirmed and added to Card Build.`);});
+    document.getElementById('analyzeFace').addEventListener('click',()=>{const face=geometryState.selected.size===1?getFace([...geometryState.selected][0]):null;if(!face){showToast('Select one face to analyze.');return;}const p=pointsFor(face),area=face.type==='line'?0:Math.abs(polygonArea(p)),perimeter=p.reduce((n,q,i)=>n+(i<p.length-1||face.type!=='line'?Math.hypot(q[0]-p[(i+1)%p.length][0],q[1]-p[(i+1)%p.length][1]):0),0);geometryReport.textContent=`${face.name}\nRole: ${face.role||'Unassigned'}\nNodes: ${p.length}\nSegments: ${face.type==='line'?p.length-1:p.length} straight · 0 curved\nPerimeter: ${perimeter.toFixed(2)}\nArea: ${area.toFixed(2)}\nClosed: ${face.type!=='line'?'yes':'no'}\nPlanar: yes\nFold support: ${face.type==='line'?'no (open path)':'straight polygon candidate; assembly still needs topology validation'}`;});
+    document.getElementById('validateSolid')?.addEventListener('click',()=>document.getElementById('validateNet').click());
+    document.getElementById('closePath').addEventListener('click',()=>{const face=geometryState.selected.size===1?getFace([...geometryState.selected][0]):null;if(face?.type==='line'){showToast('Convert or redraw this open line as a polygon first.');return;}showToast('Closed polygon faces already close automatically.');});
+    document.getElementById('finishPath').addEventListener('click',()=>showToast('Use Enter or double-click to finish a polygon.'));
+    document.getElementById('deleteNode').addEventListener('click',()=>showToast('Select a node-editing face to delete a node.'));
+    geometrySvg.addEventListener('pointerdown',event=>{
+      const point=clientToWorld(event),target=event.target.closest?.('[data-face-id]'),face=target&&getFace(target.dataset.faceId),handle=event.target.dataset?.handle;
+      geometrySvg.setPointerCapture(event.pointerId);
+      if(geometryState.workspace==='assembly')return;
+      if(event.button===1||geometryState.space){geometryState.drag={kind:'pan',start:point,panX:geometryState.panX,panY:geometryState.panY};return;}
+      if(geometryState.tool==='polygon'||geometryState.tool==='pen'){
+        const vertex=geometryState.snap?[snap(point[0]),snap(point[1])]:point;geometryState.polygonPoints.push(vertex);
+        geometryState.preview={type:'polygon',points:geometryState.polygonPoints};if(event.detail>1&&geometryState.polygonPoints.length>=3)commitPolygon(geometryState.polygonPoints);else renderEditor();return;
+      }
+      if(handle&&face){beginHandle(event,face,handle);return;}
+      if(['rectangle','square','triangle','pentagon','hexagon','line'].includes(geometryState.tool)){
+        geometryState.drag={kind:'draw',start:point};geometryState.preview={type:geometryState.tool,points:[point,point]};return;
+      }
+      if(geometryState.tool==='freehand'){geometryState.drag={kind:'freehand',points:[point]};geometryState.preview={type:'polygon',points:[point]};return;}
+      if(face){
+        if(geometryState.tool==='delete'||geometryState.tool==='eraser'){selectFace(face.id);deleteSelected();return;}
+        if(geometryState.tool==='duplicate'){selectFace(face.id);duplicateSelected();return;}
+        if(event.shiftKey){selectFace(face.id,true);return;}
+        if(!geometryState.selected.has(face.id))selectFace(face.id);
+        if(face.locked){renderEditor();return;}
+        const items=[...geometryState.selected].map(id=>getFace(id)).filter(f=>f&&!f.locked).map(f=>{const t=geometryState.workspace==='assembly'?(f.assemblyTransform||f):f.position;return {id:f.id,x:t.x??t.position?.x??f.position.x,y:t.y??t.position?.y??f.position.y};});
+        if(geometryState.tool==='rotate')geometryState.drag={kind:'rotate',id:face.id,startAngle:Math.atan2(point[1]-face.position.y,point[0]-face.position.x),rotation:face.rotation,history:false};
+        else geometryState.drag={kind:'move',id:face.id,start:point,items,history:false};
+        return;
+      }
+      if(!event.shiftKey)selectFace(null);
+      if(geometryState.tool==='move')geometryState.drag={kind:'pan',start:point,panX:geometryState.panX,panY:geometryState.panY};
+    });
+    geometrySvg.addEventListener('pointermove',event=>{const p=clientToWorld(event);document.getElementById('cursorStatus').textContent=`x: ${p[0].toFixed(0)} · y: ${p[1].toFixed(0)}`;if(geometryState.drag)updateDrag(p);});
+    geometrySvg.addEventListener('pointerup',event=>{const drag=geometryState.drag;if(drag?.kind==='draw')commitDraw(geometryState.tool,drag.start,clientToWorld(event));if(drag?.kind==='freehand'){if(drag.points.length>=3)commitPolygon(drag.points);else{geometryState.preview=null;renderEditor();showToast('Gambar freehand perlu lebih panjang untuk menjadi bidang.');}}geometryState.drag=null;});
+    geometrySvg.addEventListener('pointercancel',()=>{geometryState.drag=null;geometryState.preview=null;renderEditor();});
+    geometrySvg.addEventListener('wheel',event=>{event.preventDefault();const point=clientToWorld(event),screen=(()=>{const p=geometrySvg.createSVGPoint();p.x=event.clientX;p.y=event.clientY;const q=p.matrixTransform(geometrySvg.getScreenCTM().inverse());return [q.x,q.y];})();const old=geometryState.zoom;geometryState.zoom=Math.max(.25,Math.min(4,old*(event.deltaY<0?1.12:.89)));geometryState.panX=screen[0]-point[0]*geometryState.zoom;geometryState.panY=screen[1]-point[1]*geometryState.zoom;renderEditor();},{passive:false});
+    geometrySvg.addEventListener('dblclick',()=>{if(['polygon','pen'].includes(geometryState.tool)&&geometryState.polygonPoints.length>=3)commitPolygon(geometryState.polygonPoints);});
+    document.querySelectorAll('[data-editor-tool]').forEach(button=>button.addEventListener('click',()=>setTool(button.dataset.editorTool)));
+    document.getElementById('snapGrid').addEventListener('change',event=>geometryState.snap=event.target.checked);
+    document.getElementById('zoomIn').addEventListener('click',()=>{geometryState.zoom=Math.min(4,geometryState.zoom*1.2);renderEditor();});
+    document.getElementById('zoomOut').addEventListener('click',()=>{geometryState.zoom=Math.max(.25,geometryState.zoom/1.2);renderEditor();});
+    document.getElementById('fitGeometry').addEventListener('click',()=>{const visible=geometryState.faces.filter(f=>f.visible);if(!visible.length){geometryState.zoom=1;geometryState.panX=geometryState.panY=0;}else{const pts=visible.flatMap(pointsFor),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),w=Math.max(1,Math.max(...xs)-Math.min(...xs)),h=Math.max(1,Math.max(...ys)-Math.min(...ys));geometryState.zoom=Math.min(2,900/w,580/h);geometryState.panX=500-(Math.min(...xs)+Math.max(...xs))/2*geometryState.zoom;geometryState.panY=340-(Math.min(...ys)+Math.max(...ys))/2*geometryState.zoom;}renderEditor();});
+    document.getElementById('undoGeometry').addEventListener('click',undo);document.getElementById('redoGeometry').addEventListener('click',redo);
+    document.getElementById('bringFront').addEventListener('click',()=>{const selected=[...geometryState.selected].map(getFace).filter(Boolean);if(!selected.length)return;checkpoint();const max=Math.max(...geometryState.faces.map(f=>f.layerOrder));selected.forEach((f,i)=>f.layerOrder=max+i+1);renderEditor();});
+    document.getElementById('sendBack').addEventListener('click',()=>{const selected=[...geometryState.selected].map(getFace).filter(Boolean);if(!selected.length)return;checkpoint();const min=Math.min(...geometryState.faces.map(f=>f.layerOrder));selected.forEach((f,i)=>f.layerOrder=min-i-1);renderEditor();});
+    objectList.addEventListener('click',event=>{const row=event.target.closest('.object-row'),id=row?.dataset.rowId,face=getFace(id),action=event.target.dataset.rowAction;if(!face||!action)return;if(action==='select')selectFace(id);if(action==='visible'){checkpoint();face.visible=!face.visible;renderEditor();}if(action==='lock'){checkpoint();face.locked=!face.locked;renderEditor();}});
+    let draggedLayer=null;objectList.addEventListener('dragstart',event=>{draggedLayer=event.target.closest('.object-row')?.dataset.rowId;});objectList.addEventListener('dragover',event=>event.preventDefault());objectList.addEventListener('drop',event=>{event.preventDefault();const target=event.target.closest('.object-row')?.dataset.rowId,from=getFace(draggedLayer),to=getFace(target);if(!from||!to||from===to)return;checkpoint();from.layerOrder=to.layerOrder+.5;geometryState.faces.sort((a,b)=>a.layerOrder-b.layerOrder).forEach((f,i)=>f.layerOrder=i+1);renderEditor();});
+    document.getElementById('showAllObjects').addEventListener('click',()=>{checkpoint();geometryState.faces.forEach(f=>f.visible=true);renderEditor();});document.getElementById('unlockAllObjects').addEventListener('click',()=>{checkpoint();geometryState.faces.forEach(f=>f.locked=false);renderEditor();});
+    const propertyBindings={propName:['name',v=>v],propNumber:['faceNumber',Number],propRole:['role',v=>v],propX:['x',Number],propY:['y',Number],propWidth:['width',v=>Math.max(8,Number(v))],propHeight:['height',v=>Math.max(8,Number(v))],propRotation:['rotation',Number],propStrokeWidth:['strokeWidth',v=>Math.max(0,Number(v))],propFill:['fillColor',v=>v],propStroke:['strokeColor',v=>v]};
+    for(const [id,[key,parse]] of Object.entries(propertyBindings))document.getElementById(id).addEventListener('change',event=>{const face=geometryState.selected.size===1?getFace([...geometryState.selected][0]):null;if(!face)return;checkpoint();const value=parse(event.target.value);if(key==='x'||key==='y')face.position[key]=value;else face[key]=value;if(key==='name')face.faceName=value;if(['width','height'].includes(key))face.geometryData={type:face.type,vertices:cloneFaces([face.vertices])[0]};lastAnalysis=null;renderEditor();});
+    document.getElementById('propRole').addEventListener('change',()=>{lastAnalysis=null;renderEditor();});
+    document.getElementById('propType').addEventListener('change',event=>{const face=getFace([...geometryState.selected][0]);if(!face)return;checkpoint();face.type=event.target.value;face.geometryType=face.type;if(baseVertices[face.type])face.vertices=baseVertices[face.type];lastAnalysis=null;renderEditor();});
+    function performExportSvg(){download('draw-it.svg',new Blob([svgMarkup()],{type:'image/svg+xml;charset=utf-8'}));}
+    function performExportPng(){const source=svgMarkup(),img=new Image(),url=URL.createObjectURL(new Blob([source],{type:'image/svg+xml;charset=utf-8'}));img.onload=()=>{const c=document.createElement('canvas');c.width=2000;c.height=1360;c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(blob=>{download('draw-it.png',blob);URL.revokeObjectURL(url);});};img.onerror=()=>{URL.revokeObjectURL(url);showToast('PNG export failed.');};img.src=url;}
+    document.getElementById('newProject').addEventListener('click',()=>{if((geometryState.faces.length||modelObjects.length)&&!confirm('Create a new project? Unsaved edits will be cleared.'))return;checkpoint();geometryState.faces=[];geometryState.assemblyInstances=[];geometryState.assemblyConnections=[];geometryState.selected.clear();geometryState.selectedAssemblies.clear();geometryState.selectedAssembly=null;geometryState.nextAssemblyId=1;nextFaceId=1;lastAnalysis=null;clearModelObjects();renderEditor();});
+    document.getElementById('openProject').addEventListener('click',()=>document.getElementById('projectFile').click());
+    document.getElementById('projectFile').addEventListener('change',async event=>{const file=event.target.files[0];if(!file)return;try{importProject(JSON.parse(await file.text()));showToast('Project opened.');}catch(error){showToast(error.message||'Could not open this project.');}event.target.value='';});
+    document.getElementById('exportJson').addEventListener('click',()=>download('draw-it.json',new Blob([JSON.stringify(exportProject(),null,2)],{type:'application/json'})));
+    document.getElementById('exportSvg').addEventListener('click',performExportSvg);document.getElementById('exportPng').addEventListener('click',performExportPng);
+    document.getElementById('analyzeGeometry')?.addEventListener('click',()=>document.getElementById('validateNet').click());
+    window.addEventListener('keydown',event=>{if(!document.getElementById('buildView').classList.contains('hidden'))return;if(event.code==='Space'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){geometryState.space=true;event.preventDefault();}if(event.ctrlKey&&event.key.toLowerCase()==='z'){event.preventDefault();undo();}if(event.ctrlKey&&event.key.toLowerCase()==='y'){event.preventDefault();redo();}if(event.ctrlKey&&event.key.toLowerCase()==='a'){event.preventDefault();geometryState.selected=new Set(geometryState.faces.map(f=>f.id));renderEditor();}if(event.ctrlKey&&event.key.toLowerCase()==='c'){geometryClipboard=[...geometryState.selected].map(getFace).filter(Boolean).map(f=>JSON.parse(JSON.stringify(f)));}if(event.ctrlKey&&event.key.toLowerCase()==='v'&&geometryClipboard.length){event.preventDefault();checkpoint();geometryState.selected.clear();for(const f of geometryClipboard){const copy=JSON.parse(JSON.stringify(f));copy.id=`face-${nextFaceId++}`;copy.faceId=copy.id;copy.sourceFaceId=copy.id;copy.faceNumber=nextNumber();copy.name=`${f.name} copy`;copy.faceName=copy.name;copy.position.x+=25;copy.position.y+=25;copy.layerOrder=Math.max(0,...geometryState.faces.map(o=>o.layerOrder))+1;geometryState.faces.push(copy);geometryState.selected.add(copy.id);}renderEditor();}if(event.ctrlKey&&event.key.toLowerCase()==='d'){event.preventDefault();duplicateSelected();}if(event.key==='Delete'||event.key==='Backspace'){if(!/INPUT|TEXTAREA/.test(document.activeElement.tagName))deleteSelected();}if(event.key==='Escape'){geometryState.drag=null;geometryState.preview=null;geometryState.polygonPoints=[];renderEditor();}if(event.key==='Enter'&&['polygon','pen'].includes(geometryState.tool)&&geometryState.polygonPoints.length>=3)commitPolygon(geometryState.polygonPoints);if(!event.ctrlKey&&!event.altKey&&!event.metaKey){if(event.key.toLowerCase()==='v')setTool('select');if(event.key.toLowerCase()==='m')setTool('move');}});
+    window.addEventListener('keyup',event=>{if(event.code==='Space')geometryState.space=false;});
+    function resetDrawSession(){
+      if(netBoxObject)closeNetViewer();
+      clearModelObjects();
+      modelOrbit.reset();
+      Object.assign(geometryState,emptyGeometryState());
+      undoStack.length=redoStack.length=geometryClipboard.length=0;
+      nextFaceId=1;
+      lastAnalysis=null;
+      lastUnfoldSvg='';
+      geometryReport.replaceChildren();
+      delete geometryReport.dataset.fresh;
+      setTool('select');
+      setWorkspace('draw');
+    }
+    document.getElementById('drawView').addEventListener('draw-enter',resetDrawSession);
+    window.addEventListener('pageshow',event=>{if(event.persisted)resetDrawSession();});
+    renderEditor();
+    window.geometryEditor={get faces(){return geometryState.faces;},exportDataUrl(){return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgMarkup())}`;},analyze:analyzeGeometry};
+
+    const foldModal = document.getElementById('foldModal');
+    const stage = document.getElementById('threeStage');
+    const range = document.getElementById('foldRange');
+    const status = document.getElementById('foldStatus');
+    const palette = [0xdcc4aa,0xead2b7,0xd2b89c,0xf2dcc3,0xe2c9af,0xf5e4d1];
+    const shapes = {
+      cube:{title:'Kubus',dimensions:[2,2,2],counts:[6,12,8],names:['Alas','Depan','Kanan','Belakang','Kiri','Atas'],faces:[
+        {id:1,parent:null,width:'w',height:'h',net:[0,0]},
+        {id:2,parent:1,edge:'top',axis:'x',angle:-90,width:'w',height:'d'},
+        {id:3,parent:1,edge:'right',axis:'y',angle:90,width:'d',height:'h'},
+        {id:4,parent:1,edge:'bottom',axis:'x',angle:90,width:'w',height:'d'},
+        {id:5,parent:1,edge:'left',axis:'y',angle:-90,width:'d',height:'h'},
+        {id:6,parent:2,edge:'top',axis:'x',angle:-90,width:'w',height:'h'}]},
+      cuboid:{title:'Balok 3 × 2 × 1',dimensions:[2.4,1.6,1],counts:[6,12,8],names:['Alas','Depan','Kanan','Belakang','Kiri','Atas'],faces:[
+        {id:1,parent:null,width:'w',height:'h',net:[0,0]},
+        {id:2,parent:1,edge:'top',axis:'x',angle:-90,width:'w',height:'d'},
+        {id:3,parent:1,edge:'right',axis:'y',angle:90,width:'d',height:'h'},
+        {id:4,parent:1,edge:'bottom',axis:'x',angle:90,width:'w',height:'d'},
+        {id:5,parent:1,edge:'left',axis:'y',angle:-90,width:'d',height:'h'},
+        {id:6,parent:2,edge:'top',axis:'x',angle:-90,width:'w',height:'h'}]}
+    };
+    function prismConfig(sides,title,radius,height){
+      const points=[];
+      for(const z of [-height/2,height/2])for(let i=0;i<sides;i++){const a=Math.PI/2+i*2*Math.PI/sides;points.push([radius*Math.cos(a),radius*Math.sin(a),z]);}
+      const bottom=Array.from({length:sides},(_,i)=>sides-1-i),top=Array.from({length:sides},(_,i)=>sides+i);
+      const faces=[{id:1,vertices:bottom,parent:null}];
+      for(let i=0;i<sides;i++)faces.push({id:i+2,vertices:[i,(i+1)%sides,sides+(i+1)%sides,sides+i],parent:i===0?1:i+1});
+      faces.push({id:sides+2,vertices:top,parent:sides+1});
+      return {title,kind:'poly',points,faces,names:['Alas',...Array.from({length:sides},(_,i)=>`Sisi ${i+1}`),'Atas']};
+    }
+    const polyShapes={
+      triPrism:prismConfig(3,'Prisma segitiga',1,1.8),
+      pentPrism:prismConfig(5,'Prisma segi lima',1,1.8),
+      cylinderApprox:prismConfig(24,'Tabung · pendekatan 24 sisi',1,1.8),
+      tetra:{title:'Tetrahedron',kind:'poly',points:[[.8,.8,.8],[-.8,-.8,.8],[-.8,.8,-.8],[.8,-.8,-.8]],names:['Sisi 1','Sisi 2','Sisi 3','Sisi 4'],faces:[
+        {id:1,vertices:[0,1,2],parent:null},{id:2,vertices:[0,3,1],parent:1},{id:3,vertices:[0,2,3],parent:1},{id:4,vertices:[1,3,2],parent:1}]},
+      octa:{title:'Octahedron',kind:'poly',points:[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],names:Array.from({length:8},(_,i)=>`Sisi ${i+1}`),faces:[
+        {id:1,vertices:[0,2,4],parent:null},{id:2,vertices:[0,2,5],parent:1},{id:3,vertices:[0,3,5],parent:2},{id:4,vertices:[0,3,4],parent:3},
+        {id:5,vertices:[1,3,4],parent:4},{id:6,vertices:[1,3,5],parent:5},{id:7,vertices:[1,2,5],parent:6},{id:8,vertices:[1,2,4],parent:7}]},
+      squarePyramid:{title:'Limas segiempat',kind:'poly',points:[[-1,-1,0],[1,-1,0],[1,1,0],[-1,1,0],[0,0,1.5]],names:['Alas','Depan','Kanan','Belakang','Kiri'],faces:[
+        {id:1,vertices:[0,3,2,1],parent:null},{id:2,vertices:[0,1,4],parent:1},{id:3,vertices:[1,2,4],parent:1},{id:4,vertices:[2,3,4],parent:1},{id:5,vertices:[3,0,4],parent:1}]},
+      triPyramid:{title:'Limas segitiga',kind:'poly',points:[[0,1,0],[-.866,-.5,0],[.866,-.5,0],[0,0,.98]],names:['Alas','Depan','Kanan','Kiri'],faces:[
+        {id:1,vertices:[0,2,1],parent:null},{id:2,vertices:[0,1,3],parent:1},{id:3,vertices:[1,2,3],parent:1},{id:4,vertices:[2,0,3],parent:1}]}
+    };
+    let renderer, scene, camera, orbit, active = null, rootGroup = null, panels = [], faceNodes = [], raf = 0, desired = 0, current = 0, lastTime = 0;
+
+    function initThree() {
+      if (renderer) return;
+      renderer = new THREE.WebGLRenderer({antialias:true,alpha:true});
+      renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.setClearColor(0xffffff,0);
+      renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';
+      stage.appendChild(renderer.domElement);
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(38,1,.1,100);
+      camera.position.set(5,4.2,7);
+      orbit = new OrbitControls(camera,renderer.domElement);
+      orbit.enableDamping = true; orbit.dampingFactor=.075; orbit.minDistance=3.5; orbit.maxDistance=14;
+      orbit.target.set(0,0,.35);
+      scene.add(new THREE.HemisphereLight(0xffffff,0x9e8d79,2.1));
+      const key = new THREE.DirectionalLight(0xffffff,2.5); key.position.set(-3,5,7); key.castShadow=true;
+      key.shadow.mapSize.set(1024,1024); scene.add(key);
+      const fill = new THREE.DirectionalLight(0xf4dbc0,1.1); fill.position.set(5,1,-4); scene.add(fill);
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.ShadowMaterial({opacity:.13}));
+      ground.rotation.x=-Math.PI/2; ground.position.y=-2.4; ground.receiveShadow=true; scene.add(ground);
+      new ResizeObserver(resize).observe(stage); resize();
+      renderer.setAnimationLoop(()=>{orbit.update();renderer.render(scene,camera);});
+    }
+    function resize(){if(!renderer)return;const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+    function labelTexture(number,name,color){
+      const c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d');
+      g.fillStyle=`#${color.toString(16).padStart(6,'0')}`;g.fillRect(0,0,512,512);
+      g.strokeStyle='#826d54';g.lineWidth=9;g.strokeRect(5,5,502,502);
+      g.fillStyle='#45311b';g.textAlign='center';g.textBaseline='middle';g.font='700 116px system-ui';g.fillText(String(number),256,232);
+      g.font='500 34px system-ui';g.fillText(name,256,330);
+      const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;return tex;
+    }
+    function makePanel(parent, spec, width,height, hinge, netCenter){
+      const pivot=new THREE.Group();
+      pivot.position.set(hinge[0]-parent.net[0],hinge[1]-parent.net[1],0);
+      parent.group.add(pivot);
+      const panel=new THREE.Group();panel.position.set(netCenter[0]-hinge[0],netCenter[1]-hinge[1],0);pivot.add(panel);
+      const index=spec.id-1;
+      const mat=new THREE.MeshStandardMaterial({map:labelTexture(spec.id,active.names[index],palette[index]),roughness:.82,side:THREE.DoubleSide});
+      const mesh=new THREE.Mesh(new THREE.PlaneGeometry(width,height),mat);mesh.castShadow=true;mesh.receiveShadow=true;panel.add(mesh);
+      const outline=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(width,height)),new THREE.LineBasicMaterial({color:0x766149}));outline.position.z=.008;panel.add(outline);
+      const item={pivot,panel,spec,axis:spec.axis,angle:THREE.MathUtils.degToRad(spec.angle),index,width,height,progress:0};panels.push(item);faceNodes.push(item);
+      return {group:panel,net:netCenter,width,height};
+    }
+    const rotate2=(p,a)=>[p[0]*Math.cos(a)-p[1]*Math.sin(a),p[0]*Math.sin(a)+p[1]*Math.cos(a)];
+    function preparePoly(shape){
+      const points=shape.points.map(p=>new THREE.Vector3(...p));
+      const solidCenter=points.reduce((s,p)=>s.add(p),new THREE.Vector3()).multiplyScalar(1/points.length);
+      for(const face of shape.faces){
+        const center=face.vertices.reduce((s,id)=>s.add(points[id]),new THREE.Vector3()).multiplyScalar(1/face.vertices.length);
+        let normal=points[face.vertices[1]].clone().sub(points[face.vertices[0]]).cross(points[face.vertices[2]].clone().sub(points[face.vertices[0]])).normalize();
+        if(normal.dot(center.clone().sub(solidCenter))<0){face.vertices.reverse();normal.negate();}
+        const u=points[face.vertices[1]].clone().sub(points[face.vertices[0]]).normalize(),v=normal.clone().cross(u).normalize();
+        face.center=center;face.normal=normal;face.u=u;face.v=v;
+        face.local=new Map(face.vertices.map(id=>{const delta=points[id].clone().sub(center);return [id,[delta.dot(u),delta.dot(v)]];}));
+      }
+      return {points,solidCenter};
+    }
+    function flatNetHasOverlap(faces){
+      const polygons=faces.map(face=>face.vertices.map(id=>{const p=rotate2(face.local.get(id),face.flatAngle);return [p[0]+face.flatCenter[0],p[1]+face.flatCenter[1]];}));
+      function separated(a,b,axis){const proj=poly=>poly.map(p=>p[0]*axis[0]+p[1]*axis[1]),pa=proj(a),pb=proj(b);return Math.min(Math.max(...pa),Math.max(...pb))-Math.max(Math.min(...pa),Math.min(...pb))<=1e-5;}
+      for(let i=0;i<polygons.length;i++)for(let j=i+1;j<polygons.length;j++){
+        let apart=false;
+        for(const polygon of [polygons[i],polygons[j]])for(let k=0;k<polygon.length;k++){
+          const p=polygon[k],q=polygon[(k+1)%polygon.length],dx=q[0]-p[0],dy=q[1]-p[1],len=Math.hypot(dx,dy);if(separated(polygons[i],polygons[j],[-dy/len,dx/len]))apart=true;
+        }
+        if(!apart)return [i+1,j+1];
+      }
+      return null;
+    }
+    function makePolyMesh(face){
+      const coords=face.vertices.map(id=>face.local.get(id)),shape2=new THREE.Shape();shape2.moveTo(...coords[0]);
+      coords.slice(1).forEach(p=>shape2.lineTo(...p));shape2.closePath();
+      const geometry=new THREE.ShapeGeometry(shape2);geometry.computeBoundingBox();
+      const box=geometry.boundingBox, pos=geometry.attributes.position, uv=[];
+      for(let i=0;i<pos.count;i++)uv.push((pos.getX(i)-box.min.x)/(box.max.x-box.min.x),(pos.getY(i)-box.min.y)/(box.max.y-box.min.y));
+      geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+      const mat=new THREE.MeshStandardMaterial({map:labelTexture(face.id,active.names[face.id-1],palette[(face.id-1)%palette.length]),roughness:.82,side:THREE.DoubleSide});
+      const mesh=new THREE.Mesh(geometry,mat);mesh.castShadow=true;mesh.receiveShadow=true;return mesh;
+    }
+    function buildPolyNet(key){
+      initThree();
+      if(rootGroup){scene.remove(rootGroup);rootGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{m.map?.dispose();m.dispose();});}});}
+      active=polyShapes[key];panels=[];faceNodes=[];
+      const {points,solidCenter}=preparePoly(active),rootSpec=active.faces[0];
+      const root=new THREE.Group();rootGroup=root;scene.add(root);
+      const rootPanel=new THREE.Group();root.add(rootPanel);rootPanel.add(makePolyMesh(rootSpec));
+      const rootOutline=new THREE.LineSegments(new THREE.EdgesGeometry(rootSpec.geometry??new THREE.ShapeGeometry((()=>{const s=new THREE.Shape(),c=rootSpec.vertices.map(id=>rootSpec.local.get(id));s.moveTo(...c[0]);c.slice(1).forEach(p=>s.lineTo(...p));s.closePath();return s;})())),new THREE.LineBasicMaterial({color:0x766149}));rootOutline.position.z=.008;rootPanel.add(rootOutline);
+      rootSpec.group=rootPanel;rootSpec.flatCenter=[0,0];rootSpec.flatAngle=0;rootSpec.parentNormal=rootSpec.normal;
+      faceNodes.push({panel:rootPanel,index:0,width:0,height:0,vertexIds:rootSpec.vertices,face:rootSpec,root:true});
+      const rootCenter=rootSpec.center,ru=rootSpec.u,rv=rootSpec.v,rn=rootSpec.normal;
+      const mappedNormal=n=>new THREE.Vector3(n.dot(ru),n.dot(rv),n.dot(rn)).normalize();
+      const built=new Map([[rootSpec.id,rootSpec]]);
+      for(const face of active.faces.slice(1).sort((a,b)=>a.id-b.id)){
+        const parent=built.get(face.parent);if(!parent)throw new Error(`Parent bidang ${face.parent} belum tersedia.`);
+        const shared=parent.vertices.filter(id=>face.vertices.includes(id));if(shared.length!==2)throw new Error(`Bidang ${face.id} tidak berbagi tepat satu rusuk dengan induknya.`);
+        const va=shared[0],vb=shared[1],p0=parent.local.get(va),p1=parent.local.get(vb),c0=face.local.get(va),c1=face.local.get(vb);
+        const parentEdge=Math.atan2(p1[1]-p0[1],p1[0]-p0[0]),childEdge=Math.atan2(c1[1]-c0[1],c1[0]-c0[0]);
+        face.flatAngle=parent.flatAngle+parentEdge-childEdge;
+        const parentMid=[(p0[0]+p1[0])/2,(p0[1]+p1[1])/2],childMid=rotate2([(c0[0]+c1[0])/2,(c0[1]+c1[1])/2],face.flatAngle);
+        const worldParentMid=rotate2(parentMid,parent.flatAngle).map((v,i)=>v+parent.flatCenter[i]);
+        face.flatCenter=worldParentMid.map((v,i)=>v-childMid[i]);
+        const edge3=points[vb].clone().sub(points[va]).normalize();
+        face.foldAngle=Math.atan2(edge3.dot(parent.normal.clone().cross(face.normal)),parent.normal.dot(face.normal));
+        const pivot=new THREE.Group();pivot.position.set(parentMid[0],parentMid[1],0);pivot.rotation.z=parentEdge;parent.group.add(pivot);
+        const centerOffsetNet=face.flatCenter.map((v,i)=>v-parent.flatCenter[i]);
+        const centerOffsetParent=rotate2(centerOffsetNet,-parent.flatAngle);
+        const relativeOffset=centerOffsetParent.map((v,i)=>v-parentMid[i]);
+        const childOffset=rotate2(relativeOffset,-parentEdge),panel=new THREE.Group();panel.position.set(childOffset[0],childOffset[1],0);panel.rotation.z=face.flatAngle-parent.flatAngle-parentEdge;pivot.add(panel);
+        panel.add(makePolyMesh(face));
+        const edgeGeometry=new THREE.BufferGeometry();const linePoints=face.vertices.map(id=>face.local.get(id));const pts=[];for(let i=0;i<linePoints.length;i++)pts.push(new THREE.Vector3(linePoints[i][0],linePoints[i][1],.008),new THREE.Vector3(linePoints[(i+1)%linePoints.length][0],linePoints[(i+1)%linePoints.length][1],.008));edgeGeometry.setFromPoints(pts);
+        panel.add(new THREE.LineSegments(edgeGeometry,new THREE.LineBasicMaterial({color:0x766149})));
+        face.group=panel;face.flatAxisAngle=parentEdge;face.parentNormal=parent.normal;
+        const node={pivot,panel,face,index:face.id-1,axis:'x',angle:face.foldAngle,qZ:new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),parentEdge),vertexIds:face.vertices,width:0,height:0};
+        panels.push(node);faceNodes.push(node);built.set(face.id,face);
+      }
+      const overlap=flatNetHasOverlap(active.faces);if(overlap)throw new Error(`Jaring ${active.title} bertumpuk antara bidang ${overlap[0]} dan ${overlap[1]}.`);
+      panels.sort((a,b)=>a.index-b.index);faceNodes.sort((a,b)=>a.index-b.index);
+      active.counts=[active.faces.length, new Set(active.faces.flatMap(f=>f.vertices.map((id,i)=>[id,f.vertices[(i+1)%f.vertices.length]].sort((a,b)=>a-b).join('-')))).size,points.length];
+      active.frame={rootCenter,ru,rv,rn,solidCenter};
+      document.getElementById('foldTitle').textContent=`${active.title} · jaring bernomor`;
+      document.getElementById('foldFaces').textContent=`Bidang: ${active.counts[0]}`;document.getElementById('foldEdges').textContent=`Rusuk: ${active.counts[1]}`;document.getElementById('foldVertices').textContent=`Titik sudut: ${active.counts[2]}`;
+      document.getElementById('foldNames').textContent=active.names.map((name,i)=>`${i+1} ${name}`).join(' · ');
+      current=desired=100;applyProgress(100);const validation=validateClosedSolid();if(!validation.ok)throw new Error(`Validasi ${active.title} gagal: ${validation.message}`);
+      document.getElementById('geometryCheck').textContent=`Validasi lulus · ${validation.message}`;applyProgress(0);
+      range.value='0';orbit.target.set(0,0,0);camera.position.set(4.5,4,7);orbit.update();
+    }
+    function buildNet(key){
+      if(polyShapes[key]){buildPolyNet(key);return;}
+      initThree();
+      if(rootGroup){scene.remove(rootGroup);rootGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const m=Array.isArray(o.material)?o.material:[o.material];m.forEach(x=>{x.map?.dispose();x.dispose();});}});}
+      active=shapes[key];panels=[];faceNodes=[];
+      document.getElementById('foldTitle').textContent=`${active.title} · jaring bernomor`;
+      document.getElementById('foldFaces').textContent=`Bidang: ${active.counts[0]}`;
+      document.getElementById('foldEdges').textContent=`Rusuk: ${active.counts[1]}`;
+      document.getElementById('foldVertices').textContent=`Titik sudut: ${active.counts[2]}`;
+      document.getElementById('foldNames').textContent=active.names.map((name,i)=>`${i+1} ${name}`).join(' · ');
+      const [w,h,d]=active.dimensions, root=new THREE.Group();rootGroup=root;scene.add(root);
+      const rootPanel=new THREE.Group();root.add(rootPanel);
+      const baseMat=new THREE.MeshStandardMaterial({map:labelTexture(1,active.names[0],palette[0]),roughness:.82,side:THREE.DoubleSide});
+      const base=new THREE.Mesh(new THREE.PlaneGeometry(w,h),baseMat);base.castShadow=true;base.receiveShadow=true;rootPanel.add(base);
+      const outline=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(w,h)),new THREE.LineBasicMaterial({color:0x766149}));outline.position.z=.008;rootPanel.add(outline);
+      faceNodes.push({panel:rootPanel,width:w,height:h,index:0,root:true});
+      const built=new Map([[1,{group:rootPanel,net:[0,0],width:w,height:h}]]);
+      const size=value=>value==='w'?w:value==='h'?h:d;
+      for(const face of active.faces.filter(item=>item.parent).sort((a,b)=>a.id-b.id)){
+        const parent=built.get(face.parent);if(!parent)throw new Error(`Parent bidang ${face.parent} harus dibuat sebelum bidang ${face.id}.`);
+        const width=size(face.width),height=size(face.height);let hinge,netCenter;
+        if(face.edge==='top'){hinge=[parent.net[0],parent.net[1]+parent.height/2];netCenter=[hinge[0],hinge[1]+height/2];}
+        if(face.edge==='bottom'){hinge=[parent.net[0],parent.net[1]-parent.height/2];netCenter=[hinge[0],hinge[1]-height/2];}
+        if(face.edge==='right'){hinge=[parent.net[0]+parent.width/2,parent.net[1]];netCenter=[hinge[0]+width/2,hinge[1]];}
+        if(face.edge==='left'){hinge=[parent.net[0]-parent.width/2,parent.net[1]];netCenter=[hinge[0]-width/2,hinge[1]];}
+        const child=makePanel(parent,face,width,height,hinge,netCenter);built.set(face.id,child);
+      }
+      panels.sort((a,b)=>a.index-b.index);
+      range.value='100';current=desired=100;applyProgress(100);
+      const validation=validateClosedSolid();
+      if(!validation.ok)throw new Error(`Validasi ${active.title} gagal: ${validation.message}`);
+      document.getElementById('geometryCheck').textContent=`Validasi lulus · ${validation.message}`;
+      applyProgress(0);orbit.target.set(0,0,-.25);camera.position.set(5,4.2,7);orbit.update();
+    }
+    function applyProgress(value){
+      current=Math.max(0,Math.min(100,value));range.value=String(Math.round(current));
+      const n=panels.length, step=100/n;
+      panels.forEach((p,i)=>{const local=THREE.MathUtils.clamp((current-i*step)/step,0,1);p.progress=local;if(p.qZ){p.pivot.quaternion.copy(p.qZ).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),p.angle*local));}else p.pivot.rotation[p.axis]=p.angle*local;});
+      if(current<=.1)status.textContent='Jaring terbuka · 0%';
+      else if(current>=99.9)status.textContent='Bentuk selesai · 100%';
+      else {const i=Math.min(panels.length-1,Math.floor(current/step)), local=THREE.MathUtils.clamp((current-i*step)/step,0,1),deg=Math.round(Math.abs(panels[i].angle*local)*180/Math.PI);status.textContent=`Bidang ${panels[i].index+1} sedang dilipat ${deg}° · ${Math.round(current)}%`;}
+    }
+    function validateClosedSolid(){
+      if(active.kind==='poly')return validatePolySolid();
+      scene.updateMatrixWorld(true);
+      const pointKey=p=>p.toArray().map(v=>Math.round(v*1e5)/1e5).join(',');
+      const edgeKey=(a,b)=>[pointKey(a),pointKey(b)].sort().join('|');
+      const vertices=new Map(),edges=new Map(),faceNormals=[],faceCenters=[];
+      for(const panel of faceNodes){
+        const {width,height,index}=panel;
+        const corners=[[-width/2,-height/2,0],[width/2,-height/2,0],[width/2,height/2,0],[-width/2,height/2,0]].map(v=>panel.panel.localToWorld(new THREE.Vector3(...v)));
+        corners.forEach(v=>vertices.set(pointKey(v),v));
+        for(let i=0;i<4;i++){const key=edgeKey(corners[i],corners[(i+1)%4]);edges.set(key,(edges.get(key)||0)+1);}
+        const q=panel.panel.getWorldQuaternion(new THREE.Quaternion());
+        faceNormals[index]=new THREE.Vector3(0,0,1).applyQuaternion(q).normalize();
+        faceCenters[index]=panel.panel.localToWorld(new THREE.Vector3());
+      }
+      if(vertices.size!==8)return {ok:false,message:`terdapat ${vertices.size} titik unik; seharusnya 8.`};
+      if(edges.size!==12)return {ok:false,message:`terdapat ${edges.size} rusuk; seharusnya 12.`};
+      if([...edges.values()].some(count=>count!==2))return {ok:false,message:'ada rusuk yang tidak dipakai tepat oleh dua bidang.'};
+      if(vertices.size-edges.size+faceNodes.length!==2)return {ok:false,message:'rumus Euler V − E + F tidak terpenuhi.'};
+      const [w,h,d]=active.dimensions,center=new THREE.Vector3(0,0,-d/2);
+      const bounds={min:new THREE.Vector3(Infinity,Infinity,Infinity),max:new THREE.Vector3(-Infinity,-Infinity,-Infinity)};
+      vertices.forEach(v=>{bounds.min.min(v);bounds.max.max(v);});
+      const expected=[w,h,d],actual=[bounds.max.x-bounds.min.x,bounds.max.y-bounds.min.y,bounds.max.z-bounds.min.z];
+      if(actual.some((v,i)=>Math.abs(v-expected[i])>1e-5))return {ok:false,message:`ukuran akhir ${actual.map(v=>v.toFixed(3)).join(' × ')} tidak cocok dengan ${expected.join(' × ')}.`};
+      for(const panel of panels){
+        const normal=faceNormals[panel.index], radial=faceCenters[panel.index].clone().sub(center).normalize();
+        if(normal.dot(radial)<.9999)return {ok:false,message:`normal bidang ${panel.index+1} menghadap ke dalam atau salah orientasi.`};
+      }
+      const edgeFaces=new Map();
+      faceNodes.forEach(panel=>{
+        const {width,height}=panel,corners=[[-width/2,-height/2,0],[width/2,-height/2,0],[width/2,height/2,0],[-width/2,height/2,0]].map(v=>panel.panel.localToWorld(new THREE.Vector3(...v)));
+        for(let i=0;i<4;i++){const k=edgeKey(corners[i],corners[(i+1)%4]);if(!edgeFaces.has(k))edgeFaces.set(k,[]);edgeFaces.get(k).push(panel.index);}
+      });
+      for(const ids of edgeFaces.values())if(ids.length===2&&Math.abs(faceNormals[ids[0]].dot(faceNormals[ids[1]]))>1e-5)return {ok:false,message:'sudut antara dua bidang pada rusuk bersama bukan 90°.'};
+      if(active.title==='Kubus'&&faceNodes.some(p=>Math.abs(p.width-w)>1e-5||Math.abs(p.height-h)>1e-5))return {ok:false,message:'ukuran keenam bidang kubus tidak sama.'};
+      return {ok:true,message:'6 bidang · 12 rusuk · 8 titik · seluruh rusuk tertutup'};
+    }
+    function validatePolySolid(){
+      scene.updateMatrixWorld(true);
+      const {points}=preparePoly(active),{rootCenter,ru,rv,rn}=active.frame;
+      const expectedPoint=id=>{const d=points[id].clone().sub(rootCenter);return new THREE.Vector3(d.dot(ru),d.dot(rv),d.dot(rn));};
+      const key=p=>p.toArray().map(v=>(Math.round(v*1e5)/1e5).toFixed(5)).join(',');
+      const edgeKey=(a,b)=>[key(a),key(b)].sort().join('|');
+      const actualVertices=new Map(),edgeUse=new Map(),normals=new Map();
+      for(const node of faceNodes){
+        const {face}=node,q=node.panel.getWorldQuaternion(new THREE.Quaternion()),normal=new THREE.Vector3(0,0,1).applyQuaternion(q).normalize();
+        const expectedNormal=new THREE.Vector3(face.normal.dot(ru),face.normal.dot(rv),face.normal.dot(rn)).normalize();
+        if(normal.dot(expectedNormal)<.99999)return {ok:false,message:`normal bidang ${face.id} tidak mengarah ke luar dengan benar.`};
+        normals.set(face.id,normal);
+        const corners=face.vertices.map(id=>node.panel.localToWorld(new THREE.Vector3(...face.local.get(id))));
+        face.vertices.forEach((id,i)=>actualVertices.set(id,corners[i]));
+        for(let i=0;i<face.vertices.length;i++){
+          const a=corners[i],b=corners[(i+1)%corners.length],e=edgeKey(a,b);edgeUse.set(e,(edgeUse.get(e)||0)+1);
+        }
+      }
+      for(const node of faceNodes)for(const id of node.face.vertices){
+        const actual=node.panel.localToWorld(new THREE.Vector3(...node.face.local.get(id))),target=expectedPoint(id);
+        if(actual.distanceTo(target)>1e-5)return {ok:false,message:`vertex ${id+1} bergeser ${(actual.distanceTo(target)*1000).toFixed(3)} mm dari posisi geometri.`};
+      }
+      if(actualVertices.size!==points.length)return {ok:false,message:`terdapat ${actualVertices.size} titik unik; seharusnya ${points.length}.`};
+      if([...edgeUse.values()].some(count=>count!==2))return {ok:false,message:'ada rusuk yang tidak bertemu atau bukan milik tepat dua bidang.'};
+      const edges=edgeUse.size,vertices=actualVertices.size,faces=faceNodes.length;
+      if(vertices-edges+faces!==2)return {ok:false,message:'rumus Euler V − E + F tidak terpenuhi.'};
+      for(const entry of active.faces){
+        const faceNormals=entry.vertices.map((id,i)=>{
+          const next=entry.vertices[(i+1)%entry.vertices.length];return edgeUse.get(edgeKey(actualVertices.get(id),actualVertices.get(next)));
+        });
+        if(faceNormals.some(count=>count!==2))return {ok:false,message:`rusuk bidang ${entry.id} tidak tertutup sempurna.`};
+      }
+      return {ok:true,message:`${faces} bidang · ${edges} rusuk · ${vertices} titik · vertex dan engsel cocok`};
+    }
+    function animateProgress(target){
+      desired=THREE.MathUtils.clamp(target,0,100);cancelAnimationFrame(raf);lastTime=performance.now();
+      const start=current,distance=Math.abs(desired-start),duration=Math.max(280,distance*8/Number(document.getElementById('foldSpeed').value));
+      function tick(now){const t=Math.min(1,(now-lastTime)/duration),e=t*t*(3-2*t);applyProgress(start+(desired-start)*e);if(t<1)raf=requestAnimationFrame(tick);}
+      raf=requestAnimationFrame(tick);
+    }
+    document.querySelectorAll('[data-model]').forEach(button=>button.addEventListener('click',()=>{buildNet(button.dataset.model);foldModal.classList.add('open');}));
+    document.getElementById('foldAll').addEventListener('click',()=>animateProgress(100));
+    document.getElementById('unfoldAll').addEventListener('click',()=>animateProgress(0));
+    document.getElementById('foldNext').addEventListener('click',()=>animateProgress(Math.min(100,(Math.floor(current/(100/panels.length))+1)*(100/panels.length))));
+    document.getElementById('foldPrev').addEventListener('click',()=>animateProgress(Math.max(0,(Math.ceil(current/(100/panels.length))-1)*(100/panels.length))));
+    document.getElementById('foldReset').addEventListener('click',()=>{orbit.reset();animateProgress(0);});
+    range.addEventListener('input',()=>{cancelAnimationFrame(raf);applyProgress(Number(range.value));});
+    function closeFold(){foldModal.classList.remove('open');}
+    document.getElementById('closeFold').addEventListener('click',closeFold);
+    foldModal.addEventListener('click',event=>{if(event.target===foldModal)closeFold();});
+    document.addEventListener('keydown',event=>{if(event.key==='Escape')closeFold();});
+  </script>
+  <script type="module">
+    // Dibuka dari js/praktikum/de.js. Hash menentukan ruang kerja: #draw, #build, atau #nets.
+    const buka = () => changeView(['draw', 'build', 'nets'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'nets');
+    window.addEventListener('hashchange', buka);
+    buka();
+  </script>
+</body>
+</html>

@@ -1,82 +1,51 @@
-import { THREE, angka, kerangka, panggung, garisTepi } from './umum.js';
-import { bubut, dekat } from '../hitung.js';
+import { pasangTopik, topikSimulasi } from './umum.js';
+import { pasang as sorong } from './me-sorong.js';
+import { pasang as bor } from './me-bor.js';
+import { pasang as bubut } from './me-bubut.js';
+import { pasang as frais } from './me-frais.js';
 
-export function pasang(wadah) {
-  const ui = kerangka(wadah, {
-    tujuan: 'Amati lintasan pahat pada bubut memanjang. Tentukan berapa kali pemakanan sampai diameter yang diminta tercapai.',
-    kontrol: [
-      { id: 'd0', label: 'Diameter awal', min: 40, max: 80, langkah: 2, nilai: 50, satuan: 'mm' },
-      { id: 'd1', label: 'Diameter akhir', min: 20, max: 78, langkah: 2, nilai: 40, satuan: 'mm' },
-      { id: 'panjang', label: 'Panjang pemakanan', min: 20, max: 100, langkah: 5, nilai: 80, satuan: 'mm' },
-      { id: 'a', label: 'Kedalaman potong', min: 0.5, max: 3, langkah: 0.5, nilai: 1, satuan: 'mm' },
-      { id: 'f', label: 'Gerak makan', min: 0.05, max: 0.4, langkah: 0.05, nilai: 0.2, satuan: 'mm/putaran' },
-      { id: 'vc', label: 'Kecepatan potong', min: 10, max: 120, langkah: 5, nilai: 30, satuan: 'm/menit' },
-      { id: 'maju', label: 'Jalankan pahat', min: 0, max: 100, langkah: 0.5, nilai: 0, satuan: '%' },
-    ],
-    tanya: 'Berapa kali pemakanan yang diperlukan?',
-    satuan: 'kali',
-    catatan: 'Nilai awal hanya contoh. Sesuaikan kecepatan potong dan gerak makan dengan tabel bahan dan pahat yang dipakai di bengkel. Waktu dihitung pada putaran tetap dari diameter awal, tanpa gerak balik pahat.',
-  });
-  const pg = panggung(ui.kanvas, [60, 110, 210]);
-  const grup = new THREE.Group();
-  pg.scene.add(grup);
-  const PJG = 130;
+const TOPIK = [
+  {
+    id: 'sorong', bagian: 'Kerja bangku', nama: 'Jangka sorong', simulasi: sorong,
+    teks: `<p>Jangka sorong mengukur panjang, diameter, dan kedalaman. Hasilnya dibaca dari dua skala.</p>
+      <ol><li>Baca angka skala utama yang tepat di sebelah kiri garis nol nonius.</li>
+      <li>Cari garis nonius yang paling segaris dengan skala utama.</li>
+      <li>Kalikan nomor garis itu dengan ketelitian alat, lalu jumlahkan dengan skala utama.</li></ol>
+      <p>Bersihkan rahang dan pastikan alat menunjukkan nol saat rahang tertutup.</p>`,
+    contoh: 'Skala utama menunjukkan 12 mm dan garis nonius ke-9 segaris. Ukurannya 12 + (9 × 0,05) = 12,45 mm.',
+    latihan: ['Baca lima ukuran acak tanpa melihat hasilnya.', 'Ukur satu benda nyata sebanyak tiga kali, lalu bandingkan hasilnya.', 'Jelaskan mengapa garis nol nonius tidak selalu tepat pada angka skala utama.'],
+  },
+  {
+    id: 'bor', bagian: 'Kerja bangku', nama: 'Mengebor dan mengetap', simulasi: bor,
+    teks: `<p>Ulir dalam dibuat dengan mengebor lubang, lalu memotong ulirnya dengan tap. Lubang harus lebih kecil daripada diameter ulir supaya masih ada bahan untuk dipotong.</p>
+      <p>Kode M8 × 1,25 berarti diameter ulir 8 mm dan jarak ulir 1,25 mm.</p>
+      <ul><li>Tandai pusat lubang dengan penitik sebelum mengebor.</li>
+      <li>Jepit benda pada ragum, jangan dipegang dengan tangan.</li>
+      <li>Pakai kacamata pelindung. Jangan memakai sarung tangan di dekat poros yang berputar.</li>
+      <li>Saat mengetap, putar balik tap secara berkala untuk memutus tatal.</li></ul>`,
+    contoh: 'Untuk M6 × 1, diameter bor adalah 6 − 1 = 5 mm.',
+    latihan: ['Tentukan diameter bor untuk M5, M10, dan M12.', 'Hitung gerak turun bor untuk pelat setebal 20 mm.', 'Jelaskan akibatnya jika lubang terlalu kecil atau terlalu besar.'],
+  },
+  {
+    id: 'bubut', bagian: 'Pemesinan dasar', nama: 'Membubut', simulasi: bubut,
+    teks: `<p>Pada bubut memanjang, benda kerja berputar dan pahat bergerak sejajar sumbunya. Diameter berkurang dua kali kedalaman potong, karena bahan terpotong di sekeliling benda.</p>
+      <p>Putaran spindel dihitung dengan n = (1000 × v<sub>c</sub>) / (π × d).</p>
+      <ul><li>Lepaskan kunci cekam sebelum menyalakan mesin.</li>
+      <li>Atur ujung pahat setinggi sumbu benda kerja.</li>
+      <li>Hentikan mesin sebelum mengukur benda.</li></ul>`,
+    contoh: 'Diameter 60 mm dikecilkan menjadi 52 mm dengan kedalaman potong 2 mm. Setiap pemakanan mengurangi diameter 2 × 2 = 4 mm. Jumlah pemakanan adalah (60 − 52) / 4 = 2 kali.',
+    latihan: ['Cari kedalaman potong supaya selesai dalam tiga kali pemakanan.', 'Bandingkan waktu untuk gerak makan 0,1 dan 0,2 mm/putaran.', 'Jelaskan mengapa putaran perlu naik saat diameter mengecil.'],
+  },
+  {
+    id: 'frais', bagian: 'Pemesinan dasar', nama: 'Mengefrais', simulasi: frais,
+    teks: `<p>Pada frais muka, pisau yang berputar dan benda kerja pada meja bergerak lurus. Setiap gigi memotong sedikit bahan secara bergantian.</p>
+      <p>Gerak meja dihitung dengan v<sub>f</sub> = f<sub>z</sub> × z × n, yaitu gerak makan per gigi dikali jumlah gigi dan putaran.</p>
+      <ul><li>Jepit benda dengan kuat dan rata pada ragum.</li>
+      <li>Jauhkan tangan dari pisau sampai putarannya berhenti.</li>
+      <li>Bersihkan tatal dengan kuas, bukan dengan tangan.</li></ul>`,
+    contoh: 'Pisau 80 mm dengan 6 gigi, kecepatan potong 40 m/menit, dan gerak makan 0,1 mm per gigi. Putarannya (1000 × 40) / (π × 80) = 159 putaran/menit. Gerak mejanya 0,1 × 6 × 159 = 95 mm/menit.',
+    latihan: ['Hitung gerak meja untuk pisau 60 mm dengan 5 gigi.', 'Cari kombinasi yang membuat satu kali jalan kurang dari dua menit.', 'Jelaskan perbedaan gerak benda kerja pada bubut dan frais.'],
+  },
+];
 
-  function silinder(d, x0, x1, warna) {
-    if (x1 - x0 < 0.01) return;
-    const m = garisTepi(new THREE.Mesh(new THREE.CylinderGeometry(d / 2, d / 2, x1 - x0, 64), new THREE.MeshStandardMaterial({ color: warna, metalness: 0.3, roughness: 0.5 })));
-    m.rotation.z = Math.PI / 2;
-    m.position.x = (x0 + x1) / 2 - PJG / 2;
-    grup.add(m);
-  }
-
-  function baca() {
-    const v = ui.baca();
-    if (v.d1 >= v.d0) { ui.setel('d1', v.d0 - 2); return ui.baca(); }
-    return v;
-  }
-
-  function bangun(v) {
-    pg.kosongkan(grup);
-    const r = bubut(v);
-    const posisi = (v.maju / 100) * r.langkah;
-    const ke = Math.min(Math.floor(posisi), r.langkah - 1); // pemakanan yang sedang berjalan
-    const bagian = posisi - ke;
-    // Pahat bergerak dari ujung kanan ke arah cekam di kiri.
-    const xPahat = PJG - bagian * v.panjang;
-    const xBatas = PJG - v.panjang;
-    const dBaru = r.diameter(ke + 1);
-    silinder(v.d0, 0, xBatas, 0x94a3b8);
-    silinder(r.diameter(ke), xBatas, xPahat, 0x94a3b8);
-    silinder(dBaru, xPahat, PJG, 0x5eead4);
-    const cekam = garisTepi(new THREE.Mesh(new THREE.CylinderGeometry(55, 55, 22, 48), new THREE.MeshStandardMaterial({ color: 0x475569 })));
-    cekam.rotation.z = Math.PI / 2;
-    cekam.position.x = -PJG / 2 - 11;
-    grup.add(cekam);
-    const bentuk = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(10, 5), new THREE.Vector2(10, 45), new THREE.Vector2(0, 45)]);
-    const pahat = garisTepi(new THREE.Mesh(new THREE.ExtrudeGeometry(bentuk, { depth: 8, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: 0xf59e0b })));
-    pahat.rotation.x = Math.PI / 2;
-    pahat.position.set(xPahat - PJG / 2, 4, dBaru / 2);
-    grup.add(pahat);
-    pg.gambar();
-  }
-
-  ui.saatBerubah((nama) => { bangun(baca()); if (nama !== 'maju') ui.kosongkan(); });
-  ui.saatPeriksa((jawab) => {
-    const v = baca();
-    const r = bubut(v);
-    if (jawab === r.langkah) {
-      return { benar: true, pesan: 'Benar.', hasil: `<dl>
-        <dt>Jumlah pemakanan</dt><dd>${angka(r.langkah)} kali</dd>
-        <dt>Putaran spindel</dt><dd>${angka(r.putaran)} putaran/menit</dd>
-        <dt>Waktu pemotongan</dt><dd>${angka(r.waktu, 1)} menit</dd></dl>
-        <p>Ubah kedalaman potong, lalu prediksi perubahan waktunya sebelum memeriksa lagi.</p>` };
-    }
-    let pesan = 'Belum tepat. Jalankan pahat perlahan dan amati perubahan diameter pada setiap pemakanan.';
-    if (dekat(jawab, Math.ceil((v.d0 - v.d1) / v.a - 1e-9))) pesan = 'Jika pahat masuk sedalam satu kali kedalaman potong, berapa diameter benda berkurang?';
-    else if (dekat(jawab, (v.d0 - v.d1) / (2 * v.a))) pesan = 'Apakah jumlah pemakanan boleh berupa pecahan?';
-    return { benar: false, pesan };
-  });
-  bangun(baca());
-  return () => pg.hapus();
-}
+export const pasang = (wadah) => pasangTopik(wadah, 'Pelajari pengukuran, kerja bangku, dan pemesinan dasar. Prediksi dulu, lalu amati simulasinya.', TOPIK, topikSimulasi);

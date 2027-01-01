@@ -1,54 +1,43 @@
-import { THREE, angka, kerangka, panggung, garisTepi } from './umum.js';
-import { pola } from '../hitung.js';
+import { pasangTopik, topikSimulasi } from './umum.js';
+import { pasang as pola } from './fe-pola.js';
+import { pasang as kemiringan } from './fe-miring.js';
+import { pasang as saluran } from './fe-saluran.js';
+import { pasang as penambah } from './fe-penambah.js';
 
-export function pasang(wadah) {
-  const ui = kerangka(wadah, {
-    tujuan: 'Tentukan ukuran pola agar tuangan masih cukup besar setelah menyusut dan dikerjakan mesin.',
-    kontrol: [
-      { id: 'p', label: 'Panjang produk', min: 60, max: 200, langkah: 10, nilai: 120, satuan: 'mm' },
-      { id: 'l', label: 'Lebar produk', min: 40, max: 150, langkah: 10, nilai: 80, satuan: 'mm' },
-      { id: 't', label: 'Tinggi produk', min: 20, max: 120, langkah: 10, nilai: 50, satuan: 'mm' },
-      { id: 'susut', label: 'Penyusutan', min: 0, max: 3, langkah: 0.1, nilai: 1, satuan: '%' },
-      { id: 'mesin', label: 'Kelonggaran pemesinan per sisi', min: 0, max: 6, langkah: 0.5, nilai: 3, satuan: 'mm' },
-      { id: 'perbesar', label: 'Perbesar selisih di gambar', min: 1, max: 5, langkah: 1, nilai: 3, satuan: 'kali' },
-    ],
-    tanya: 'Berapa panjang pola yang harus dibuat?',
-    satuan: 'mm',
-    catatan: 'Nilai awal hanya contoh. Ambil angka penyusutan dan kelonggaran dari tabel paduan dan standar yang dipakai di laboratorium. Kemiringan pola, saluran tuang, dan penambah belum dihitung.',
-  });
-  const pg = panggung(ui.kanvas, [170, 150, 240]);
-  const grup = new THREE.Group();
-  pg.scene.add(grup);
+const TOPIK = [
+  {
+    id: 'pola', bagian: 'Pola', nama: 'Ukuran pola', simulasi: pola,
+    teks: `<p>Pola dibuat lebih besar daripada produk jadi. Logam menyusut saat mendingin, dan sebagian permukaan akan dibuang saat pemesinan.</p>
+      <ol><li>Mulai dari ukuran produk jadi.</li>
+      <li>Tambahkan kelonggaran pemesinan pada setiap sisi yang dikerjakan.</li>
+      <li>Kalikan hasilnya dengan 1 + penyusutan.</li></ol>`,
+    contoh: 'Panjang produk 80 mm, kelonggaran 2 mm per sisi, dan penyusutan 2%. Panjang pola adalah (80 + 2 × 2) × 1,02 = 85,7 mm.',
+    latihan: ['Hitung ketiga ukuran pola untuk produk 100 × 60 × 40 mm.', 'Bandingkan ukuran pola untuk penyusutan 1% dan 2%.', 'Jelaskan apa yang terjadi jika kelonggaran pemesinan terlalu kecil.'],
+  },
+  {
+    id: 'miring', bagian: 'Pola', nama: 'Kemiringan pola', simulasi: kemiringan,
+    teks: `<p>Sisi tegak pola dibuat sedikit miring supaya pola bisa diangkat tanpa merusak dinding cetakan pasir.</p>
+      <p>Tambahan ukuran satu sisi dihitung dengan tinggi × tan(sudut). Makin tinggi pola, makin besar tambahannya.</p>
+      <ul><li>Bagian terlebar berada di bidang pisah cetakan.</li><li>Kemiringan menambah bahan, jadi pilih sudut secukupnya.</li></ul>`,
+    contoh: 'Pola setinggi 100 mm dengan sudut 1° memerlukan tambahan 100 × tan 1° = 1,7 mm pada setiap sisi.',
+    latihan: ['Hitung tambahan ukuran untuk tinggi 50 dan 100 mm pada sudut yang sama.', 'Cari sudut terbesar supaya tambahannya tidak lebih dari 2 mm.', 'Jelaskan mengapa bagian terlebar harus berada di bidang pisah.'],
+  },
+  {
+    id: 'saluran', bagian: 'Cetakan', nama: 'Saluran tuang', simulasi: saluran,
+    teks: `<p>Logam cair mengalir dari cawan tuang ke saluran turun, pengalir, lalu saluran masuk. Penampang tersempit menentukan lama pengisian cetakan.</p>
+      <p>Luasnya dihitung dengan A = W / (ρ × t × C × √(2gH)). W adalah massa logam, ρ massa jenis, t waktu tuang, C faktor aliran, dan H tinggi tekan.</p>
+      <ul><li>Pengisian yang terlalu lambat membuat logam membeku sebelum cetakan penuh.</li><li>Pengisian yang terlalu cepat bisa mengikis pasir dan membawa udara.</li></ul>`,
+    contoh: 'Massa 4 kg, massa jenis 2,4 g/cm³, waktu tuang 5 detik, faktor aliran 0,8, dan tinggi tekan 10 cm. Isi logam 4000 / 2,4 = 1667 cm³. Kecepatannya √(2 × 981 × 10) = 140 cm/detik. Luasnya 1667 / (5 × 0,8 × 140) = 2,98 cm², atau sekitar 298 mm².',
+    latihan: ['Bandingkan luas penampang untuk waktu tuang 5 dan 10 detik.', 'Cari tinggi tekan yang membuat luas penampang menjadi setengahnya.', 'Jelaskan mengapa saluran turun dibuat mengecil ke bawah.'],
+  },
+  {
+    id: 'penambah', bagian: 'Cetakan', nama: 'Penambah', simulasi: penambah,
+    teks: `<p>Penambah (riser) menyimpan logam cair untuk mengisi penyusutan saat tuangan membeku. Karena itu, penambah harus membeku paling akhir.</p>
+      <p>Lama pembekuan mengikuti modulus, yaitu isi dibagi luas permukaan. Untuk silinder yang tingginya sama dengan diameternya, modulusnya adalah D / 6.</p>
+      <ul><li>Modulus tuangan: M = V / A.</li><li>Modulus penambah: 1,2 × M.</li></ul>`,
+    contoh: 'Tuangan 100 × 100 × 50 mm memiliki isi 500.000 mm³ dan luas permukaan 40.000 mm². Modulusnya 12,5 mm, jadi modulus penambah 1,2 × 12,5 = 15 mm. Diameternya 6 × 15 = 90 mm.',
+    latihan: ['Hitung modulus tuangan 100 × 100 × 20 mm.', 'Bandingkan penambah untuk balok tebal dan pelat tipis yang isinya sama.', 'Jelaskan mengapa pelat tipis membeku lebih cepat.'],
+  },
+];
 
-  const balok = (x, y, z, opsi) => garisTepi(new THREE.Mesh(new THREE.BoxGeometry(x, y, z), new THREE.MeshStandardMaterial(opsi)));
-  function bangun(v) {
-    pg.kosongkan(grup);
-    const u = (n) => n + (pola(n, v) - n) * v.perbesar;
-    grup.add(balok(v.p, v.t, v.l, { color: 0x64748b, metalness: 0.4, roughness: 0.5 }));
-    grup.add(balok(u(v.p), u(v.t), u(v.l), { color: 0xf59e0b, transparent: true, opacity: 0.3, depthWrite: false }));
-    pg.gambar();
-  }
-
-  ui.saatBerubah((nama) => { bangun(ui.baca()); if (nama !== 'perbesar') ui.kosongkan(); });
-  ui.saatPeriksa((jawab) => {
-    const v = ui.baca();
-    const benar = pola(v.p, v);
-    const sama = (x) => Math.abs(jawab - x) <= 0.051; // pembulatan satu desimal
-    if (sama(benar)) {
-      const isi = pola(v.p, v) * pola(v.l, v) * pola(v.t, v);
-      return { benar: true, pesan: 'Benar.', hasil: `<dl>
-        <dt>Ukuran pola</dt><dd>${angka(pola(v.p, v), 1)} × ${angka(pola(v.l, v), 1)} × ${angka(pola(v.t, v), 1)} mm</dd>
-        <dt>Isi pola</dt><dd>${angka(isi / 1000, 1)} cm³</dd>
-        <dt>Isi produk jadi</dt><dd>${angka((v.p * v.l * v.t) / 1000, 1)} cm³</dd></dl>
-        <p>Di gambar, produk berwarna abu-abu dan pola berwarna jingga.</p>` };
-    }
-    let pesan = 'Belum tepat. Urutkan dari ukuran produk, tambahkan kelonggaran pemesinan, lalu perhitungkan penyusutan.';
-    if (sama(v.p)) pesan = 'Apa yang terjadi pada ukuran logam saat mendingin dan saat dikerjakan mesin?';
-    else if (sama(v.p * (1 + v.susut / 100))) pesan = 'Penyusutan sudah dihitung. Bagian mana yang akan dibuang saat pemesinan?';
-    else if (sama(v.p + 2 * v.mesin)) pesan = 'Kelonggaran pemesinan sudah dihitung. Apa yang terjadi saat logam mendingin?';
-    else if (sama((v.p + v.mesin) * (1 + v.susut / 100))) pesan = 'Ada berapa sisi yang dikerjakan mesin pada arah panjang?';
-    return { benar: false, pesan };
-  });
-  bangun(ui.baca());
-  return () => pg.hapus();
-}
+export const pasang = (wadah) => pasangTopik(wadah, 'Rancang pola dan cetakan untuk sebuah tuangan, mulai dari ukuran pola sampai penambah.', TOPIK, topikSimulasi);

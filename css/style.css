@@ -76,11 +76,11 @@ code { font-family: Consolas, 'Cascadia Mono', Menlo, monospace; font-size: .93e
 .atur { display: flex; flex-wrap: wrap; gap: .75rem 2rem; }
 .atur .baris { flex: 1 1 220px; max-width: 360px; }
 .dua { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
-.kode { margin: 0; padding: .6rem 0 .6rem 2.6rem; overflow-x: auto; color: #e2e8f0; background: #0f172a; border-radius: 8px; }
-.kode li { padding: .12rem .6rem; }
-.kode li::marker { color: #94a3b8; font-size: .8rem; }
-.kode code { white-space: pre; }
-.kode .aktif { color: #0f172a; background: #fcd34d; }
+.baris-kode { margin: 0; padding: .6rem 0 .6rem 2.6rem; overflow-x: auto; color: #e2e8f0; background: #0f172a; border-radius: 8px; }
+.baris-kode li { padding: .12rem .6rem; }
+.baris-kode li::marker { color: #94a3b8; font-size: .8rem; }
+.baris-kode code { white-space: pre; }
+.baris-kode .aktif { color: #0f172a; background: #fcd34d; }
 .diagram svg { display: block; width: 100%; max-width: 440px; margin: 0 auto; font-size: 13px; }
 .diagram polyline { fill: none; stroke: #64748b; stroke-width: 1.5; }
 .diagram marker path { fill: #64748b; }
@@ -97,6 +97,17 @@ code { font-family: Consolas, 'Cascadia Mono', Menlo, monospace; font-size: .93e
 .tombol .sekunder { color: var(--gelap); background: #fff; box-shadow: inset 0 0 0 1px var(--utama); }
 .tombol .sekunder:hover { color: #fff; }
 .tombol button:disabled { opacity: .45; cursor: default; }
+.bacaan ol { margin-top: 0; }
+.simulasi { margin-top: 1rem; }
+.bacaan details { margin-top: 1rem; }
+.bacaan summary { color: var(--gelap); font-weight: 600; cursor: pointer; }
+.baris select { grid-column: 1 / -1; width: 100%; margin-top: .2rem; padding: .4rem; font: inherit; border: 1px solid #94a3b8; border-radius: 6px; background: #fff; }
+.ruang-kerja { display: block; width: 100%; height: 900px; background: #fff; border: 1px solid var(--garis); border-radius: 10px; }
+.sorong { display: block; width: 100%; height: 100%; background: #fff; font-size: 13px; }
+.sorong line { stroke: #0f172a; stroke-width: 1.2; }
+.sorong .badan, .sorong .alat { fill: #e2e8f0; }
+.sorong .geser { fill: #99f6e4; }
+.sorong .benda { fill: #f59e0b; }
 .editor iframe { width: 100%; height: 480px; border: 1px solid var(--garis); border-radius: 8px; }
 @media (max-width: 900px) {
   .menu-toggle { display: block; margin-left: -.75rem; }
