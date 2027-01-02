@@ -1,5 +1,6 @@
 import { THREE, angka, kerangka, panggung, garisTepi } from './umum.js';
 import { pola } from '../hitung.js';
+import { warna } from '../warna.js';
 
 export function pasang(wadah) {
   const ui = kerangka(wadah, {
@@ -24,8 +25,8 @@ export function pasang(wadah) {
   function bangun(v) {
     pg.kosongkan(grup);
     const u = (n) => n + (pola(n, v) - n) * v.perbesar;
-    grup.add(balok(v.p, v.t, v.l, { color: 0x64748b, metalness: 0.4, roughness: 0.5 }));
-    grup.add(balok(u(v.p), u(v.t), u(v.l), { color: 0xf59e0b, transparent: true, opacity: 0.3, depthWrite: false }));
+    grup.add(balok(v.p, v.t, v.l, { color: warna('logam-kikir'), metalness: 0.4, roughness: 0.5 }));
+    grup.add(balok(u(v.p), u(v.t), u(v.l), { color: warna('3d-alat'), transparent: true, opacity: 0.3, depthWrite: false }));
     pg.gambar();
   }
 

@@ -1,5 +1,6 @@
 import { THREE, angka, kerangka, panggung, garisTepi } from './umum.js';
 import { dekat, penambah } from '../hitung.js';
+import { warna } from '../warna.js';
 
 export function pasang(wadah) {
   const ui = kerangka(wadah, {
@@ -16,14 +17,14 @@ export function pasang(wadah) {
   const pg = panggung(ui.kanvas, [190, 170, 300]);
   const grup = new THREE.Group();
   pg.scene.add(grup);
-  const tambah = (geo, warna, x, y) => { const m = garisTepi(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: warna, metalness: 0.2 }))); m.position.set(x, y, 0); grup.add(m); };
+  const tambah = (geo, rona, x, y) => { const m = garisTepi(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: rona, metalness: 0.2 }))); m.position.set(x, y, 0); grup.add(m); };
   function bangun(v) {
     pg.kosongkan(grup);
     const { diameter: D } = penambah(v);
     const geser = -(D + 20) / 2;
-    tambah(new THREE.BoxGeometry(v.p, v.t, v.l), 0x64748b, geser, v.t / 2);
-    tambah(new THREE.BoxGeometry(22, Math.min(v.t, D) * 0.5, D * 0.5), 0x94a3b8, geser + v.p / 2 + 10, v.t / 2);
-    tambah(new THREE.CylinderGeometry(D / 2, D / 2, D, 48), 0xf59e0b, geser + v.p / 2 + 20 + D / 2, D / 2);
+    tambah(new THREE.BoxGeometry(v.p, v.t, v.l), warna('logam-kikir'), geser, v.t / 2);
+    tambah(new THREE.BoxGeometry(22, Math.min(v.t, D) * 0.5, D * 0.5), warna('logam-baja'), geser + v.p / 2 + 10, v.t / 2);
+    tambah(new THREE.CylinderGeometry(D / 2, D / 2, D, 48), warna('3d-alat'), geser + v.p / 2 + 20 + D / 2, D / 2);
     pg.gambar();
   }
   ui.saatBerubah(() => { bangun(ui.baca()); ui.kosongkan(); });

@@ -1,0 +1,98 @@
+/* WARNA LABORATORY CENTER
+
+   Semua warna situs diatur di berkas ini. Cukup ganti kode warnanya, lalu commit.
+   Contoh: untuk mengganti warna tombol yang sedang dipilih, ubah --tombol-aktif-latar.
+
+   Daftar bagian:
+   1. Palet dasar
+   2. Halaman
+   3. Tombol
+   4. Logam dan bahan
+   5. Diagram alir dan kode
+   6. Benda 3D
+
+   var(--biru-tua) berarti "pakai warna yang sama dengan --biru-tua".
+   Jika palet dasar diganti, semua yang memakainya ikut berubah. */
+
+:root {
+  /* 1. Palet dasar */
+  --biru-tua: #205072;
+  --tosca: #329d9c;
+  --hijau-tosca: #56c596;
+  --hijau-muda: #7be495;
+  --mint: #cff4d2;
+  --tosca-tua: #216e7a;      /* tosca yang cukup gelap untuk teks */
+
+  /* 2. Halaman */
+  --latar: #f6fbfa;
+  --permukaan: #ffffff;      /* header, sidebar, kartu */
+  --lembut: #eefaf4;
+  --garis: #d5e8e5;
+  --garis-kolom: #8aa5a8;    /* tepi kolom isian */
+  --teks: #1b3344;
+  --redup: #506673;
+  --fokus: #f59e0b;
+  --tersedia: #1b8757;       /* centang modul yang bisa dibuka */
+  --area-animasi: linear-gradient(120deg, var(--biru-tua), var(--tosca) 60%, var(--hijau-tosca));
+  --benar-latar: #dcf7e6;
+  --benar-teks: #14532d;
+  --salah-latar: #fef3c7;
+  --salah-teks: #713f12;
+
+  /* 3. Tombol */
+  --tombol-latar: var(--tosca-tua);            /* tombol utama, misalnya Periksa jawaban */
+  --tombol-teks: #ffffff;
+  --tombol-sorot-latar: var(--biru-tua);       /* saat kursor di atas tombol utama */
+  --tombol-aktif-latar: var(--biru-tua);       /* pilihan yang sedang dibuka, misalnya AE */
+  --tombol-aktif-teks: #ffffff;
+  --tombol-tidak-aktif-latar: #e6f5f1;         /* pilihan yang tidak sedang dibuka */
+  --tombol-tidak-aktif-teks: var(--biru-tua);
+  --tombol-tidak-aktif-sorot: var(--mint);
+  --tombol-kedua-latar: #ffffff;               /* tombol pendamping, misalnya Jeda animasi */
+  --tombol-kedua-teks: var(--tosca-tua);
+  --tombol-kedua-garis: var(--tosca);
+  --tombol-mati-latar: #dfe8e9;                /* tombol yang belum bisa ditekan */
+  --tombol-mati-teks: #5c7078;
+  --menu-aktif-latar: #d9f3e6;                 /* modul terbuka di sidebar */
+  --menu-aktif-teks: var(--biru-tua);
+
+  /* 4. Logam dan bahan */
+  --logam-baja: #94a3b8;
+  --logam-kikir: #64748b;
+  --logam-gelap: #2f4a5e;    /* ragum, cekam, badan alat */
+  --logam-potong: #56c596;   /* permukaan yang baru dikerjakan */
+  --logam-cair: #f97316;
+  --bahan-pasir: #d6b98c;
+  --bahan-pasir-potong: #c8a877;
+  --bahan-kayu: #c08a52;
+
+  /* 5. Diagram alir dan kode */
+  --alir-kotak: #ffffff;
+  --alir-garis-kotak: var(--tosca-tua);
+  --alir-panah: #5b7282;
+  --alir-teks: var(--teks);
+  --alir-label: var(--redup);
+  --alir-aktif: #fcd34d;     /* langkah yang sedang dijalankan */
+  --alir-aktif-garis: #92400e;
+  --alir-3d-kotak: var(--mint);
+  --alir-3d-jalur: #2f4a5e;
+  --alir-3d-penanda: #f97316;
+  --kode-latar: #12293a;
+  --kode-teks: #e2e8f0;
+  --kode-nomor: #94a3b8;
+  --kode-aktif-teks: #0f172a;
+
+  /* 6. Benda 3D */
+  --3d-latar: #f1faf7;
+  --3d-garis-tepi: var(--biru-tua);
+  --3d-utama: var(--tosca);
+  --3d-kedua: var(--hijau-tosca);
+  --3d-muda: var(--mint);
+  --3d-selesai: var(--hijau-muda);
+  --3d-sorot: #fbbf24;       /* bagian yang sedang dibandingkan */
+  --3d-alat: #f59e0b;        /* mata bor, pahat, pola */
+  --3d-tutup: #fb923c;
+  --3d-bola: #f97316;
+  --3d-sisi-lebar: #6366f1;
+  --3d-lembaran: #ffffff;
+}

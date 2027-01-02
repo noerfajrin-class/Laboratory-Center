@@ -1,5 +1,6 @@
 import { THREE, angka, kerangka, panggung, garisTepi } from './umum.js';
 import { dekat, frais } from '../hitung.js';
+import { warna } from '../warna.js';
 
 export function pasang(wadah) {
   const ui = kerangka(wadah, {
@@ -19,9 +20,9 @@ export function pasang(wadah) {
   const pg = panggung(ui.kanvas, [140, 150, 210]);
   const grup = new THREE.Group();
   pg.scene.add(grup);
-  const kotak = (x0, x1, t, warna) => {
+  const kotak = (x0, x1, t, rona) => {
     if (x1 - x0 < 0.01) return;
-    const m = garisTepi(new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, t, 36), new THREE.MeshStandardMaterial({ color: warna, metalness: 0.2 })));
+    const m = garisTepi(new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, t, 36), new THREE.MeshStandardMaterial({ color: rona, metalness: 0.2 })));
     m.position.set((x0 + x1) / 2, t / 2, 0);
     grup.add(m);
   };
@@ -30,21 +31,21 @@ export function pasang(wadah) {
     const ujung = v.panjang / 2;
     const x = -ujung - v.d / 2 + (v.maju / 100) * (v.panjang + v.d); // pusat pisau terhadap benda
     const batas = Math.max(-ujung, Math.min(ujung, x + v.d / 2));
-    kotak(-ujung, batas, 36, 0x56c596);
-    kotak(batas, ujung, 40, 0x94a3b8);
+    kotak(-ujung, batas, 36, warna('logam-potong'));
+    kotak(batas, ujung, 40, warna('logam-baja'));
     const pisau = new THREE.Group();
     pisau.position.set(x, 36, 0);
-    const badan = garisTepi(new THREE.Mesh(new THREE.CylinderGeometry(v.d / 2 - 3, v.d / 2 - 3, 24, 48), new THREE.MeshStandardMaterial({ color: 0x2f4a5e })));
+    const badan = garisTepi(new THREE.Mesh(new THREE.CylinderGeometry(v.d / 2 - 3, v.d / 2 - 3, 24, 48), new THREE.MeshStandardMaterial({ color: warna('logam-gelap') })));
     badan.position.y = 14;
     pisau.add(badan);
     for (let i = 0; i < v.z; i += 1) {
       const a = (i / v.z) * 2 * Math.PI + v.maju * 0.35;
-      const gigi = garisTepi(new THREE.Mesh(new THREE.BoxGeometry(8, 12, 5), new THREE.MeshStandardMaterial({ color: 0xf59e0b })));
+      const gigi = garisTepi(new THREE.Mesh(new THREE.BoxGeometry(8, 12, 5), new THREE.MeshStandardMaterial({ color: warna('3d-alat') })));
       gigi.position.set(Math.cos(a) * (v.d / 2 - 4), 6, Math.sin(a) * (v.d / 2 - 4));
       gigi.rotation.y = -a;
       pisau.add(gigi);
     }
-    const poros = new THREE.Mesh(new THREE.CylinderGeometry(10, 10, 40, 32), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
+    const poros = new THREE.Mesh(new THREE.CylinderGeometry(10, 10, 40, 32), new THREE.MeshStandardMaterial({ color: warna('logam-baja') }));
     poros.position.y = 46;
     pisau.add(poros);
     grup.add(pisau);

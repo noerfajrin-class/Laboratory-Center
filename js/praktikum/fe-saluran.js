@@ -1,5 +1,6 @@
 import { THREE, angka, kerangka, panggung, garisTepi } from './umum.js';
 import { dekat, saluran } from '../hitung.js';
+import { warna } from '../warna.js';
 
 export function pasang(wadah) {
   const ui = kerangka(wadah, {
@@ -19,7 +20,7 @@ export function pasang(wadah) {
   const pg = panggung(ui.kanvas, [200, 170, 330]);
   const grup = new THREE.Group();
   pg.scene.add(grup);
-  const LOGAM = 0xf97316;
+  const LOGAM = warna('logam-cair');
   const tambah = (geo, opsi, x, y) => { const m = garisTepi(new THREE.Mesh(geo, new THREE.MeshStandardMaterial(opsi))); m.position.set(x, y, 0); grup.add(m); };
   function bangun(v) {
     pg.kosongkan(grup);
@@ -27,12 +28,12 @@ export function pasang(wadah) {
     const H = v.tekan;
     const dasar = -H / 2;
     const alir = v.isi > 0 && v.isi < 100;
-    const warna = alir ? LOGAM : 0x94a3b8;
-    tambah(new THREE.CylinderGeometry(Math.max(bawah * 1.5, bawah + 4), bawah, H, 40), { color: warna }, -90, 0);
-    tambah(new THREE.CylinderGeometry(bawah * 1.5 + 22, bawah * 1.5 + 6, 22, 40), { color: warna }, -90, H / 2 + 11);
-    tambah(new THREE.BoxGeometry(100, 12, 16), { color: warna }, -45, dasar - 6);
+    const rona = alir ? LOGAM : warna('logam-baja');
+    tambah(new THREE.CylinderGeometry(Math.max(bawah * 1.5, bawah + 4), bawah, H, 40), { color: rona }, -90, 0);
+    tambah(new THREE.CylinderGeometry(bawah * 1.5 + 22, bawah * 1.5 + 6, 22, 40), { color: rona }, -90, H / 2 + 11);
+    tambah(new THREE.BoxGeometry(100, 12, 16), { color: rona }, -45, dasar - 6);
     const t = 45;
-    tambah(new THREE.BoxGeometry(100, t, 80), { color: 0xd6b98c, transparent: true, opacity: 0.3, depthWrite: false }, 55, dasar - 12 + t / 2);
+    tambah(new THREE.BoxGeometry(100, t, 80), { color: warna('bahan-pasir'), transparent: true, opacity: 0.3, depthWrite: false }, 55, dasar - 12 + t / 2);
     const tinggi = (v.isi / 100) * t;
     if (tinggi > 0.1) tambah(new THREE.BoxGeometry(99, tinggi, 79), { color: LOGAM }, 55, dasar - 12 + tinggi / 2);
     pg.gambar();

@@ -1,5 +1,6 @@
 import { THREE, angka, kerangka, panggung, garisTepi } from './umum.js';
 import { bubut, dekat } from '../hitung.js';
+import { warna } from '../warna.js';
 
 export function pasang(wadah) {
   const ui = kerangka(wadah, {
@@ -22,9 +23,9 @@ export function pasang(wadah) {
   pg.scene.add(grup);
   const PJG = 130;
 
-  function silinder(d, x0, x1, warna) {
+  function silinder(d, x0, x1, rona) {
     if (x1 - x0 < 0.01) return;
-    const m = garisTepi(new THREE.Mesh(new THREE.CylinderGeometry(d / 2, d / 2, x1 - x0, 64), new THREE.MeshStandardMaterial({ color: warna, metalness: 0.3, roughness: 0.5 })));
+    const m = garisTepi(new THREE.Mesh(new THREE.CylinderGeometry(d / 2, d / 2, x1 - x0, 64), new THREE.MeshStandardMaterial({ color: rona, metalness: 0.3, roughness: 0.5 })));
     m.rotation.z = Math.PI / 2;
     m.position.x = (x0 + x1) / 2 - PJG / 2;
     grup.add(m);
@@ -46,15 +47,15 @@ export function pasang(wadah) {
     const xPahat = PJG - bagian * v.panjang;
     const xBatas = PJG - v.panjang;
     const dBaru = r.diameter(ke + 1);
-    silinder(v.d0, 0, xBatas, 0x94a3b8);
-    silinder(r.diameter(ke), xBatas, xPahat, 0x94a3b8);
-    silinder(dBaru, xPahat, PJG, 0x56c596);
-    const cekam = garisTepi(new THREE.Mesh(new THREE.CylinderGeometry(55, 55, 22, 48), new THREE.MeshStandardMaterial({ color: 0x2f4a5e })));
+    silinder(v.d0, 0, xBatas, warna('logam-baja'));
+    silinder(r.diameter(ke), xBatas, xPahat, warna('logam-baja'));
+    silinder(dBaru, xPahat, PJG, warna('logam-potong'));
+    const cekam = garisTepi(new THREE.Mesh(new THREE.CylinderGeometry(55, 55, 22, 48), new THREE.MeshStandardMaterial({ color: warna('logam-gelap') })));
     cekam.rotation.z = Math.PI / 2;
     cekam.position.x = -PJG / 2 - 11;
     grup.add(cekam);
     const bentuk = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(10, 5), new THREE.Vector2(10, 45), new THREE.Vector2(0, 45)]);
-    const pahat = garisTepi(new THREE.Mesh(new THREE.ExtrudeGeometry(bentuk, { depth: 8, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: 0xf59e0b })));
+    const pahat = garisTepi(new THREE.Mesh(new THREE.ExtrudeGeometry(bentuk, { depth: 8, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: warna('3d-alat') })));
     pahat.rotation.x = Math.PI / 2;
     pahat.position.set(xPahat - PJG / 2, 4, dBaru / 2);
     grup.add(pahat);

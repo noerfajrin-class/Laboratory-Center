@@ -26,4 +26,16 @@ Tiap topik ME dan FE ada di berkas sendiri, misalnya `js/praktikum/me-bor.js`. R
 
 Belum tersedia: asisten AI, pencatatan tindakan mahasiswa, dan nama resmi laboratorium DE. Jangan menyimpan kunci API atau data mahasiswa di repositori ini.
 
-Setiap kali berkas di `css/` atau `js/` berubah, jalankan `node versi.mjs` sebelum commit. Perintah ini memperbarui nomor versi di `index.html`, sehingga browser langsung memuat berkas terbaru.
+## Mengubah tampilan
+
+| Berkas | Isi |
+|---|---|
+| `css/warna.css` | Semua warna: palet, tombol aktif dan tidak aktif, logam, diagram alir, benda 3D |
+| `css/tombol.css` | Bentuk dan ukuran tombol |
+| `css/kerangka.css` | Header, sidebar, footer |
+| `css/dashboard.css` | Area animasi, kartu jurusan, kartu lab |
+| `css/modul.css` | Isi modul, simulasi, diagram alir, kode |
+
+Untuk mengganti warna, ubah `css/warna.css` lalu commit. Kode 3D membaca warna yang sama lewat `js/warna.js`. Warna baru tampil paling lama sekitar 10 menit, atau langsung dengan Ctrl+Shift+R.
+
+Jika berkas lain di `css/` atau `js/` berubah, jalankan `node versi.mjs` sebelum commit supaya browser langsung memuat versi terbaru.

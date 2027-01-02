@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from '../../vendor/three/OrbitControls.js';
+import { warna } from '../warna.js';
 
 export { THREE };
 
@@ -88,7 +89,7 @@ export function kerangka(wadah, { tujuan, kontrol, tanya, satuan, catatan, datar
 
 export function panggung(kanvas, posisi) {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xf1faf7);
+  scene.background = new THREE.Color(warna('3d-latar'));
   const kamera = new THREE.PerspectiveCamera(40, 1, 1, 8000);
   kamera.position.set(...posisi);
   const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -122,7 +123,7 @@ export function panggung(kanvas, posisi) {
   };
 }
 
-export function garisTepi(mesh, warna = 0x205072) {
-  mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 30), new THREE.LineBasicMaterial({ color: warna })));
+export function garisTepi(mesh, rona = warna('3d-garis-tepi')) {
+  mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 30), new THREE.LineBasicMaterial({ color: rona })));
   return mesh;
 }

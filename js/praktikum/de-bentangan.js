@@ -1,7 +1,8 @@
 import { THREE, angka, kerangka, panggung, garisTepi } from './umum.js';
 import { bentangan, dekat } from '../hitung.js';
+import { warna } from '../warna.js';
 
-const WARNA = { alas: 0x329d9c, panjang: 0xf59e0b, lebar: 0x6366f1, tutup: 0x7be495 };
+const WARNA = { alas: warna('3d-utama'), panjang: warna('3d-alat'), lebar: warna('3d-sisi-lebar'), tutup: warna('3d-selesai') };
 
 export function pasang(wadah) {
   const ui = kerangka(wadah, {
@@ -23,21 +24,21 @@ export function pasang(wadah) {
   const grup = new THREE.Group();
   pg.scene.add(grup);
 
-  const sisi = (x, z, warna) => garisTepi(new THREE.Mesh(
-    new THREE.BoxGeometry(x, 1, z), new THREE.MeshStandardMaterial({ color: warna, side: THREE.DoubleSide })));
+  const sisi = (x, z, rona) => garisTepi(new THREE.Mesh(
+    new THREE.BoxGeometry(x, 1, z), new THREE.MeshStandardMaterial({ color: rona, side: THREE.DoubleSide })));
 
   function bangun(v) {
     pg.kosongkan(grup);
     const sudut = (1 - v.buka / 100) * Math.PI / 2;
     grup.add(sisi(v.p, v.l, WARNA.alas));
     // Tiap dinding berputar pada engsel di tepi alas.
-    const dinding = (px, pz, putar, lebar, warna) => {
+    const dinding = (px, pz, putar, lebar, rona) => {
       const arah = new THREE.Group();
       arah.position.set(px, 0, pz);
       arah.rotation.y = putar;
       const engsel = new THREE.Group();
       engsel.rotation.x = -sudut;
-      const m = sisi(lebar, v.t, warna);
+      const m = sisi(lebar, v.t, rona);
       m.position.z = v.t / 2;
       engsel.add(m);
       arah.add(engsel);

@@ -1,0 +1,191 @@
+/* Dashboard, halaman jurusan, dan halaman lab. */
+
+/* ---------- Area animasi 3D ---------- */
+
+.panggung-utama {
+  padding: 1.25rem;
+  border-radius: 28px;
+  background: var(--area-animasi);
+}
+
+.panggung-utama > p {
+  margin: 0;
+  color: var(--permukaan);
+}
+
+.petak-animasi {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.petak {
+  height: clamp(240px, 21vw, 320px);
+  border-radius: 18px;
+  background: var(--3d-latar);
+}
+
+.petak-animasi canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* ---------- Kartu jurusan ---------- */
+
+.kartu-jurusan {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: 1.25rem 0 0;
+}
+
+.kartu-jurusan a {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: .15rem;
+  min-height: 150px;
+  padding: 1.4rem 1.6rem;
+  border: 1px solid var(--garis);
+  border-radius: 22px;
+  color: var(--teks);
+  background: var(--permukaan);
+  box-shadow: var(--bayang);
+  text-decoration: none;
+  transition: background .2s, color .2s;
+}
+
+.kartu-jurusan a:hover {
+  color: var(--tombol-aktif-teks);
+  background: var(--tombol-aktif-latar);
+}
+
+.kartu-jurusan strong {
+  color: var(--tosca-tua);
+  font-size: 1.7rem;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+}
+
+.kartu-jurusan a:hover strong {
+  color: var(--mint);
+}
+
+/* ---------- Kartu lab dan modul ---------- */
+
+.kisi {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  list-style: none;
+  margin: 1.25rem 0 0;
+  padding: 0;
+}
+
+.kotak {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  height: 100%;
+  min-height: 132px;
+  padding: 1rem;
+  border: 1px solid var(--garis);
+  border-radius: 18px;
+  background: var(--permukaan);
+  box-shadow: var(--bayang);
+  color: var(--teks);
+  text-align: center;
+  text-decoration: none;
+}
+
+.kotak:hover {
+  border-color: var(--tosca);
+  background: var(--lembut);
+}
+
+.kotak strong {
+  line-height: 1.35;
+}
+
+.kotak span:not(.cek) {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  color: var(--redup);
+  font-size: .9rem;
+}
+
+.kosong {
+  background: none;
+  border: 1px dashed var(--garis-kolom);
+  box-shadow: none;
+}
+
+/* ---------- Tablet dan layar kecil ---------- */
+
+@media (max-width: 900px) {
+  .kisi,
+  .petak-animasi {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .petak {
+    height: 200px;
+  }
+}
+
+/* ---------- Ponsel ---------- */
+
+@media (max-width: 600px) {
+  .petak {
+    height: 150px;
+  }
+
+  .panggung-utama {
+    padding: .75rem;
+    border-radius: 20px;
+  }
+
+  .petak {
+    border-radius: 12px;
+  }
+
+  .petak-animasi {
+    gap: .5rem;
+  }
+
+  .kartu-jurusan {
+    gap: .75rem;
+    margin-top: .75rem;
+  }
+
+  .kartu-jurusan a {
+    min-height: 120px;
+    padding: 1rem;
+    border-radius: 18px;
+  }
+
+  .kartu-jurusan strong {
+    font-size: 1.3rem;
+  }
+
+  .kisi {
+    gap: .75rem;
+  }
+
+  .kotak {
+    padding: .75rem;
+  }
+}
+
+/* ---------- Pengguna yang mematikan animasi ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .kartu-jurusan a {
+    transition: none;
+  }
+}

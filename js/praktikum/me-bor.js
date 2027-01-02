@@ -1,5 +1,6 @@
 import { THREE, angka, kerangka, panggung, garisTepi } from './umum.js';
 import { ULIR, borTap } from '../hitung.js';
+import { warna } from '../warna.js';
 
 export function pasang(wadah) {
   const ui = kerangka(wadah, {
@@ -23,12 +24,12 @@ export function pasang(wadah) {
     pg.kosongkan(grup);
     const jari = r.bor / 2;
     const ujung = 0.3 * r.bor;
-    tambah(new THREE.BoxGeometry(50, tebal, 40), { color: 0x94a3b8, transparent: true, opacity: 0.4, depthWrite: false }, -tebal / 2);
+    tambah(new THREE.BoxGeometry(50, tebal, 40), { color: warna('logam-baja'), transparent: true, opacity: 0.4, depthWrite: false }, -tebal / 2);
     const y = 12 - (turun / 100) * (12 + r.dalam); // posisi ujung bor, 0 = permukaan pelat
     const dalam = Math.min(tebal, -y - ujung);
-    if (dalam > 0.1) tambah(new THREE.CylinderGeometry(jari + 0.05, jari + 0.05, dalam, 40, 1, true), { color: 0x329d9c, side: THREE.DoubleSide }, -dalam / 2);
-    tambah(new THREE.ConeGeometry(jari, ujung, 40), { color: 0xf59e0b }, y + ujung / 2).rotation.x = Math.PI;
-    tambah(new THREE.CylinderGeometry(jari, jari, 45, 40), { color: 0xf59e0b, metalness: 0.3 }, y + ujung + 22.5);
+    if (dalam > 0.1) tambah(new THREE.CylinderGeometry(jari + 0.05, jari + 0.05, dalam, 40, 1, true), { color: warna('3d-utama'), side: THREE.DoubleSide }, -dalam / 2);
+    tambah(new THREE.ConeGeometry(jari, ujung, 40), { color: warna('3d-alat') }, y + ujung / 2).rotation.x = Math.PI;
+    tambah(new THREE.CylinderGeometry(jari, jari, 45, 40), { color: warna('3d-alat'), metalness: 0.3 }, y + ujung + 22.5);
     pg.gambar();
   }
   ui.saatBerubah((nama) => { bangun(baca()); if (nama !== 'turun') ui.kosongkan(); });

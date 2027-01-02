@@ -1,8 +1,14 @@
 // Animasi 3D di dashboard. Tiap adegan: { kode, nama, lama (detik), lebar (ruang yang harus terlihat), pandang, buat(grup) }.
 // buat() mengembalikan ubah(t) dengan t dari 0 sampai 1, sehingga adegan bisa digambar di titik mana pun.
 import { THREE, garisTepi } from './praktikum/umum.js';
+import { warna } from './warna.js';
 
-const W = { toska: 0x329d9c, muda: 0xcff4d2, kuning: 0xfbbf24, abu: 0x94a3b8, gelap: 0x2f4a5e, kayu: 0xc08a52, logam: 0xf97316, putih: 0xffffff };
+const W = {
+  toska: warna('3d-utama'), kedua: warna('3d-kedua'), muda: warna('3d-muda'), selesai: warna('3d-selesai'), kuning: warna('3d-sorot'),
+  tutup: warna('3d-tutup'), bola: warna('3d-bola'), putih: warna('3d-lembaran'),
+  abu: warna('logam-baja'), kikir: warna('logam-kikir'), gelap: warna('logam-gelap'), logam: warna('logam-cair'), kayu: warna('bahan-kayu'),
+  simpul: warna('alir-3d-kotak'), jalur: warna('alir-3d-jalur'), penanda: warna('alir-3d-penanda'), langkah: warna('alir-aktif'),
+};
 const jepit = (x) => Math.min(1, Math.max(0, x));
 // Kemajuan halus dari a ke b.
 const antara = (t, a, b) => { const x = jepit((t - a) / (b - a)); return x * x * (3 - 2 * x); };
@@ -32,11 +38,11 @@ function tulisan(induk, teks, [x, y, z], tinggi = 16) {
 
 function diagramAlir(g) {
   const simpul = [
-    benda(g, new THREE.CapsuleGeometry(14, 44, 6, 24).rotateZ(Math.PI / 2), W.muda, [0, 90, 0]),
-    benda(g, new THREE.CylinderGeometry(50, 50, 24, 4).rotateX(Math.PI / 2).scale(1.3, 0.72, 1), W.muda, [0, 30, 0]),
-    kotak(g, [84, 28, 24], W.muda, [-88, -32, 0]),
-    kotak(g, [84, 28, 24], W.muda, [88, -32, 0]),
-    benda(g, new THREE.CapsuleGeometry(14, 44, 6, 24).rotateZ(Math.PI / 2), W.muda, [0, -92, 0]),
+    benda(g, new THREE.CapsuleGeometry(14, 44, 6, 24).rotateZ(Math.PI / 2), W.simpul, [0, 90, 0]),
+    benda(g, new THREE.CylinderGeometry(50, 50, 24, 4).rotateX(Math.PI / 2).scale(1.3, 0.72, 1), W.simpul, [0, 30, 0]),
+    kotak(g, [84, 28, 24], W.simpul, [-88, -32, 0]),
+    kotak(g, [84, 28, 24], W.simpul, [88, -32, 0]),
+    benda(g, new THREE.CapsuleGeometry(14, 44, 6, 24).rotateZ(Math.PI / 2), W.simpul, [0, -92, 0]),
   ];
   [['Mulai', 0, 90, 15], ['n > 5?', 0, 30, 13], ['Ya', -88, -32, 13], ['Tidak', 88, -32, 13], ['Selesai', 0, -92, 15]].forEach(([s, x, y, z]) => tulisan(g, s, [x, y, z], 17));
   const jalur = (sisi) => [[0, 90], [0, 30], [sisi * 88, 30], [sisi * 88, -32], [sisi * 88, -92], [0, -92]];
@@ -44,10 +50,10 @@ function diagramAlir(g) {
     const j = jalur(s);
     for (let i = 1; i < j.length; i++) {
       const [a, b] = [j[i - 1], j[i]];
-      kotak(g, [Math.abs(a[0] - b[0]) + 3, Math.abs(a[1] - b[1]) + 3, 3], W.gelap, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, -4]);
+      kotak(g, [Math.abs(a[0] - b[0]) + 3, Math.abs(a[1] - b[1]) + 3, 3], W.jalur, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, -4]);
     }
   }
-  const bola = benda(g, new THREE.SphereGeometry(8, 24, 16), W.logam);
+  const bola = benda(g, new THREE.SphereGeometry(8, 24, 16), W.penanda);
   g.rotation.x = -0.27; // hadapkan ke kamera
   return (t) => {
     const sisi = t < 0.5 ? -1 : 1;
@@ -57,7 +63,7 @@ function diagramAlir(g) {
     const f = antara(u - i, 0, 1);
     bola.position.set(j[i][0] + (j[i + 1][0] - j[i][0]) * f, j[i][1] + (j[i + 1][1] - j[i][1]) * f, 26);
     const dilewati = [0, 1, null, sisi < 0 ? 2 : 3, null, 4][Math.round(u)];
-    simpul.forEach((s, k) => s.material.color.set(k === dilewati ? W.kuning : W.muda));
+    simpul.forEach((s, k) => s.material.color.set(k === dilewati ? W.langkah : W.simpul));
   };
 }
 
@@ -87,7 +93,7 @@ function bubbleSort(g) {
     const l = langkah[Math.floor(u)];
     (l ? l.susunan : akhir).forEach((b, i) => {
       batang[b].position.set(x(i), 0, 0);
-      batang[b].children[0].material.color.set(!l || i >= akhir.length - l.tetap ? 0x7be495 : W.toska);
+      batang[b].children[0].material.color.set(!l || i >= akhir.length - l.tetap ? W.selesai : W.toska);
     });
     if (!l) return;
     const f = antara(u % 1, 0.25, 0.9);
@@ -111,13 +117,13 @@ function kubusLembaran(g) {
     arah.rotation.y = (i * Math.PI) / 2;
     const e = new THREE.Group();
     e.position.z = s / 2;
-    sisi(e, [0x56c596, W.kuning, 0x56c596, W.kuning][i], s / 2);
+    sisi(e, [W.kedua, W.kuning, W.kedua, W.kuning][i], s / 2);
     arah.add(e); isi.add(arah);
     return e;
   });
   const tutup = new THREE.Group();
   tutup.position.z = s;
-  sisi(tutup, 0xfb923c, s / 2);
+  sisi(tutup, W.tutup, s / 2);
   engsel[1].add(tutup);
   g.position.y = 30;
   const lembar = kotak(g, [s * 4 + 24, 2, s * 3 + 24], W.putih, [s / 2, -42, 0], { transparent: true, opacity: 0.75 });
@@ -143,7 +149,7 @@ function kubusBola(g) {
   }
   const atas = new THREE.Mesh(new THREE.BufferGeometry(), bahan(W.toska, { side: THREE.DoubleSide }));
   const cekung = new THREE.Mesh(new THREE.BufferGeometry(), bahan(W.kuning, { side: THREE.DoubleSide }));
-  const bola = new THREE.Mesh(new THREE.SphereGeometry(r, 40, 24), bahan(W.logam, { transparent: true, opacity: 0.45, depthWrite: false }));
+  const bola = new THREE.Mesh(new THREE.SphereGeometry(r, 40, 24), bahan(W.bola, { transparent: true, opacity: 0.45, depthWrite: false }));
   g.add(atas, cekung, bola);
   let dalamLama = -1;
   // Bola memotong kubus sedalam `dalam` dari sisi atas. Lubang dan cekungannya dihitung dari bola itu.
@@ -186,7 +192,7 @@ function mengikir(g) {
   tuas.rotation.z = 0.6;
   const kerja = benda(g, new THREE.BoxGeometry(80, 1, 38).translate(0, 0.5, 0), W.muda, [0, -36, 0]);
   const kikir = new THREE.Group();
-  kotak(kikir, [26, 7, 130], 0x64748b, [0, 3.5, 0]);
+  kotak(kikir, [26, 7, 130], W.kikir, [0, 3.5, 0]);
   benda(kikir, new THREE.CylinderGeometry(8, 6, 52, 20).rotateX(Math.PI / 2), W.kayu, [0, 4, 92]);
   g.add(kikir);
   const serbuk = Array.from({ length: 26 }, (_, i) => {

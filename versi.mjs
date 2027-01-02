@@ -1,5 +1,6 @@
 // Memberi nomor versi pada CSS dan JavaScript di index.html berdasarkan isinya.
 // Jalankan `node versi.mjs` sebelum commit setiap kali berkas di css/ atau js/ berubah.
+// css/warna.css dikecualikan supaya bisa diubah langsung tanpa menjalankan perintah ini.
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 
@@ -11,7 +12,7 @@ export function denganVersi(html) {
   const imports = { three: './vendor/three/three.module.min.js', ...Object.fromEntries(js.map((b) => [`./${b}`, `./${v(b)}`])) };
   return html
     .replace(/<script type="importmap">[\s\S]*?<\/script>/, `<script type="importmap">\n${JSON.stringify({ imports }, null, 2)}\n  </script>`)
-    .replace(/css\/style\.css[^"]*/, v('css/style.css'))
+    .replace(/(href=")(css\/(?!warna)[\w-]+\.css)[^"]*/g, (_, a, b) => a + v(b))
     .replace(/(<script type="module" src=")[^"]*/, `$1${v('js/app.js')}`);
 }
 

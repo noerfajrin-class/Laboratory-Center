@@ -1,0 +1,62 @@
+/* Bentuk tombol. Warnanya diatur di warna.css bagian 3. */
+
+/* ---------- Tombol ---------- */
+
+.jeda {
+  display: block;
+  margin: 1rem 0 0 auto;
+  min-height: 40px;
+  padding: .4rem 1.1rem;
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--tombol-kedua-teks);
+  background: var(--tombol-kedua-latar);
+  border: 0;
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+.jeda[hidden] {
+  display: none;
+}
+
+button[type=submit],
+.tombol button {
+  padding: .6rem 1.1rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--tombol-teks);
+  background: var(--tombol-latar);
+  border: 0;
+  border-radius: 22px;
+  cursor: pointer;
+}
+
+button[type=submit]:hover,
+.tombol button:hover {
+  background: var(--tombol-sorot-latar);
+}
+
+.tombol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.tombol .sekunder {
+  color: var(--tombol-kedua-teks);
+  background: var(--tombol-kedua-latar);
+  box-shadow: inset 0 0 0 1px var(--tombol-kedua-garis);
+}
+
+.tombol .sekunder:hover {
+  color: var(--tombol-teks);
+}
+
+.tombol button:disabled {
+  color: var(--tombol-mati-teks);
+  background: var(--tombol-mati-latar);
+  box-shadow: none;
+  cursor: default;
+}

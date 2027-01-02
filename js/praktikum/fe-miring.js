@@ -1,5 +1,6 @@
 import { THREE, angka, kerangka, panggung, garisTepi } from './umum.js';
 import { miring } from '../hitung.js';
+import { warna } from '../warna.js';
 
 export function pasang(wadah) {
   const ui = kerangka(wadah, {
@@ -26,17 +27,17 @@ export function pasang(wadah) {
   function bangun(v) {
     pg.kosongkan(grup);
     const atas = v.l + 2 * miring(v);
-    const rongga = pancung(v.l + 0.8, atas + 0.8, v.t, { color: 0xd6b98c, side: THREE.DoubleSide }, true);
+    const rongga = pancung(v.l + 0.8, atas + 0.8, v.t, { color: warna('bahan-pasir'), side: THREE.DoubleSide }, true);
     rongga.position.y = -v.t / 2;
     grup.add(rongga);
     const s = atas / 2;
     const L = atas + 70;
     const bidang = new THREE.Shape([[-L / 2, -L / 2], [L / 2, -L / 2], [L / 2, L / 2], [-L / 2, L / 2]].map(([x, y]) => new THREE.Vector2(x, y)));
     bidang.holes.push(new THREE.Path([[-s, -s], [-s, s], [s, s], [s, -s]].map(([x, y]) => new THREE.Vector2(x, y))));
-    const pasir = garisTepi(new THREE.Mesh(new THREE.ShapeGeometry(bidang), new THREE.MeshStandardMaterial({ color: 0xc8a877, side: THREE.DoubleSide })));
+    const pasir = garisTepi(new THREE.Mesh(new THREE.ShapeGeometry(bidang), new THREE.MeshStandardMaterial({ color: warna('bahan-pasir-potong'), side: THREE.DoubleSide })));
     pasir.rotation.x = -Math.PI / 2;
     grup.add(pasir);
-    const pola = pancung(v.l, atas, v.t, { color: 0xf59e0b });
+    const pola = pancung(v.l, atas, v.t, { color: warna('3d-alat') });
     pola.position.y = -v.t / 2 + 0.3 + (v.angkat / 100) * (v.t + 15);
     grup.add(pola);
     pg.gambar();

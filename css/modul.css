@@ -1,0 +1,389 @@
+/* Isi modul: bacaan, simulasi 3D, latihan, diagram alir, dan kode. */
+
+/* ---------- Diagram alir ---------- */
+
+.diagram svg {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  font-size: 13px;
+}
+
+.diagram polyline {
+  fill: none;
+  stroke: var(--alir-panah);
+  stroke-width: 1.5;
+}
+
+.diagram marker path {
+  fill: var(--alir-panah);
+}
+
+.diagram rect,
+.diagram polygon {
+  fill: var(--alir-kotak);
+  stroke: var(--alir-garis-kotak);
+  stroke-width: 1.5;
+}
+
+.diagram text {
+  fill: var(--alir-teks);
+}
+
+.diagram .label {
+  fill: var(--alir-label);
+  font-size: 12px;
+}
+
+.diagram .aktif rect,
+.diagram .aktif polygon {
+  fill: var(--alir-aktif);
+  stroke: var(--alir-aktif-garis);
+  stroke-width: 2.5;
+}
+
+/* ---------- Penelusuran kode ---------- */
+
+.baris-kode {
+  margin: 0;
+  padding: .6rem 0 .6rem 2.6rem;
+  overflow-x: auto;
+  color: var(--kode-teks);
+  background: var(--kode-latar);
+  border-radius: 8px;
+}
+
+.baris-kode li {
+  padding: .12rem .6rem;
+}
+
+.baris-kode li::marker {
+  color: var(--kode-nomor);
+  font-size: .8rem;
+}
+
+.baris-kode code {
+  white-space: pre;
+}
+
+.baris-kode .aktif {
+  color: var(--kode-aktif-teks);
+  background: var(--alir-aktif);
+}
+
+.keterangan {
+  min-height: 1.6em;
+  margin: 1rem 0 .5rem;
+  font-weight: 600;
+}
+
+.memori {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin: 0 0 1rem;
+}
+
+.memori div {
+  padding: .35rem .75rem;
+  background: var(--lembut);
+  border: 1px solid var(--garis);
+  border-radius: 6px;
+}
+
+.memori dt {
+  font-size: .8rem;
+  color: var(--redup);
+}
+
+.memori dd {
+  margin: 0;
+  font-family: Consolas, Menlo, monospace;
+  font-weight: 600;
+  white-space: pre-wrap;
+}
+
+.editor iframe {
+  width: 100%;
+  height: 480px;
+  border: 1px solid var(--garis);
+  border-radius: 8px;
+}
+
+/* ---------- Simulasi 3D ---------- */
+
+.praktikum {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 1rem;
+}
+
+.kanvas {
+  position: relative;
+  height: 440px;
+  overflow: hidden;
+  border: 1px solid var(--garis);
+  border-radius: 16px;
+}
+
+.kanvas canvas {
+  display: block;
+}
+
+.petunjuk-kanvas {
+  position: absolute;
+  left: .75rem;
+  bottom: .5rem;
+  font-size: .8rem;
+  color: var(--redup);
+  pointer-events: none;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: .7rem;
+  padding: 1rem;
+  background: var(--permukaan);
+  border: 1px solid var(--garis);
+  border-radius: 16px;
+}
+
+.simulasi {
+  margin-top: 1rem;
+}
+
+.ruang-kerja {
+  display: block;
+  width: 100%;
+  height: 900px;
+  background: var(--permukaan);
+  border: 1px solid var(--garis);
+  border-radius: 16px;
+}
+
+.sorong {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--permukaan);
+  font-size: 13px;
+}
+
+.sorong line {
+  stroke: var(--teks);
+  stroke-width: 1.2;
+}
+
+.sorong .badan,
+.sorong .alat {
+  fill: color-mix(in srgb, var(--logam-baja) 30%, white);
+}
+
+.sorong .geser {
+  fill: color-mix(in srgb, var(--3d-kedua) 50%, white);
+}
+
+.sorong .benda {
+  fill: var(--3d-alat);
+}
+
+/* ---------- Isian dan latihan ---------- */
+
+.baris {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  font-size: .9rem;
+}
+
+.baris output {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.baris input {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: .2rem 0 0;
+  accent-color: var(--tosca);
+}
+
+.baris-cek {
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+  font-size: .9rem;
+}
+
+.soal {
+  margin-top: 1rem;
+  padding: 1.1rem 1.25rem;
+  background: var(--permukaan);
+  border: 1px solid var(--garis);
+  border-radius: 16px;
+}
+
+.jawab {
+  display: block;
+  margin: .5rem 0 .75rem;
+}
+
+.jawab input {
+  width: 11rem;
+  padding: .5rem .6rem;
+  font: inherit;
+  border: 1px solid var(--garis-kolom);
+  border-radius: 6px;
+}
+
+.umpan {
+  margin-top: .9rem;
+  padding: .7rem .9rem;
+  border-radius: 6px;
+}
+
+.umpan.benar {
+  background: var(--benar-latar);
+  color: var(--benar-teks);
+}
+
+.umpan.salah {
+  background: var(--salah-latar);
+  color: var(--salah-teks);
+}
+
+.hasil dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: .35rem 1.25rem;
+  margin: 1rem 0 .5rem;
+}
+
+.hasil dt {
+  color: var(--redup);
+}
+
+.hasil dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.atur {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 2rem;
+}
+
+.atur .baris {
+  flex: 1 1 220px;
+  max-width: 360px;
+}
+
+.baris select {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin-top: .2rem;
+  padding: .4rem;
+  font: inherit;
+  border: 1px solid var(--garis-kolom);
+  border-radius: 6px;
+  background: var(--permukaan);
+}
+
+/* ---------- Bacaan dan susunan ---------- */
+
+.judul-praktikum {
+  margin: 1.25rem 0 0;
+}
+
+.pindah {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .5rem 2rem;
+  margin-top: 1.5rem;
+}
+
+.catatan {
+  max-width: 75ch;
+  font-size: .88rem;
+  color: var(--redup);
+}
+
+.pelajaran {
+  margin: 0 0 .25rem;
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--redup);
+}
+
+.bacaan,
+.atur,
+.telusur,
+.coba {
+  margin-top: 1rem;
+  padding: 1.1rem 1.25rem;
+  background: var(--permukaan);
+  border: 1px solid var(--garis);
+  border-radius: 16px;
+}
+
+.bacaan > * {
+  max-width: 72ch;
+}
+
+.bacaan p:last-child,
+.bacaan ul:last-child {
+  margin-bottom: 0;
+}
+
+.dua {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.bacaan ol {
+  margin-top: 0;
+}
+
+.bacaan details {
+  margin-top: 1rem;
+}
+
+.bacaan summary {
+  color: var(--tosca-tua);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ---------- Tablet dan layar kecil ---------- */
+
+@media (max-width: 900px) {
+  .praktikum {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kanvas {
+    height: 320px;
+  }
+
+  .dua {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Ponsel ---------- */
+
+@media (max-width: 600px) {
+  .hasil dl {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .hasil dd {
+    margin-bottom: .5rem;
+  }
+}
