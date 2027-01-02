@@ -1,6 +1,6 @@
 # Laboratory Center
 
-Kerangka laboratorium virtual untuk jurusan AE, DE, ME, dan FE. Dibuat dengan HTML, CSS, JavaScript, dan Three.js, tanpa proses build. Sasarannya mahasiswa tingkat 1 yang sedang mempelajari konsep dasar di jurusannya.
+Kerangka laboratorium virtual untuk jurusan AE, DE, FE, dan ME. Dibuat dengan HTML, CSS, JavaScript, dan Three.js, tanpa proses build. Sasarannya mahasiswa tingkat 1 yang sedang mempelajari konsep dasar di jurusannya.
 
 | Jurusan | Praktikum yang sudah bisa diakses |
 |---|---|
@@ -15,9 +15,10 @@ Buka lewat server web, misalnya `python3 -m http.server`, lalu buka `http://loca
 
 ## Menambah isi
 
-1. Ubah nama jurusan atau laboratorium di `js/data.js`.
-2. Tambahkan praktikum pada laboratoriumnya. Properti `modul` menunjuk ke berkas di `js/praktikum/`, dan praktikum yang memilikinya mendapat centang hijau.
-3. Berkas modul mengekspor fungsi `pasang(wadah)` yang mengisi halaman dan, bila perlu, mengembalikan fungsi pembersih.
+1. Ubah nama jurusan, laboratorium, praktikum, atau modul di `js/data.js`. Header, sidebar, dan kartu mengikuti berkas itu.
+2. `berkas` pada praktikum menunjuk ke `js/praktikum/`. Setiap `id` modul harus sama dengan `id` topik di berkas itu.
+3. Berkas praktikum mengekspor fungsi `pasang(wadah, id)` yang mengisi halaman modul dan, bila perlu, mengembalikan fungsi pembersih.
+4. Animasi 3D di dashboard ada di `js/animasi.js`, satu fungsi untuk tiap adegan.
 
 Rumus ada di `js/hitung.js` dan diuji dengan `node tests/hitung.mjs`. Materi AE ada di `js/praktikum/ae-materi.js`. Hasil penelusurannya dicocokkan dengan program C yang sebenarnya lewat `node tests/ae.mjs` (perlu gcc). Editor kode memakai layanan OneCompiler.
 

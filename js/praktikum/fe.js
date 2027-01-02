@@ -40,4 +40,4 @@ const TOPIK = [
   },
 ];
 
-export const pasang = (wadah) => pasangTopik(wadah, 'Rancang pola dan cetakan untuk sebuah tuangan, mulai dari ukuran pola sampai penambah.', TOPIK, topikSimulasi);
+export const pasang = (wadah, id) => pasangTopik(wadah, id, TOPIK, topikSimulasi);

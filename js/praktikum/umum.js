@@ -13,27 +13,11 @@ export function bacaAngka(teks) {
   return s === '' ? NaN : Number(s);
 }
 
-// Tombol topik di atas praktikum. buka(topik, wadahIsi) boleh mengembalikan fungsi pembersih.
-export function pasangTopik(wadah, pengantar, topik, buka) {
-  const bagian = [...new Set(topik.map((t) => t.bagian))];
-  wadah.innerHTML = `
-    <p class="pengantar">${pengantar}</p>
-    <div class="topik">${bagian.map((b) => `<div>${b ? `<span>${b}</span>` : ''}${topik.filter((t) => t.bagian === b).map((t) =>
-      `<button type="button" data-topik="${t.id}" aria-pressed="false">${t.nama}</button>`).join('')}</div>`).join('')}</div>
-    <div class="isi-topik"></div>`;
-  const isi = wadah.querySelector('.isi-topik');
-  let lepas = null;
-  const pilih = (t) => {
-    lepas?.();
-    wadah.querySelectorAll('[data-topik]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.topik === t.id)));
-    lepas = buka(t, isi);
-  };
-  wadah.querySelector('.topik').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-topik]');
-    if (b) pilih(topik.find((t) => t.id === b.dataset.topik));
-  });
-  pilih(topik[0]);
-  return () => lepas?.();
+// Membuka satu topik. buka(topik, wadahIsi) boleh mengembalikan fungsi pembersih.
+export function pasangTopik(wadah, id, topik, buka) {
+  const t = topik.find((x) => x.id === id);
+  if (!t) throw new Error(`Topik ${id} tidak ada`);
+  return buka(t, wadah);
 }
 
 // Topik berisi bacaan, simulasi, lalu latihan: { id, nama, teks, contoh, simulasi(wadah), latihan: [], uji }

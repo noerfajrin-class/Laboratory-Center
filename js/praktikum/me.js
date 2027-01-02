@@ -48,4 +48,4 @@ const TOPIK = [
   },
 ];
 
-export const pasang = (wadah) => pasangTopik(wadah, 'Pelajari pengukuran, kerja bangku, dan pemesinan dasar. Prediksi dulu, lalu amati simulasinya.', TOPIK, topikSimulasi);
+export const pasang = (wadah, id) => pasangTopik(wadah, id, TOPIK, topikSimulasi);

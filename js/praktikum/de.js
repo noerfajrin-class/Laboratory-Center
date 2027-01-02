@@ -35,4 +35,4 @@ const TOPIK = [
   },
 ];
 
-export const pasang = (wadah) => pasangTopik(wadah, 'Rancang produk, buka menjadi bentangan, lalu hitung bahan yang diperlukan.', TOPIK.map((t) => ({ ...t, pelajaran: t.bagian })), topikSimulasi);
+export const pasang = (wadah, id) => pasangTopik(wadah, id, TOPIK.map((t) => ({ ...t, pelajaran: t.bagian })), topikSimulasi);

@@ -1,86 +1,83 @@
 import { JURUSAN } from './data.js';
 
-const content = document.getElementById('content');
-const sidebar = document.getElementById('sidebar');
-const toggle = document.getElementById('menu-toggle');
+const $ = (id) => document.getElementById(id);
+const content = $('content');
+const sidebar = $('sidebar');
+const toggle = $('menu-toggle');
 const CEK = '<span class="cek" role="img" aria-label="Sudah bisa diakses" title="Sudah bisa diakses">✓</span>';
 
-const aktif = (lab) => (lab.praktikum || []).filter((p) => p.modul);
 const url = (...bagian) => '#/' + bagian.join('/');
+// Semua modul di satu laboratorium, lengkap dengan praktikum asalnya.
+const modulLab = (lab) => (lab.praktikum || []).flatMap((p) => p.modul.map((m) => ({ ...m, praktikum: p })));
 let bersihkan = null;
 let urutan = 0;
 
-function itemLab(j, lab) {
-  const daftar = aktif(lab).map((p) =>
-    `<li><a class="nav-praktikum" href="${url(j.id, lab.id, p.id)}">${CEK}<span>${p.nama}</span></a></li>`).join('');
-  return `<li><a class="nav-lab" href="${url(j.id, lab.id)}">${lab.nama}</a>${daftar ? `<ul>${daftar}</ul>` : ''}</li>`;
+function gambarMenu(j, l, m) {
+  document.body.classList.toggle('tanpa-menu', !j);
+  $('nav-jurusan').innerHTML = JURUSAN.map((x) =>
+    `<a href="${url(x.id)}" title="${x.nama}"${x === j ? ' aria-current="true"' : ''}>${x.kode}</a>`).join('');
+  sidebar.innerHTML = !j ? '' : `<p class="judul-menu">${j.nama}</p><ul>${j.lab.map((x) => {
+    const daftar = modulLab(x).map((y) => `<li><a class="nav-modul" href="${url(j.id, x.id, y.id)}"${x === l && y.id === m?.id ? ' aria-current="page"' : ''}>${CEK}<span>${y.nama}</span></a></li>`).join('');
+    return `<li><a class="nav-lab" href="${url(j.id, x.id)}"${x === l && !m ? ' aria-current="page"' : ''}>${x.nama}</a>${daftar ? `<ul>${daftar}</ul>` : ''}</li>`;
+  }).join('')}</ul>`;
 }
 
-function gambarMenu() {
-  sidebar.innerHTML = `<a class="nav-home" href="#/">Dashboard</a>` + JURUSAN.map((j) => `
-    <details data-jurusan="${j.id}">
-      <summary><strong>${j.kode}</strong><span>${j.nama}</span></summary>
-      <ul>${j.lab.map((l) => itemLab(j, l)).join('')}</ul>
-    </details>`).join('');
-}
+const remah = (...item) =>
+  `<p class="remah"><a href="#/">Dashboard</a>${item.map(([t, h]) => ` / ${h ? `<a href="${h}">${t}</a>` : t}`).join('')}</p>`;
 
-function tandaiMenu(idJurusan) {
-  const hash = location.hash || '#/';
-  sidebar.querySelectorAll('a').forEach((a) => {
-    if (a.getAttribute('href') === hash) a.setAttribute('aria-current', 'page');
-    else a.removeAttribute('aria-current');
-  });
-  const d = sidebar.querySelector(`details[data-jurusan="${idJurusan}"]`);
-  if (d) d.open = true;
-}
-
-function remah(...item) {
-  return `<p class="remah"><a href="#/">Dashboard</a>${item.map(([t, h]) => ` / ${h ? `<a href="${h}">${t}</a>` : t}`).join('')}</p>`;
-}
-
-function dashboard() {
+async function dashboard(nomor) {
   content.innerHTML = `
-    <h1>Laboratorium virtual</h1>
-    <p class="pengantar">Untuk mahasiswa tingkat 1 yang sedang membangun dasar di jurusannya. Baca konsepnya, amati modelnya, lalu uji pemahamanmu.</p>
-    <p class="pengantar">Pilih jurusan untuk melihat laboratoriumnya. Tanda ${CEK} berarti praktikum sudah bisa diakses.</p>
-    <div class="kartu-grid">${JURUSAN.map((j) => {
-      const siap = j.lab.flatMap(aktif);
-      return `<a class="kartu kartu-${j.id}" href="${url(j.id)}">
-        <span class="kode">${j.kode}</span>
-        <span class="nama">${j.nama}</span>
-        ${siap.map((p) => `<span class="siap">${CEK}${p.nama}</span>`).join('')}
-      </a>`;
-    }).join('')}</div>`;
+    <section class="panggung-utama" aria-label="Animasi 3D isi laboratorium">
+      <div class="narasi">
+        <h1>Laboratorium virtual untuk mahasiswa tingkat 1</h1>
+        <p class="narasi-kode"></p>
+        <p class="narasi-teks"></p>
+        <button type="button" class="jeda" hidden>Jeda</button>
+      </div>
+      <div class="layar"></div>
+      <div class="pilih-animasi" role="group" aria-label="Pilih animasi"></div>
+    </section>
+    <div class="kartu-jurusan">${JURUSAN.map((j) => `<a href="${url(j.id)}"><strong>Jurusan ${j.kode}</strong><span>${j.nama}</span></a>`).join('')}</div>`;
+  try {
+    const { pasangAnimasi } = await import('./animasi.js');
+    if (nomor === urutan) bersihkan = pasangAnimasi(content.querySelector('.panggung-utama'));
+  } catch (e) {
+    console.error(e);
+    if (nomor === urutan) content.querySelector('.narasi-teks').textContent = 'Animasi 3D tidak bisa ditampilkan di peramban ini. Pilih jurusan di bawah untuk membuka modulnya.';
+  }
 }
 
 function halamanJurusan(j) {
-  content.innerHTML = `${remah([j.kode])}<h1>${j.kode}: ${j.nama}</h1>
-    <ul class="daftar-lab">${j.lab.map((l) => {
-      const siap = aktif(l);
-      return `<li><a class="judul-lab" href="${url(j.id, l.id)}">${l.nama}</a>
-        ${siap.length ? siap.map((p) => `<a class="tautan-praktikum" href="${url(j.id, l.id, p.id)}">${CEK}${p.nama}</a>`).join('')
-          : '<span class="belum">Belum ada isi</span>'}</li>`;
+  content.innerHTML = `${remah([j.kode])}<h1>${j.nama}</h1>
+    <ul class="kisi">${j.lab.map((l) => {
+      const n = modulLab(l).length;
+      return `<li><a class="kotak${n ? '' : ' kosong'}" href="${url(j.id, l.id)}"><strong>${l.nama}</strong><span>${n ? `${CEK}${n} modul` : 'Belum ada modul'}</span></a></li>`;
     }).join('')}</ul>`;
 }
 
 function halamanLab(j, l) {
-  const siap = aktif(l);
+  const daftar = modulLab(l);
   content.innerHTML = `${remah([j.kode, url(j.id)], [l.nama])}<h1>${l.nama}</h1>
-    ${siap.length ? `<ul class="daftar-lab">${siap.map((p) => `<li><a class="tautan-praktikum" href="${url(j.id, l.id, p.id)}">${CEK}${p.nama}</a></li>`).join('')}</ul>`
-      : `<p>Praktikum untuk laboratorium ini belum diisi.</p><p><a href="${url(j.id)}">Lihat laboratorium lain di ${j.kode}</a></p>`}`;
+    ${daftar.length ? l.praktikum.map((p) => `<h2 class="judul-praktikum">${p.nama}</h2>
+      <ul class="kisi">${p.modul.map((m) => `<li><a class="kotak" href="${url(j.id, l.id, m.id)}"><strong>${m.nama}</strong><span>${CEK}${m.bagian}</span></a></li>`).join('')}</ul>`).join('')
+      : `<p>Modul untuk laboratorium ini belum diisi.</p><p><a href="${url(j.id)}">Lihat laboratorium lain di ${j.kode}</a></p>`}`;
 }
 
-async function halamanPraktikum(j, l, p, nomor) {
-  content.innerHTML = `${remah([j.kode, url(j.id)], [l.nama, url(j.id, l.id)], [p.nama])}<h1>${p.nama}</h1><div id="modul"><p>Memuat praktikum…</p></div>`;
-  const wadah = document.getElementById('modul');
+async function halamanModul(j, l, m, nomor) {
+  const daftar = modulLab(l);
+  const ke = daftar.findIndex((x) => x.id === m.id);
+  const pindah = (x, teks) => (x ? `<a href="${url(j.id, l.id, x.id)}">${teks}: ${x.nama}</a>` : '<span></span>');
+  content.innerHTML = `${remah([j.kode, url(j.id)], [l.nama, url(j.id, l.id)], [m.nama])}<h1>${m.praktikum.nama}</h1><div id="modul"><p>Memuat modul…</p></div>
+    <nav class="pindah" aria-label="Modul lain">${pindah(daftar[ke - 1], 'Sebelumnya')}${pindah(daftar[ke + 1], 'Berikutnya')}</nav>`;
+  const wadah = $('modul');
   try {
-    const modul = await import(`./praktikum/${p.modul}.js`);
+    const berkas = await import(`./praktikum/${m.praktikum.berkas}.js`);
     if (nomor !== urutan) return;
     wadah.innerHTML = '';
-    bersihkan = modul.pasang(wadah) || null;
+    bersihkan = berkas.pasang(wadah, m.id) || null;
   } catch (e) {
     console.error(e);
-    if (nomor === urutan) wadah.innerHTML = '<p class="umpan salah">Praktikum gagal dimuat. Muat ulang halaman, atau coba peramban lain yang mendukung WebGL.</p>';
+    if (nomor === urutan) wadah.innerHTML = '<p class="umpan salah">Modul gagal dimuat. Muat ulang halaman, atau coba peramban lain yang mendukung WebGL.</p>';
   }
 }
 
@@ -92,18 +89,20 @@ function tutupMenu() {
 function rute() {
   const nomor = ++urutan;
   if (bersihkan) { bersihkan(); bersihkan = null; }
-  const [idJ, idL, idP] = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  const [idJ, idL, idM] = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   const j = JURUSAN.find((x) => x.id === idJ);
   const l = j?.lab.find((x) => x.id === idL);
-  const p = l && aktif(l).find((x) => x.id === idP);
-  if (!idJ) dashboard();
-  else if ((idP && !p) || (idL && !l) || !j) content.innerHTML = '<h1>Halaman tidak ditemukan</h1><p><a href="#/">Kembali ke dashboard</a></p>';
-  else if (p) halamanPraktikum(j, l, p, nomor);
+  // Alamat lama memakai id praktikum. Arahkan ke halaman laboratoriumnya.
+  if (l?.praktikum?.some((p) => p.id === idM)) { location.replace(url(j.id, l.id)); return; }
+  const m = l && modulLab(l).find((x) => x.id === idM);
+  gambarMenu(j, l, m);
+  if (!idJ) dashboard(nomor);
+  else if ((idM && !m) || (idL && !l) || !j) content.innerHTML = '<h1>Halaman tidak ditemukan</h1><p><a href="#/">Kembali ke dashboard</a></p>';
+  else if (m) halamanModul(j, l, m, nomor);
   else if (l) halamanLab(j, l);
   else halamanJurusan(j);
-  const judul = p?.nama || l?.nama || j?.kode;
+  const judul = m?.nama || l?.nama || j?.kode;
   document.title = judul ? `${judul} | Laboratory Center` : 'Laboratory Center';
-  tandaiMenu(idJ);
   tutupMenu();
   window.scrollTo(0, 0);
 }
@@ -112,8 +111,7 @@ toggle.addEventListener('click', () => {
   const buka = document.body.classList.toggle('menu-buka');
   toggle.setAttribute('aria-expanded', String(buka));
 });
-document.getElementById('backdrop').addEventListener('click', tutupMenu);
+$('backdrop').addEventListener('click', tutupMenu);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') tutupMenu(); });
 window.addEventListener('hashchange', rute);
-gambarMenu();
 rute();

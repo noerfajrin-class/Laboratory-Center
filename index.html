@@ -4,22 +4,28 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Laboratory Center</title>
-  <meta name="description" content="Laboratorium virtual untuk jurusan AE, DE, ME, dan FE.">
+  <meta name="description" content="Laboratorium virtual untuk jurusan AE, DE, FE, dan ME.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/style.css">
   <script type="importmap">
     { "imports": { "three": "./vendor/three/three.module.min.js" } }
   </script>
 </head>
-<body>
+<body class="tanpa-menu">
   <header class="topbar">
-    <button id="menu-toggle" class="menu-toggle" aria-label="Buka menu" aria-controls="sidebar" aria-expanded="false">☰</button>
-    <a class="brand" href="#/">Laboratory Center</a>
+    <div class="merek">
+      <button id="menu-toggle" class="menu-toggle" aria-label="Buka menu laboratorium" aria-controls="sidebar" aria-expanded="false">☰</button>
+      <a class="brand" href="#/">Laboratory Center</a>
+    </div>
+    <nav id="nav-jurusan" class="nav-jurusan" aria-label="Jurusan"></nav>
   </header>
   <div class="layout">
-    <nav id="sidebar" class="sidebar" aria-label="Menu laboratorium"></nav>
+    <nav id="sidebar" class="sidebar" aria-label="Laboratorium dan modul"></nav>
     <div id="backdrop" class="backdrop"></div>
-    <main id="content" class="content" tabindex="-1"><p>Memuat… Jika halaman ini tidak berubah, buka lewat server web, bukan dengan klik ganda pada berkas.</p></main>
+    <div class="kolom">
+      <main id="content" class="content" tabindex="-1"><p>Memuat… Jika halaman ini tidak berubah, buka lewat server web, bukan dengan klik ganda pada berkas.</p></main>
+      <footer class="footer"><p>Laboratory Center, Politeknik Manufaktur Bandung</p><p>Dibuat oleh Noer Fajrin</p></footer>
+    </div>
   </div>
   <script type="module" src="js/app.js"></script>
 </body>

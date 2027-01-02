@@ -19,8 +19,8 @@ function gambarDiagram(d, aktif) {
     ${d.simpul.map(bentuk).join('')}</svg>`;
 }
 
-export function pasang(wadah) {
-  return pasangTopik(wadah, 'Baca materinya, prediksi keluaran program, lalu telusuri alurnya langkah demi langkah.', TOPIK, (t, isi) => {
+export function pasang(wadah, id) {
+  return pasangTopik(wadah, id, TOPIK, (t, isi) => {
     isi.innerHTML = `
       <section class="bacaan"><h2>${t.nama}</h2>${t.teks}</section>
       <form class="atur" novalidate>${t.kontrol.map((k) => (k.jenis === 'cek'
