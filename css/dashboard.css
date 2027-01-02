@@ -16,12 +16,12 @@
 .petak-animasi {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
 }
 
 .petak {
-  height: clamp(240px, 21vw, 320px);
+  height: clamp(200px, 19vw, 270px);
   border-radius: 18px;
   background: var(--3d-latar);
 }
@@ -128,13 +128,12 @@
 /* ---------- Tablet dan layar kecil ---------- */
 
 @media (max-width: 900px) {
-  .kisi,
-  .petak-animasi {
+  .kisi {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .petak {
-    height: 200px;
+    height: 180px;
   }
 }
 
@@ -155,6 +154,7 @@
   }
 
   .petak-animasi {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: .5rem;
   }
 

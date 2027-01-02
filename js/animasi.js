@@ -6,7 +6,7 @@ import { warna } from './warna.js';
 const W = {
   toska: warna('3d-utama'), kedua: warna('3d-kedua'), muda: warna('3d-muda'), selesai: warna('3d-selesai'), kuning: warna('3d-sorot'),
   tutup: warna('3d-tutup'), bola: warna('3d-bola'), putih: warna('3d-lembaran'),
-  abu: warna('logam-baja'), kikir: warna('logam-kikir'), gelap: warna('logam-gelap'), logam: warna('logam-cair'), kayu: warna('bahan-kayu'),
+  abu: warna('logam-baja'), kikir: warna('logam-kikir'), gelap: warna('logam-gelap'), logam: warna('logam-cair'), kayu: warna('bahan-kayu'), karet: warna('ban-mobil'), kaca: warna('kaca-mobil'), surya: warna('panel-surya'), bahaya: warna('kabel-tegangan-tinggi'),
   simpul: warna('alir-3d-kotak'), jalur: warna('alir-3d-jalur'), penanda: warna('alir-3d-penanda'), langkah: warna('alir-aktif'),
 };
 const jepit = (x) => Math.min(1, Math.max(0, x));
@@ -261,16 +261,136 @@ function mengecor(g) {
   };
 }
 
+// Matahari dan angin mengisi baterai pada siang hari, lalu baterai menyalakan rumah pada malam hari.
+function energiTerbarukan(g) {
+  const siang = new THREE.Color(W.bola);
+  kotak(g, [330, 8, 130], W.selesai, [0, -84, 0]);
+  // Turbin angin
+  benda(g, new THREE.CylinderGeometry(3.5, 7, 150, 20), W.putih, [-112, -5, -20]);
+  kotak(g, [14, 14, 30], W.abu, [-112, 72, -14]);
+  const rotor = new THREE.Group();
+  rotor.position.set(-112, 72, 5);
+  benda(rotor, new THREE.SphereGeometry(8, 20, 14), W.abu);
+  for (let i = 0; i < 3; i++) {
+    const bilah = new THREE.Group();
+    bilah.rotation.z = (i * Math.PI * 2) / 3;
+    kotak(bilah, [10, 62, 3], W.putih, [0, 36, 0]);
+    rotor.add(bilah);
+  }
+  g.add(rotor);
+  // Panel surya
+  const panel = new THREE.Group();
+  panel.position.set(-18, -38, 0);
+  panel.rotation.x = 0.75;
+  kotak(panel, [92, 62, 4], W.abu);
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) kotak(panel, [20, 17, 2], W.surya, [-33 + i * 22, -19 + j * 19, 3]);
+  g.add(panel);
+  kotak(g, [6, 42, 6], W.gelap, [-18, -60, -8]);
+  // Baterai dengan lima ruas penunjuk isi
+  kotak(g, [34, 62, 30], W.gelap, [62, -49, 0]);
+  const ruas = [0, 1, 2, 3, 4].map((i) => kotak(g, [26, 8, 3], W.putih, [62, -72 + i * 11.5, 16]));
+  // Rumah
+  kotak(g, [56, 46, 50], W.muda, [122, -57, 0]);
+  const atap = benda(g, new THREE.ConeGeometry(46, 30, 4).rotateY(Math.PI / 4), W.tutup, [122, -19, 0]);
+  atap.scale.set(1, 1, 0.9);
+  const jendela = [-13, 13].map((x) => kotak(g, [15, 17, 2], W.gelap, [122 + x, -54, 26]));
+  const matahari = new THREE.Mesh(new THREE.SphereGeometry(15, 28, 18), bahan(W.kuning, { emissive: W.kuning, emissiveIntensity: 0.6 }));
+  g.add(matahari);
+  // Kabel dan butir arus listrik di depan benda
+  const kabel = [[[-112, -76], [62, -76]], [[62, -76], [122, -76]]];
+  kabel.forEach(([a, b]) => kotak(g, [b[0] - a[0], 3, 3], W.gelap, [(a[0] + b[0]) / 2, -78, 42]));
+  const butir = (n) => Array.from({ length: n }, () => { const m = new THREE.Mesh(new THREE.SphereGeometry(4.5, 14, 10), bahan(siang)); g.add(m); return m; });
+  const masuk = butir(5); const keluar = butir(2);
+  const kosong = new THREE.Color(W.putih); const penuh = new THREE.Color(W.kedua);
+  return (t) => {
+    rotor.rotation.z = -t * Math.PI * 2 * 5;
+    const hari = jepit(t / 0.56);
+    matahari.position.set(-150 + 300 * hari, 30 + 78 * Math.sin(Math.PI * hari), -60);
+    matahari.visible = t < 0.56;
+    const isi = 5 * (antara(t, 0.05, 0.52) - antara(t, 0.6, 0.97));
+    ruas.forEach((r, i) => r.material.color.lerpColors(kosong, penuh, jepit(isi - i)));
+    const malam = t > 0.58 && t < 0.97;
+    jendela.forEach((j) => { j.material.color.set(malam ? W.kuning : W.gelap); j.material.emissive.set(W.kuning); j.material.emissiveIntensity = malam ? 0.6 : 0; });
+    masuk.forEach((m, i) => { m.visible = t > 0.05 && t < 0.54; m.position.set(-112 + 174 * ((t * 7 + i / 5) % 1), -78, 46); });
+    keluar.forEach((m, i) => { m.visible = malam; m.position.set(62 + 60 * ((t * 9 + i / 2) % 1), -78, 46); });
+  };
+}
+
+// Urutan perawatan: cabut pemutus tegangan tinggi, angkat mobil, turunkan baterai lama, pasang baterai baru.
+function mobilListrik(g) {
+  kotak(g, [330, 6, 150], W.abu, [0, -88, 0]);
+  for (const s of [-1, 1]) kotak(g, [16, 172, 16], W.toska, [s * 20, 0, -66]);
+  const mobil = new THREE.Group();
+  g.add(mobil);
+  for (const s of [-1, 1]) kotak(mobil, [12, 6, 120], W.gelap, [s * 20, -9, -8]); // lengan pengangkat
+  const bodi = new THREE.Shape();
+  [[-112, 4], [-112, 30], [-100, 38], [-62, 42], [-34, 68], [36, 68], [70, 42], [104, 36], [112, 26], [112, 4]].forEach(([x, y], i) => (i ? bodi.lineTo(x, y) : bodi.moveTo(x, y)));
+  bodi.closePath();
+  const pelat = (bentuk, tebal) => new THREE.ExtrudeGeometry(bentuk, { depth: tebal, bevelEnabled: false }).translate(0, 0, -tebal / 2);
+  benda(mobil, pelat(bodi, 84), W.kedua);
+  const kaca = (titik) => benda(mobil, pelat(new THREE.Shape(titik.map((p) => new THREE.Vector2(...p))), 86), W.kaca);
+  kaca([[-52, 42], [-31, 62], [-3, 62], [-3, 42]]);
+  kaca([[3, 42], [3, 62], [33, 62], [58, 42]]);
+  for (const x of [-72, 72]) for (const z of [-38, 38]) {
+    benda(mobil, new THREE.CylinderGeometry(20, 20, 14, 32).rotateX(Math.PI / 2), W.karet, [x, 4, z]);
+    benda(mobil, new THREE.CylinderGeometry(10, 10, 16, 24).rotateX(Math.PI / 2), W.abu, [x, 4, z]);
+  }
+  kotak(mobil, [3, 7, 18], W.kuning, [113, 24, 26]);
+  const colokan = kotak(mobil, [14, 10, 12], W.bahaya, [0, 24, 46]);
+  const baterai = (rona) => {
+    const b = new THREE.Group();
+    kotak(b, [96, 11, 62], rona);
+    for (let i = 0; i < 4; i++) kotak(b, [18, 3, 50], W.gelap, [-34 + i * 22.5, 6, 0]);
+    g.add(b);
+    return b;
+  };
+  const lama = baterai(W.bahaya); const baru = baterai(W.selesai);
+  const meja = new THREE.Group();
+  kotak(meja, [104, 5, 66], W.gelap);
+  g.add(meja);
+  const tiang = kotak(g, [14, 1, 14], W.gelap);
+  const baut = [[-40, 24], [40, 24], [-40, -24], [40, -24]].map(([x, z]) => ({ x, z, m: benda(g, new THREE.CylinderGeometry(3.5, 3.5, 9, 12), W.abu) }));
+  g.position.y = 10;
+  g.scale.setScalar(0.88);
+  return (t) => {
+    const naik = antara(t, 0.1, 0.22) - antara(t, 0.88, 0.97);
+    const y = -65 + 78 * naik;
+    mobil.position.y = y;
+    const cabut = antara(t, 0.03, 0.08) - antara(t, 0.82, 0.87);
+    colokan.position.z = 46 + 34 * cabut;
+    // Baut dilepas sebelum baterai lama turun, lalu dipasang lagi setelah baterai baru masuk.
+    const lepas = antara(t, 0.3, 0.37) - antara(t, 0.74, 0.8);
+    baut.forEach(({ x, z, m }) => { m.position.set(x, y - 8 - 26 * lepas, z); m.rotation.y = lepas * 12; m.visible = naik > 0.3 && lepas < 0.98; });
+    const pasang = y - 2; const bawah = -58;
+    const turun = antara(t, 0.38, 0.47); const geserLama = antara(t, 0.47, 0.56);
+    const geserBaru = antara(t, 0.55, 0.64); const angkat = antara(t, 0.64, 0.73);
+    lama.visible = geserLama < 1;
+    lama.position.set(0, pasang + (bawah - pasang) * turun, 130 * geserLama);
+    lama.scale.setScalar(1 - 0.999 * antara(t, 0.53, 0.56));
+    baru.visible = t > 0.55;
+    baru.position.set(0, bawah + (pasang - bawah) * angkat, 130 * (1 - geserBaru));
+    baru.scale.setScalar(0.001 + 0.999 * antara(t, 0.55, 0.58));
+    // Meja angkat menopang baterai selama dilepas dan dipasang.
+    const topang = antara(t, 0.24, 0.3) * (1 - turun) + angkat * (1 - antara(t, 0.8, 0.86));
+    const my = bawah - 9 + (pasang - bawah) * topang;
+    meja.position.y = my;
+    meja.visible = tiang.visible = naik > 0.6;
+    tiang.scale.y = Math.max(1, my + 85); tiang.position.y = (my - 85) / 2;
+  };
+}
+
 const ADEGAN = {
   lembar: { kode: 'DE', nama: 'Kubus dibuka menjadi lembaran', lama: 9, lebar: 410, pandang: -0.5, buat: kubusLembaran },
   urut: { kode: 'AE', nama: 'Bubble sort mengurutkan enam angka', lama: 14, lebar: 290, pandang: -0.25, buat: bubbleSort },
   cekung: { kode: 'DE', nama: 'Bola melubangi kubus', lama: 9, lebar: 190, pandang: -0.5, buat: kubusBola },
   kikir: { kode: 'ME', nama: 'Mengikir benda kerja di ragum', lama: 11, lebar: 370, pandang: -0.55, buat: mengikir },
+  energi: { kode: 'AE', nama: 'Panel surya dan turbin angin mengisi baterai', lama: 14, lebar: 400, pandang: -0.25, buat: energiTerbarukan },
+  mobil: { kode: 'AE', nama: 'Melepas dan memasang baterai mobil listrik', lama: 18, lebar: 340, pandang: -0.45, buat: mobilListrik },
   alir: { kode: 'AE', nama: 'Diagram alir dengan dua jalur', lama: 10, lebar: 270, buat: diagramAlir },
   cor: { kode: 'FE', nama: 'Logam cair mengisi cetakan', lama: 12, lebar: 230, buat: mengecor },
 };
 // Urutan petak di dashboard. Ubah di sini untuk mengganti animasinya.
-const PETAK = ['lembar', 'urut', 'cekung', 'kikir'];
+const PETAK = ['lembar', 'urut', 'cekung', 'kikir', 'energi', 'mobil'];
 const JARAK = 415;
 
 // Semua petak digambar oleh satu renderer, masing-masing di daerah layarnya sendiri.
