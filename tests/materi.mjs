@@ -6,7 +6,7 @@ import { JURUSAN } from '../js/data.js';
 
 const akar = new URL('../', import.meta.url);
 const dir = new URL('materi/algoritma/', akar);
-const modul = JURUSAN[0].lab[0].praktikum[0].modul.filter((m) => m.bagian === 'Materi').map((m) => `${m.id}.html`);
+const modul = JURUSAN[0].lab[0].modul[0].isi.filter((m) => m.bagian === 'Materi').map((m) => `${m.id}.html`);
 assert.deepEqual(readdirSync(dir).filter((n) => n.endsWith('.html')).sort(), [...modul].sort(), 'daftar bab di js/data.js harus sama dengan berkasnya');
 let jumlah = 0;
 for (const berkas of modul) {

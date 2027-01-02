@@ -7,18 +7,21 @@ const toggle = $('menu-toggle');
 const CEK = '<span class="cek" role="img" aria-label="Sudah bisa diakses" title="Sudah bisa diakses">✓</span>';
 
 const url = (...bagian) => '#/' + bagian.join('/');
-// Semua modul di satu laboratorium, lengkap dengan praktikum asalnya.
-const modulLab = (lab) => (lab.praktikum || []).flatMap((p) => p.modul.map((m) => ({ ...m, praktikum: p })));
+const modulLab = (lab) => lab.modul || [];
 let bersihkan = null;
 let urutan = 0;
 
-function gambarMenu(j, l, m) {
+// Isi modul hanya tampil di sidebar saat modulnya sedang dibuka.
+function gambarMenu(j, l, m, b) {
   document.body.classList.toggle('tanpa-menu', !j);
   $('nav-jurusan').innerHTML = JURUSAN.map((x) =>
     `<a href="${url(x.id)}" title="${x.nama}"${x === j ? ' aria-current="true"' : ''}>${x.kode}</a>`).join('');
+  const tanda = (ya) => (ya ? ' aria-current="page"' : '');
+  const menuIsi = (x, y) => (y !== m ? '' : `<ul>${y.isi.map((z) =>
+    `<li><a class="nav-isi" href="${url(j.id, x.id, y.id, z.id)}"${tanda(z === b)}>${z.nama}</a></li>`).join('')}</ul>`);
   sidebar.innerHTML = !j ? '' : `<p class="judul-menu">${j.nama}</p><ul>${j.lab.map((x) => {
-    const daftar = modulLab(x).map((y) => `<li><a class="nav-modul" href="${url(j.id, x.id, y.id)}"${x === l && y.id === m?.id ? ' aria-current="page"' : ''}>${CEK}<span>${y.nama}</span></a></li>`).join('');
-    return `<li><a class="nav-lab" href="${url(j.id, x.id)}"${x === l && !m ? ' aria-current="page"' : ''}>${x.nama}</a>${daftar ? `<ul>${daftar}</ul>` : ''}</li>`;
+    const daftar = modulLab(x).map((y) => `<li><a class="nav-modul" href="${url(j.id, x.id, y.id)}"${tanda(y === m && !b)}>${CEK}<span>${y.nama}</span></a>${menuIsi(x, y)}</li>`).join('');
+    return `<li><a class="nav-lab" href="${url(j.id, x.id)}"${tanda(x === l && !m)}>${x.nama}</a>${daftar ? `<ul>${daftar}</ul>` : ''}</li>`;
   }).join('')}</ul>`;
 }
 
@@ -53,23 +56,26 @@ function halamanJurusan(j) {
 function halamanLab(j, l) {
   const daftar = modulLab(l);
   content.innerHTML = `${remah([j.kode, url(j.id)], [l.nama])}<h1>${l.nama}</h1>
-    ${daftar.length ? l.praktikum.map((p) => `<h2 class="judul-praktikum">${p.nama}</h2>
-      <ul class="kisi">${p.modul.map((m) => `<li><a class="kotak" href="${url(j.id, l.id, m.id)}"><strong>${m.nama}</strong><span>${CEK}${m.bagian}</span></a></li>`).join('')}</ul>`).join('')
+    ${daftar.length ? `<ul class="kisi">${daftar.map((m) => `<li><a class="kotak" href="${url(j.id, l.id, m.id)}"><strong>${m.nama}</strong><span>${CEK}Modul</span></a></li>`).join('')}</ul>`
       : `<p>Modul untuk laboratorium ini belum diisi.</p><p><a href="${url(j.id)}">Lihat laboratorium lain di ${j.kode}</a></p>`}`;
 }
 
-async function halamanModul(j, l, m, nomor) {
-  const daftar = modulLab(l);
-  const ke = daftar.findIndex((x) => x.id === m.id);
-  const pindah = (x, teks) => (x ? `<a href="${url(j.id, l.id, x.id)}">${teks}: ${x.nama}</a>` : '<span></span>');
-  content.innerHTML = `${remah([j.kode, url(j.id)], [l.nama, url(j.id, l.id)], [m.nama])}<h1>${m.praktikum.nama}</h1><div id="modul"><p>Memuat modul…</p></div>
-    <nav class="pindah" aria-label="Modul lain">${pindah(daftar[ke - 1], 'Sebelumnya')}${pindah(daftar[ke + 1], 'Berikutnya')}</nav>`;
+function halamanModul(j, l, m) {
+  content.innerHTML = `${remah([j.kode, url(j.id)], [l.nama, url(j.id, l.id)], [m.nama])}<h1>${m.nama}</h1>
+    <ol class="daftar-bab">${m.isi.map((b) => `<li><a href="${url(j.id, l.id, m.id, b.id)}"><strong>${b.nama}</strong><span>${b.bagian}</span></a></li>`).join('')}</ol>`;
+}
+
+async function halamanIsi(j, l, m, b, nomor) {
+  const ke = m.isi.indexOf(b);
+  const pindah = (x, teks) => (x ? `<a href="${url(j.id, l.id, m.id, x.id)}">${teks}: ${x.nama}</a>` : '<span></span>');
+  content.innerHTML = `${remah([j.kode, url(j.id)], [l.nama, url(j.id, l.id)], [m.nama, url(j.id, l.id, m.id)], [b.nama])}<h1>${m.nama}</h1><div id="modul"><p>Memuat modul…</p></div>
+    <nav class="pindah" aria-label="Bagian lain">${pindah(m.isi[ke - 1], 'Sebelumnya')}${pindah(m.isi[ke + 1], 'Berikutnya')}</nav>`;
   const wadah = $('modul');
   try {
-    const berkas = await import(`./praktikum/${m.praktikum.berkas}.js`);
+    const berkas = await import(`./praktikum/${m.berkas}.js`);
     if (nomor !== urutan) return;
     wadah.innerHTML = '';
-    bersihkan = berkas.pasang(wadah, m.id) || null;
+    bersihkan = berkas.pasang(wadah, b.id) || null;
   } catch (e) {
     console.error(e);
     if (nomor === urutan) wadah.innerHTML = '<p class="umpan salah">Modul gagal dimuat. Muat ulang halaman, atau coba peramban lain yang mendukung WebGL.</p>';
@@ -84,19 +90,22 @@ function tutupMenu() {
 function rute() {
   const nomor = ++urutan;
   if (bersihkan) { bersihkan(); bersihkan = null; }
-  const [idJ, idL, idM] = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  const [idJ, idL, idM, idB] = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   const j = JURUSAN.find((x) => x.id === idJ);
   const l = j?.lab.find((x) => x.id === idL);
-  // Alamat lama memakai id praktikum. Arahkan ke halaman laboratoriumnya.
-  if (l?.praktikum?.some((p) => p.id === idM)) { location.replace(url(j.id, l.id)); return; }
   const m = l && modulLab(l).find((x) => x.id === idM);
-  gambarMenu(j, l, m);
+  // Alamat lama belum memuat nama modul, misalnya #/ae/komputer-informatika/if.
+  const lama = l && !m && modulLab(l).find((x) => x.isi.some((y) => y.id === idM));
+  if (lama) { location.replace(url(j.id, l.id, lama.id, idM)); return; }
+  const b = m?.isi.find((x) => x.id === idB);
+  gambarMenu(j, l, m, b);
   if (!idJ) dashboard(nomor);
-  else if ((idM && !m) || (idL && !l) || !j) content.innerHTML = '<h1>Halaman tidak ditemukan</h1><p><a href="#/">Kembali ke dashboard</a></p>';
-  else if (m) halamanModul(j, l, m, nomor);
+  else if (!j || (idL && !l) || (idM && !m) || (idB && !b)) content.innerHTML = '<h1>Halaman tidak ditemukan</h1><p><a href="#/">Kembali ke dashboard</a></p>';
+  else if (b) halamanIsi(j, l, m, b, nomor);
+  else if (m) halamanModul(j, l, m);
   else if (l) halamanLab(j, l);
   else halamanJurusan(j);
-  const judul = m?.nama || l?.nama || j?.kode;
+  const judul = b?.nama || m?.nama || l?.nama || j?.kode;
   document.title = judul ? `${judul} | Laboratory Center` : 'Laboratory Center';
   tutupMenu();
   window.scrollTo(0, 0);

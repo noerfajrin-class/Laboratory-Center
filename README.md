@@ -2,7 +2,7 @@
 
 Kerangka laboratorium virtual untuk jurusan AE, DE, FE, dan ME. Dibuat dengan HTML, CSS, JavaScript, dan Three.js, tanpa proses build. Sasarannya mahasiswa tingkat 1 yang sedang mempelajari konsep dasar di jurusannya.
 
-| Jurusan | Praktikum yang sudah bisa diakses |
+| Jurusan | Modul yang sudah bisa diakses |
 |---|---|
 | AE | Algoritma dan Pemrograman (pre test, 12 bab materi, dan empat simulasi alur percabangan dan perulangan) |
 | DE | CAD Basic Modeling, dibagi menjadi Matematika (balok dan lembaran, jaring-jaring) dan Gambar Teknik (3D ke 2D, 2D ke 3D) |
@@ -15,9 +15,9 @@ Buka lewat server web, misalnya `python3 -m http.server`, lalu buka `http://loca
 
 ## Menambah isi
 
-1. Ubah nama jurusan, laboratorium, praktikum, atau modul di `js/data.js`. Header, sidebar, dan kartu mengikuti berkas itu.
-2. `berkas` pada praktikum menunjuk ke `js/praktikum/`. Setiap `id` modul harus sama dengan `id` topik di berkas itu.
-3. Berkas praktikum mengekspor fungsi `pasang(wadah, id)` yang mengisi halaman modul dan, bila perlu, mengembalikan fungsi pembersih.
+1. Ubah nama jurusan, laboratorium, modul, atau isi modul di `js/data.js`. Header, sidebar, dan kartu mengikuti berkas itu. Susunannya: jurusan, lab, modul (misalnya Algoritma dan Pemrograman), lalu isi modul (bab atau topik).
+2. `berkas` pada modul menunjuk ke `js/praktikum/`. Setiap `id` isi harus sama dengan `id` topik di berkas itu.
+3. Berkas praktikum mengekspor fungsi `pasang(wadah, id)` yang mengisi halaman bab atau topik dan, bila perlu, mengembalikan fungsi pembersih.
 4. Animasi 3D di dashboard ada di `js/animasi.js`, satu fungsi untuk tiap adegan. Daftar `PETAK` menentukan empat animasi yang tampil.
 
 Rumus ada di `js/hitung.js` dan diuji dengan `node tests/hitung.mjs`. Materi AE ada di `js/praktikum/ae-materi.js`. Hasil penelusurannya dicocokkan dengan program C yang sebenarnya lewat `node tests/ae.mjs` (perlu gcc). Editor kode memakai layanan OneCompiler.

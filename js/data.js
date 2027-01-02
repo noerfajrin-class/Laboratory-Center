@@ -1,12 +1,14 @@
-// Satu-satunya tempat untuk mengubah menu: jurusan, laboratorium, praktikum, dan modul.
-// `berkas` menunjuk ke js/praktikum/, dan `id` modul harus sama dengan id topik di berkas itu.
-// Modul AE dengan id `bab-...` dan `pre-test` memuat materi/algoritma/<id>.html.
+// Satu-satunya tempat untuk mengubah menu. Susunannya: jurusan > lab > modul > isi.
+// `modul` adalah judul modul di satu laboratorium, misalnya Algoritma dan Pemrograman.
+// `isi` adalah bab atau topik di dalam modul itu.
+// `berkas` menunjuk ke js/praktikum/, dan `id` isi harus sama dengan id topik di berkas itu.
+// Di modul AE, isi dengan id `bab-...` dan `pre-test` memuat materi/algoritma/<id>.html.
 export const JURUSAN = [
   {
     id: 'ae', kode: 'AE', nama: 'Teknik Otomasi Manufaktur dan Mekatronika',
     lab: [
-      { id: 'komputer-informatika', nama: 'Lab. Komputer dan Informatika', praktikum: [
-        { id: 'algoritma-pemrograman', nama: 'Algoritma dan Pemrograman', berkas: 'ae', modul: [
+      { id: 'komputer-informatika', nama: 'Lab. Komputer dan Informatika', modul: [
+        { id: 'algoritma-pemrograman', nama: 'Algoritma dan Pemrograman', berkas: 'ae', isi: [
           { id: 'pre-test', bagian: 'Materi', nama: 'Pre Test' },
           { id: 'bab-1', bagian: 'Materi', nama: 'Bab 1. Pengantar Algoritma' },
           { id: 'bab-2', bagian: 'Materi', nama: 'Bab 2. Struktur Dasar Algoritma' },
@@ -36,8 +38,8 @@ export const JURUSAN = [
     id: 'de', kode: 'DE', nama: 'Teknik Perancangan Manufaktur',
     // TODO: ganti dengan nama laboratorium DE yang resmi.
     lab: [
-      { id: 'lab-de', nama: 'Laboratorium DE (nama menyusul)', praktikum: [
-        { id: 'cad-basic-modeling', nama: 'CAD Basic Modeling', berkas: 'de', modul: [
+      { id: 'lab-de', nama: 'Laboratorium DE (nama menyusul)', modul: [
+        { id: 'cad-basic-modeling', nama: 'CAD Basic Modeling', berkas: 'de', isi: [
           { id: 'balok', bagian: 'Matematika', nama: 'Balok dan lembaran' },
           { id: 'jaring', bagian: 'Matematika', nama: 'Jaring-jaring' },
           { id: '3d2d', bagian: 'Gambar Teknik', nama: '3D ke 2D' },
@@ -48,8 +50,8 @@ export const JURUSAN = [
   {
     id: 'fe', kode: 'FE', nama: 'Teknik Pengecoran Logam',
     lab: [
-      { id: 'pola-pengecoran', nama: 'Lab. Pola Pengecoran Logam', praktikum: [
-        { id: 'perancangan-tuangan', nama: 'Perancangan Tuangan (Casting Design)', berkas: 'fe', modul: [
+      { id: 'pola-pengecoran', nama: 'Lab. Pola Pengecoran Logam', modul: [
+        { id: 'perancangan-tuangan', nama: 'Perancangan Tuangan (Casting Design)', berkas: 'fe', isi: [
           { id: 'pola', bagian: 'Pola', nama: 'Ukuran pola' },
           { id: 'miring', bagian: 'Pola', nama: 'Kemiringan pola' },
           { id: 'saluran', bagian: 'Cetakan', nama: 'Saluran tuang' },
@@ -61,8 +63,8 @@ export const JURUSAN = [
   {
     id: 'me', kode: 'ME', nama: 'Teknik Manufaktur',
     lab: [
-      { id: 'mekanik-permesinan-dasar', nama: 'Lab. Mekanik dan Permesinan Dasar', praktikum: [
-        { id: 'kerja-bangku-pemesinan-dasar', nama: 'Kerja Bangku dan Pemesinan Dasar', berkas: 'me', modul: [
+      { id: 'mekanik-permesinan-dasar', nama: 'Lab. Mekanik dan Permesinan Dasar', modul: [
+        { id: 'kerja-bangku-pemesinan-dasar', nama: 'Kerja Bangku dan Pemesinan Dasar', berkas: 'me', isi: [
           { id: 'sorong', bagian: 'Kerja bangku', nama: 'Jangka sorong' },
           { id: 'bor', bagian: 'Kerja bangku', nama: 'Mengebor dan mengetap' },
           { id: 'bubut', bagian: 'Pemesinan dasar', nama: 'Membubut' },
