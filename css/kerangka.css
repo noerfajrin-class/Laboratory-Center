@@ -92,32 +92,50 @@ code {
 
 .nav-jurusan {
   display: flex;
-  align-items: center;
-  gap: .4rem;
+  align-items: stretch;
+  gap: .25rem;
   margin-left: auto;
-  padding: 0 1.5rem;
+  padding: 0 1.25rem;
 }
 
 .nav-jurusan a {
+  position: relative;
   display: grid;
   place-items: center;
   min-width: 60px;
-  height: 44px;
-  border-radius: 22px;
+  min-height: 44px;
   color: var(--tombol-tidak-aktif-teks);
   background: var(--tombol-tidak-aktif-latar);
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
-  transition: background .15s, color .15s;
+  transition: color .2s;
+}
+
+/* Garis tipis yang muncul dari tengah */
+.nav-jurusan a::after {
+  content: '';
+  position: absolute;
+  inset: auto 14px -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--tombol-aktif-garis);
+  transform: scaleX(0);
+  transition: transform .25s ease-out;
 }
 
 .nav-jurusan a:hover {
-  background: var(--tombol-tidak-aktif-sorot);
+  color: var(--tombol-tidak-aktif-sorot);
 }
 
 .nav-jurusan a[aria-current] {
   color: var(--tombol-aktif-teks);
   background: var(--tombol-aktif-latar);
+  font-weight: 700;
+}
+
+.nav-jurusan a:hover::after,
+.nav-jurusan a[aria-current]::after {
+  transform: none;
 }
 
 /* ---------- Sidebar ---------- */
@@ -350,7 +368,8 @@ code {
 
 @media (prefers-reduced-motion: reduce) {
   .sidebar,
-  .nav-jurusan a {
+  .nav-jurusan a,
+  .nav-jurusan a::after {
     transition: none;
   }
 }

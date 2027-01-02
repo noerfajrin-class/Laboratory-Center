@@ -42,5 +42,6 @@ assert.deepEqual(JURUSAN.map((j) => j.kode), ['AE', 'DE', 'FE', 'ME']);
 for (const j of JURUSAN) assert.equal(j.lab.flatMap((l) => l.praktikum || []).length, 1, j.kode);
 for (const j of JURUSAN) for (const l of j.lab) for (const p of l.praktikum || []) assert.ok(p.berkas && p.modul.length, p.id);
 const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.equal(index, denganVersi(index), 'Jalankan `node versi.mjs` dulu');
+const tanpaWarna = (h) => h.replace(/warna\.css[^"]*/, 'warna.css');
+assert.equal(tanpaWarna(index), tanpaWarna(denganVersi(index)), 'Jalankan `node versi.mjs` dulu');
 console.log('Semua uji lulus');

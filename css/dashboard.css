@@ -58,8 +58,8 @@
 }
 
 .kartu-jurusan a:hover {
-  color: var(--tombol-aktif-teks);
-  background: var(--tombol-aktif-latar);
+  color: var(--kartu-sorot-teks);
+  background: var(--kartu-sorot-latar);
 }
 
 .kartu-jurusan strong {

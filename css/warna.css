@@ -31,6 +31,8 @@
   --garis-kolom: #8aa5a8;    /* tepi kolom isian */
   --teks: #1b3344;
   --redup: #506673;
+  --kartu-sorot-latar: var(--biru-tua);  /* kartu jurusan saat kursor di atasnya */
+  --kartu-sorot-teks: #ffffff;
   --fokus: #f59e0b;
   --tersedia: #1b8757;       /* centang modul yang bisa dibuka */
   --area-animasi: linear-gradient(120deg, var(--biru-tua), var(--tosca) 60%, var(--hijau-tosca));
@@ -43,11 +45,12 @@
   --tombol-latar: var(--tosca-tua);            /* tombol utama, misalnya Periksa jawaban */
   --tombol-teks: #ffffff;
   --tombol-sorot-latar: var(--biru-tua);       /* saat kursor di atas tombol utama */
-  --tombol-aktif-latar: var(--biru-tua);       /* pilihan yang sedang dibuka, misalnya AE */
-  --tombol-aktif-teks: #ffffff;
-  --tombol-tidak-aktif-latar: #e6f5f1;         /* pilihan yang tidak sedang dibuka */
-  --tombol-tidak-aktif-teks: var(--biru-tua);
-  --tombol-tidak-aktif-sorot: var(--mint);
+  --tombol-aktif-latar: transparent;           /* jurusan yang sedang dibuka di header */
+  --tombol-aktif-teks: var(--biru-tua);
+  --tombol-aktif-garis: var(--tosca);          /* garis di bawah jurusan yang dibuka */
+  --tombol-tidak-aktif-latar: transparent;     /* jurusan lain di header */
+  --tombol-tidak-aktif-teks: var(--redup);
+  --tombol-tidak-aktif-sorot: var(--tosca-tua); /* teks saat kursor di atasnya */
   --tombol-kedua-latar: #ffffff;               /* tombol pendamping, misalnya Jeda animasi */
   --tombol-kedua-teks: var(--tosca-tua);
   --tombol-kedua-garis: var(--tosca);
