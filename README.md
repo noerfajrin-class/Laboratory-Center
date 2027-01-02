@@ -25,3 +25,5 @@ Rumus ada di `js/hitung.js` dan diuji dengan `node tests/hitung.mjs`. Materi AE 
 Tiap topik ME dan FE ada di berkas sendiri, misalnya `js/praktikum/me-bor.js`. Ruang kerja DE ada di `modul/bentuk/`, disalin dari [Halaman Bentuk](https://github.com/noerfajrin-class/Halaman-Bentuk) pada 2 Januari 2027 dengan warna dan navigasi yang disesuaikan. Perubahan di repositori asalnya tidak ikut otomatis. Ujinya dijalankan satu per satu dengan jalur Three.js, misalnya `node tests/bentuk/net-hinges.mjs vendor/three/three.module.min.js`.
 
 Belum tersedia: asisten AI, pencatatan tindakan mahasiswa, dan nama resmi laboratorium DE. Jangan menyimpan kunci API atau data mahasiswa di repositori ini.
+
+Setiap kali berkas di `css/` atau `js/` berubah, jalankan `node versi.mjs` sebelum commit. Perintah ini memperbarui nomor versi di `index.html`, sehingga browser langsung memuat berkas terbaru.

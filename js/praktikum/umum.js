@@ -88,7 +88,7 @@ export function kerangka(wadah, { tujuan, kontrol, tanya, satuan, catatan, datar
 
 export function panggung(kanvas, posisi) {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xeaf3f2);
+  scene.background = new THREE.Color(0xf1faf7);
   const kamera = new THREE.PerspectiveCamera(40, 1, 1, 8000);
   kamera.position.set(...posisi);
   const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -122,7 +122,7 @@ export function panggung(kanvas, posisi) {
   };
 }
 
-export function garisTepi(mesh, warna = 0x134e4a) {
+export function garisTepi(mesh, warna = 0x205072) {
   mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 30), new THREE.LineBasicMaterial({ color: warna })));
   return mesh;
 }

@@ -1,4 +1,6 @@
 // Jalankan: node tests/hitung.mjs
+import { readFileSync } from 'node:fs';
+import { denganVersi } from '../versi.mjs';
 import assert from 'node:assert/strict';
 import { bentangan, borTap, bubut, frais, jangkaSorong, miring, penambah, pola, saluran } from '../js/hitung.js';
 import { JURUSAN } from '../js/data.js';
@@ -39,4 +41,6 @@ assert.equal(bentangan({ p: 80, l: 50, t: 30, tutup: true }, { w: 600, h: 1200 }
 assert.deepEqual(JURUSAN.map((j) => j.kode), ['AE', 'DE', 'FE', 'ME']);
 for (const j of JURUSAN) assert.equal(j.lab.flatMap((l) => l.praktikum || []).length, 1, j.kode);
 for (const j of JURUSAN) for (const l of j.lab) for (const p of l.praktikum || []) assert.ok(p.berkas && p.modul.length, p.id);
+const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+assert.equal(index, denganVersi(index), 'Jalankan `node versi.mjs` dulu');
 console.log('Semua uji lulus');

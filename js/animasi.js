@@ -2,7 +2,7 @@
 // buat() mengembalikan ubah(t) dengan t dari 0 sampai 1, sehingga adegan bisa digambar di titik mana pun.
 import { THREE, garisTepi } from './praktikum/umum.js';
 
-const W = { toska: 0x0d9488, muda: 0x99f6e4, kuning: 0xfbbf24, abu: 0x94a3b8, gelap: 0x475569, kayu: 0xc08a52, logam: 0xf97316, putih: 0xffffff };
+const W = { toska: 0x329d9c, muda: 0xcff4d2, kuning: 0xfbbf24, abu: 0x94a3b8, gelap: 0x2f4a5e, kayu: 0xc08a52, logam: 0xf97316, putih: 0xffffff };
 const jepit = (x) => Math.min(1, Math.max(0, x));
 // Kemajuan halus dari a ke b.
 const antara = (t, a, b) => { const x = jepit((t - a) / (b - a)); return x * x * (3 - 2 * x); };
@@ -87,7 +87,7 @@ function bubbleSort(g) {
     const l = langkah[Math.floor(u)];
     (l ? l.susunan : akhir).forEach((b, i) => {
       batang[b].position.set(x(i), 0, 0);
-      batang[b].children[0].material.color.set(!l || i >= akhir.length - l.tetap ? 0x22c55e : W.toska);
+      batang[b].children[0].material.color.set(!l || i >= akhir.length - l.tetap ? 0x7be495 : W.toska);
     });
     if (!l) return;
     const f = antara(u % 1, 0.25, 0.9);
@@ -111,7 +111,7 @@ function kubusLembaran(g) {
     arah.rotation.y = (i * Math.PI) / 2;
     const e = new THREE.Group();
     e.position.z = s / 2;
-    sisi(e, [0x5eead4, W.kuning, 0x5eead4, W.kuning][i], s / 2);
+    sisi(e, [0x56c596, W.kuning, 0x56c596, W.kuning][i], s / 2);
     arah.add(e); isi.add(arah);
     return e;
   });
@@ -259,7 +259,7 @@ const ADEGAN = {
   lembar: { kode: 'DE', nama: 'Kubus dibuka menjadi lembaran', lama: 9, lebar: 410, pandang: -0.5, buat: kubusLembaran },
   urut: { kode: 'AE', nama: 'Bubble sort mengurutkan enam angka', lama: 14, lebar: 290, pandang: -0.25, buat: bubbleSort },
   cekung: { kode: 'DE', nama: 'Bola melubangi kubus', lama: 9, lebar: 190, pandang: -0.5, buat: kubusBola },
-  kikir: { kode: 'ME', nama: 'Mengikir benda kerja di ragum', lama: 11, lebar: 300, pandang: -0.55, buat: mengikir },
+  kikir: { kode: 'ME', nama: 'Mengikir benda kerja di ragum', lama: 11, lebar: 370, pandang: -0.55, buat: mengikir },
   alir: { kode: 'AE', nama: 'Diagram alir dengan dua jalur', lama: 10, lebar: 270, buat: diagramAlir },
   cor: { kode: 'FE', nama: 'Logam cair mengisi cetakan', lama: 12, lebar: 230, buat: mengecor },
 };

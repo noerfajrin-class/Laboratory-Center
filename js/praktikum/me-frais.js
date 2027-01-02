@@ -30,11 +30,11 @@ export function pasang(wadah) {
     const ujung = v.panjang / 2;
     const x = -ujung - v.d / 2 + (v.maju / 100) * (v.panjang + v.d); // pusat pisau terhadap benda
     const batas = Math.max(-ujung, Math.min(ujung, x + v.d / 2));
-    kotak(-ujung, batas, 36, 0x5eead4);
+    kotak(-ujung, batas, 36, 0x56c596);
     kotak(batas, ujung, 40, 0x94a3b8);
     const pisau = new THREE.Group();
     pisau.position.set(x, 36, 0);
-    const badan = garisTepi(new THREE.Mesh(new THREE.CylinderGeometry(v.d / 2 - 3, v.d / 2 - 3, 24, 48), new THREE.MeshStandardMaterial({ color: 0x475569 })));
+    const badan = garisTepi(new THREE.Mesh(new THREE.CylinderGeometry(v.d / 2 - 3, v.d / 2 - 3, 24, 48), new THREE.MeshStandardMaterial({ color: 0x2f4a5e })));
     badan.position.y = 14;
     pisau.add(badan);
     for (let i = 0; i < v.z; i += 1) {

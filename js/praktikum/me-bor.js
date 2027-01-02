@@ -26,7 +26,7 @@ export function pasang(wadah) {
     tambah(new THREE.BoxGeometry(50, tebal, 40), { color: 0x94a3b8, transparent: true, opacity: 0.4, depthWrite: false }, -tebal / 2);
     const y = 12 - (turun / 100) * (12 + r.dalam); // posisi ujung bor, 0 = permukaan pelat
     const dalam = Math.min(tebal, -y - ujung);
-    if (dalam > 0.1) tambah(new THREE.CylinderGeometry(jari + 0.05, jari + 0.05, dalam, 40, 1, true), { color: 0x0d9488, side: THREE.DoubleSide }, -dalam / 2);
+    if (dalam > 0.1) tambah(new THREE.CylinderGeometry(jari + 0.05, jari + 0.05, dalam, 40, 1, true), { color: 0x329d9c, side: THREE.DoubleSide }, -dalam / 2);
     tambah(new THREE.ConeGeometry(jari, ujung, 40), { color: 0xf59e0b }, y + ujung / 2).rotation.x = Math.PI;
     tambah(new THREE.CylinderGeometry(jari, jari, 45, 40), { color: 0xf59e0b, metalness: 0.3 }, y + ujung + 22.5);
     pg.gambar();

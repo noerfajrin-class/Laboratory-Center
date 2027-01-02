@@ -48,8 +48,8 @@ export function pasang(wadah) {
     const dBaru = r.diameter(ke + 1);
     silinder(v.d0, 0, xBatas, 0x94a3b8);
     silinder(r.diameter(ke), xBatas, xPahat, 0x94a3b8);
-    silinder(dBaru, xPahat, PJG, 0x5eead4);
-    const cekam = garisTepi(new THREE.Mesh(new THREE.CylinderGeometry(55, 55, 22, 48), new THREE.MeshStandardMaterial({ color: 0x475569 })));
+    silinder(dBaru, xPahat, PJG, 0x56c596);
+    const cekam = garisTepi(new THREE.Mesh(new THREE.CylinderGeometry(55, 55, 22, 48), new THREE.MeshStandardMaterial({ color: 0x2f4a5e })));
     cekam.rotation.z = Math.PI / 2;
     cekam.position.x = -PJG / 2 - 11;
     grup.add(cekam);

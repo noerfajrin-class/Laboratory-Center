@@ -1,7 +1,7 @@
 import { THREE, angka, kerangka, panggung, garisTepi } from './umum.js';
 import { bentangan, dekat } from '../hitung.js';
 
-const WARNA = { alas: 0x0d9488, panjang: 0xf59e0b, lebar: 0x6366f1, tutup: 0x2dd4bf };
+const WARNA = { alas: 0x329d9c, panjang: 0xf59e0b, lebar: 0x6366f1, tutup: 0x7be495 };
 
 export function pasang(wadah) {
   const ui = kerangka(wadah, {
