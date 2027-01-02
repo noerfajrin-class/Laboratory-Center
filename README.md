@@ -41,3 +41,12 @@ Belum tersedia: asisten AI, pencatatan tindakan mahasiswa, dan nama resmi labora
 Untuk mengganti warna, ubah `css/warna.css` lalu commit. Kode 3D membaca warna yang sama lewat `js/warna.js`. Warna baru tampil paling lama sekitar 10 menit, atau langsung dengan Ctrl+Shift+R.
 
 Jika berkas lain di `css/` atau `js/` berubah, jalankan `node versi.mjs` sebelum commit supaya browser langsung memuat versi terbaru.
+
+## Animasi 3D di materi
+
+Setiap bab Algoritma dan Pemrograman memiliki animasi 3D langkah demi langkah.
+
+- Isi animasi (benda, langkah, keterangan) ada di `js/praktikum/adegan.js`. Petunjuk penulisannya ada di awal berkas.
+- Cara memutar dan menggambarnya ada di `js/praktikum/pemutar.js`.
+- Untuk memasang animasi, tulis `<div class="animasi" data-adegan="bubble-sort"></div>` di berkas bab.
+- Setelah mengubahnya, jalankan `node tests/adegan.mjs`, lalu `node versi.mjs`.

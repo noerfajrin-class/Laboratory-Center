@@ -602,3 +602,132 @@
     margin-bottom: .5rem;
   }
 }
+
+/* ---------- Animasi 3D di materi ---------- */
+
+.materi > .animasi {
+  max-width: 1000px;
+  margin: 1.25rem 0;
+  padding: 1rem;
+  background: var(--lembut);
+  border: 1px solid var(--garis);
+  border-radius: 16px;
+}
+
+.judul-animasi {
+  margin: 0 0 .6rem;
+  color: var(--biru-tua);
+  font-weight: 700;
+}
+
+.animasi .kanvas {
+  height: 380px;
+  background: var(--3d-latar);
+}
+
+.animasi .baris-kode {
+  position: relative;
+  max-height: 380px;
+  margin: .75rem 0 0;
+  overflow: auto;
+  font-size: .85rem;
+}
+
+.animasi .baris-kode li {
+  margin: 0;
+}
+
+.kendali-animasi .keterangan {
+  min-height: 3.2em;
+}
+
+.nomor-langkah {
+  color: var(--tosca-tua);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 1150px) {
+  .animasi.berkode {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    column-gap: 1rem;
+  }
+
+  .berkode .judul-animasi,
+  .berkode .kendali-animasi {
+    grid-column: 1 / -1;
+  }
+
+  .berkode .baris-kode {
+    align-self: start;
+    margin: 0;
+  }
+}
+
+/* Layar penuh, untuk dipakai saat mengajar */
+.animasi:fullscreen,
+.animasi.penuh {
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+  margin: 0;
+  overflow: auto;
+  border-radius: 0;
+}
+
+.animasi.penuh {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+}
+
+.animasi:fullscreen .kanvas,
+.animasi.penuh .kanvas {
+  flex: 1 1 260px;
+  min-height: 220px;
+}
+
+.animasi:fullscreen .baris-kode,
+.animasi.penuh .baris-kode {
+  flex: 0 1 auto;
+  max-height: 32vh;
+}
+
+@media (min-width: 1150px) {
+  .animasi.berkode:fullscreen,
+  .animasi.berkode.penuh {
+    display: grid;
+  }
+
+  .animasi.berkode:fullscreen .kanvas,
+  .animasi.berkode.penuh .kanvas {
+    height: auto;
+  }
+
+  .animasi.berkode:fullscreen .baris-kode,
+  .animasi.berkode.penuh .baris-kode {
+    max-height: 100%;
+  }
+
+  .animasi:fullscreen .keterangan,
+  .animasi:fullscreen .baris-kode {
+    font-size: 1.25rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .materi > .animasi {
+    padding: .75rem;
+  }
+
+  .animasi .kanvas {
+    height: 270px;
+  }
+
+  .kendali-animasi .keterangan {
+    min-height: 6.4em;
+  }
+}

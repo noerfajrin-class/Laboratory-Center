@@ -1,6 +1,8 @@
 // Menampilkan bab dari materi/algoritma/. Isi bab cukup diubah di berkas HTML-nya.
+// <div class="animasi" data-adegan="nama"> menjadi animasi 3D dari adegan.js.
 // Blok <pre class="kode" data-program> otomatis mendapat tombol untuk menyalin dan mencoba kodenya.
 import { pasangEditor } from './editor.js';
+import { pasangAnimasiMateri } from './pemutar.js';
 
 const aman = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 const POLA = /(\/\/.*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(auto|break|case|char|const|continue|default|do|double|else|enum|extern|float|for|goto|if|int|long|register|return|short|signed|sizeof|static|struct|switch|typedef|union|unsigned|void|volatile|while|bool)\b/g;
@@ -19,6 +21,7 @@ function warnai(kode) {
 
 export function pasangMateri(wadah, berkas) {
   let batal = false;
+  let hapusAnimasi = () => {};
   wadah.innerHTML = '<p>Memuat materi…</p>';
   (async () => {
     const r = await fetch(berkas, { cache: 'no-cache' });
@@ -27,12 +30,13 @@ export function pasangMateri(wadah, berkas) {
     if (batal) return;
     wadah.innerHTML = `<article class="bacaan materi">${teks}</article>`;
     hias(wadah.firstElementChild);
+    hapusAnimasi = pasangAnimasiMateri(wadah);
   })().catch((e) => {
     console.error(e);
     if (!batal) wadah.innerHTML = '<p class="umpan salah">Materi gagal dimuat. Periksa sambungan internet, lalu muat ulang halaman.</p>';
   });
   wadah.onclick = klik;
-  return () => { batal = true; wadah.onclick = null; };
+  return () => { batal = true; wadah.onclick = null; hapusAnimasi(); };
 }
 
 function hias(artikel) {

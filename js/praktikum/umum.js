@@ -118,7 +118,7 @@ export function panggung(kanvas, posisi) {
     grup.clear();
   };
   return {
-    scene, gambar, kosongkan, kendali,
+    scene, gambar, kosongkan, kendali, renderer,
     hapus() { pengamat.disconnect(); kendali.dispose(); kosongkan(scene); renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove(); },
   };
 }
