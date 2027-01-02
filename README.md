@@ -5,7 +5,7 @@ Kerangka laboratorium virtual untuk jurusan AE, DE, ME, dan FE. Dibuat dengan HT
 | Jurusan | Praktikum yang sudah bisa diakses |
 |---|---|
 | AE | Algoritma dan Pemrograman (percabangan dan perulangan, dengan penelusuran alur) |
-| DE | CAD Basic Modeling (bentangan balok, pemakaian lembaran, dan ruang kerja dari Halaman Bentuk) |
+| DE | CAD Basic Modeling, dibagi menjadi Matematika (balok dan lembaran, jaring-jaring) dan Gambar Teknik (3D ke 2D, 2D ke 3D) |
 | ME | Kerja Bangku dan Pemesinan Dasar (jangka sorong, mengebor dan mengetap, membubut, mengefrais) |
 | FE | Perancangan Tuangan (ukuran pola, kemiringan, saluran tuang, penambah) |
 

@@ -38,7 +38,7 @@ export function pasangTopik(wadah, pengantar, topik, buka) {
 
 // Topik berisi bacaan, simulasi, lalu latihan: { id, nama, teks, contoh, simulasi(wadah), latihan: [], uji }
 export function topikSimulasi(t, isi) {
-  isi.innerHTML = `<section class="bacaan"><h2>${t.nama}</h2>${t.teks}${t.contoh ? `<details><summary>Lihat contoh hitungan</summary><p>${t.contoh}</p></details>` : ''}</section><div class="simulasi"></div>
+  isi.innerHTML = `<section class="bacaan">${t.pelajaran ? `<p class="pelajaran">${t.pelajaran}</p>` : ''}<h2>${t.nama}</h2>${t.teks}${t.contoh ? `<details><summary>Lihat contoh hitungan</summary><p>${t.contoh}</p></details>` : ''}</section><div class="simulasi"></div>
     ${t.latihan ? `<section class="coba"><h2>Latihan</h2><ol>${t.latihan.map((l) => `<li>${l}</li>`).join('')}</ol>${t.uji ? `<p>${t.uji}</p>` : ''}</section>` : ''}`;
   return t.simulasi(isi.querySelector('.simulasi'));
 }
