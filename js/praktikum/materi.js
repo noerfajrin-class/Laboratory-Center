@@ -41,7 +41,7 @@ function hias(artikel) {
   artikel.querySelectorAll('[data-program]').forEach((p) => {
     p.insertAdjacentHTML('afterend', `<div class="tombol"><button type="button" class="sekunder" data-aksi="coba">Coba di editor</button><button type="button" class="sekunder" data-aksi="salin">Salin kode</button></div>`);
   });
-  artikel.querySelector('textarea')?.insertAdjacentHTML('beforebegin', '<p class="catatan">Jawaban di halaman ini tidak tersimpan. Salin dulu sebelum menutup halaman.</p>');
+  artikel.querySelector('textarea')?.insertAdjacentHTML('beforebegin', '<p class="catatan">Jawaban di halaman ini tidak tersimpan. Salin jawaban Anda, lalu kumpulkan lewat Classroom.</p>');
   const sub = [...artikel.querySelectorAll('h3')];
   if (sub.length < 3) return;
   const isi = document.createElement('details');
