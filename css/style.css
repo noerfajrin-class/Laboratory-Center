@@ -34,19 +34,14 @@ h2 { margin: 0 0 .6rem; font-size: 1.1rem; }
 .remah { margin: 0 0 .75rem; font-size: .88rem; color: var(--redup); }
 .cek { flex: none; display: inline-grid; place-items: center; width: 1.05rem; height: 1.05rem; border-radius: 50%; background: var(--hijau); color: #fff; font-size: .68rem; font-weight: 700; line-height: 1; vertical-align: -.12em; }
 .sidebar .cek { margin-top: .1rem; }
-.panggung-utama { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); overflow: hidden; border-radius: 12px; background: #eaf3f2; }
-.narasi { display: flex; flex-direction: column; align-items: flex-start; padding: 1.75rem 0 1.25rem 1.75rem; }
-.narasi h1 { margin-bottom: 1.25rem; }
-.narasi-kode { margin: 0 0 .25rem; font-weight: 700; color: var(--gelap); }
-.narasi-teks { min-height: 4.65em; margin: 0 0 1rem; }
-.jeda { margin-top: auto; padding: .5rem 1rem; font: inherit; font-weight: 600; color: var(--gelap); background: #fff; border: 1px solid var(--utama); border-radius: 6px; cursor: pointer; }
-.layar { height: 360px; min-width: 0; overflow: hidden; }
-.layar canvas { display: block; }
-.pilih-animasi { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .5rem; padding: .9rem 1.75rem; background: #dcebe9; }
-.pilih-animasi button { padding: .5rem .8rem; font: inherit; font-size: .9rem; color: var(--teks); background: #fff; border: 1px solid transparent; border-radius: 6px; cursor: pointer; }
-.pilih-animasi button:hover { border-color: var(--utama); }
-.pilih-animasi b { margin-right: .2rem; color: var(--gelap); }
-.pilih-animasi [aria-pressed=true], .pilih-animasi [aria-pressed=true] b { color: #fff; background: var(--gelap); }
+.tersembunyi { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.panggung-utama { padding: .9rem; border-radius: 12px; background: #b9dcd6; }
+.panggung-utama > p { margin: 0; }
+.petak-animasi { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
+.petak { height: 240px; border-radius: 6px; background: #eaf3f2; }
+.petak-animasi canvas { position: absolute; inset: 0; pointer-events: none; }
+.jeda { display: block; margin: .75rem 0 0 auto; padding: .4rem .9rem; font: inherit; font-size: .9rem; font-weight: 600; color: var(--gelap); background: #fff; border: 1px solid var(--utama); border-radius: 6px; cursor: pointer; }
+.jeda[hidden] { display: none; }
 .kartu-jurusan { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 2.5rem; max-width: 860px; margin: 2.25rem auto 0; }
 .kartu-jurusan a { display: flex; flex-direction: column; gap: .3rem; min-height: 128px; padding: 1.1rem 1.25rem; border-radius: 8px; color: #fff; background: var(--gelap); text-decoration: none; }
 .kartu-jurusan a:hover { background: #115e59; }
@@ -125,7 +120,8 @@ code { font-family: Consolas, 'Cascadia Mono', Menlo, monospace; font-size: .93e
   .menu-toggle { display: block; }
   .merek { flex: 0 0 auto; background: none; }
   .nav-jurusan { padding: 0 1rem; gap: .5rem; }
-  .kisi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kisi, .petak-animasi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .petak { height: 200px; }
   .footer { padding: 1rem; }
   .sidebar { position: fixed; z-index: 20; left: 0; width: min(310px, 86vw); visibility: hidden; transform: translateX(-100%); transition: transform .2s, visibility .2s; }
   .menu-buka .sidebar { visibility: visible; transform: none; }
@@ -141,12 +137,9 @@ code { font-family: Consolas, 'Cascadia Mono', Menlo, monospace; font-size: .93e
   .merek { padding: 0 1rem; min-height: 44px; }
   .nav-jurusan { margin: 0; }
   .nav-jurusan a { flex: 1; }
-  .panggung-utama { grid-template-columns: minmax(0, 1fr); }
-  .narasi { padding: 1.1rem 1.1rem 0; }
-  .narasi h1 { font-size: 1.35rem; margin-bottom: .75rem; }
-  .narasi-teks { min-height: 3.1em; margin-bottom: .75rem; }
-  .layar { height: 250px; }
-  .pilih-animasi { padding: .9rem 1.1rem; }
+  .petak { height: 150px; }
+  .panggung-utama { padding: .6rem; }
+  .petak-animasi { gap: .5rem; }
   .kartu-jurusan { gap: .75rem; margin-top: 1.25rem; }
   .kartu-jurusan a { min-height: 110px; padding: .9rem; }
   .kisi { gap: .75rem; }

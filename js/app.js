@@ -27,15 +27,10 @@ const remah = (...item) =>
 
 async function dashboard(nomor) {
   content.innerHTML = `
+    <h1 class="tersembunyi">Laboratorium virtual untuk mahasiswa tingkat 1</h1>
     <section class="panggung-utama" aria-label="Animasi 3D isi laboratorium">
-      <div class="narasi">
-        <h1>Laboratorium virtual untuk mahasiswa tingkat 1</h1>
-        <p class="narasi-kode"></p>
-        <p class="narasi-teks"></p>
-        <button type="button" class="jeda" hidden>Jeda</button>
-      </div>
-      <div class="layar"></div>
-      <div class="pilih-animasi" role="group" aria-label="Pilih animasi"></div>
+      <div class="petak-animasi"></div>
+      <button type="button" class="jeda" hidden>Jeda animasi</button>
     </section>
     <div class="kartu-jurusan">${JURUSAN.map((j) => `<a href="${url(j.id)}"><strong>Jurusan ${j.kode}</strong><span>${j.nama}</span></a>`).join('')}</div>`;
   try {
@@ -43,7 +38,7 @@ async function dashboard(nomor) {
     if (nomor === urutan) bersihkan = pasangAnimasi(content.querySelector('.panggung-utama'));
   } catch (e) {
     console.error(e);
-    if (nomor === urutan) content.querySelector('.narasi-teks').textContent = 'Animasi 3D tidak bisa ditampilkan di peramban ini. Pilih jurusan di bawah untuk membuka modulnya.';
+    if (nomor === urutan) content.querySelector('.panggung-utama').innerHTML = '<p>Animasi 3D tidak bisa ditampilkan di peramban ini. Pilih jurusan di bawah untuk membuka modulnya.</p>';
   }
 }
 

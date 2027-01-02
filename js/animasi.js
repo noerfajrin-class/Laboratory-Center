@@ -1,6 +1,6 @@
-// Animasi 3D di dashboard. Tiap adegan: { id, kode, tombol, teks, lama (detik), buat(grup) }.
+// Animasi 3D di dashboard. Tiap adegan: { kode, nama, lama (detik), lebar (ruang yang harus terlihat), pandang, buat(grup) }.
 // buat() mengembalikan ubah(t) dengan t dari 0 sampai 1, sehingga adegan bisa digambar di titik mana pun.
-import { THREE, panggung, garisTepi } from './praktikum/umum.js';
+import { THREE, garisTepi } from './praktikum/umum.js';
 
 const W = { toska: 0x0d9488, muda: 0x99f6e4, kuning: 0xfbbf24, abu: 0x94a3b8, gelap: 0x475569, kayu: 0xc08a52, logam: 0xf97316, putih: 0xffffff };
 const jepit = (x) => Math.min(1, Math.max(0, x));
@@ -119,6 +119,7 @@ function kubusLembaran(g) {
   tutup.position.z = s;
   sisi(tutup, 0xfb923c, s / 2);
   engsel[1].add(tutup);
+  g.position.y = 30;
   const lembar = kotak(g, [s * 4 + 24, 2, s * 3 + 24], W.putih, [s / 2, -42, 0], { transparent: true, opacity: 0.75 });
   return (t) => {
     const buka = antara(t, 0.1, 0.45) - antara(t, 0.72, 0.97);
@@ -254,75 +255,98 @@ function mengecor(g) {
   };
 }
 
-const ADEGAN = [
-  { id: 'alir', kode: 'AE', tombol: 'Diagram alir', teks: 'Program memilih satu jalur sesuai kondisi, lalu sampai di akhir yang sama.', lama: 10, buat: diagramAlir },
-  { id: 'urut', kode: 'AE', tombol: 'Bubble sort', teks: 'Dua angka bersebelahan dibandingkan, lalu ditukar jika urutannya salah.', lama: 14, buat: bubbleSort, pandang: -0.25 },
-  { id: 'lembar', kode: 'DE', tombol: 'Kubus ke lembaran', teks: 'Enam sisi kubus dibuka menjadi satu lembar datar, lalu dilipat kembali.', lama: 9, buat: kubusLembaran, pandang: -0.5 },
-  { id: 'cekung', kode: 'DE', tombol: 'Kubus dan bola', teks: 'Bola menghapus bagian kubus yang dilewatinya dan meninggalkan cekungan.', lama: 9, buat: kubusBola, pandang: -0.5 },
-  { id: 'cor', kode: 'FE', tombol: 'Mengecor logam', teks: 'Logam cair mengisi rongga cetakan dari bawah, lalu membeku menjadi benda tuang.', lama: 12, buat: mengecor },
-  { id: 'kikir', kode: 'ME', tombol: 'Mengikir', teks: 'Benda kerja dijepit di ragum, lalu permukaannya dikikis sedikit demi sedikit.', lama: 11, buat: mengikir, pandang: -0.55 },
-];
+const ADEGAN = {
+  lembar: { kode: 'DE', nama: 'Kubus dibuka menjadi lembaran', lama: 9, lebar: 410, pandang: -0.5, buat: kubusLembaran },
+  urut: { kode: 'AE', nama: 'Bubble sort mengurutkan enam angka', lama: 14, lebar: 290, pandang: -0.25, buat: bubbleSort },
+  cekung: { kode: 'DE', nama: 'Bola melubangi kubus', lama: 9, lebar: 190, pandang: -0.5, buat: kubusBola },
+  kikir: { kode: 'ME', nama: 'Mengikir benda kerja di ragum', lama: 11, lebar: 300, pandang: -0.55, buat: mengikir },
+  alir: { kode: 'AE', nama: 'Diagram alir dengan dua jalur', lama: 10, lebar: 270, buat: diagramAlir },
+  cor: { kode: 'FE', nama: 'Logam cair mengisi cetakan', lama: 12, lebar: 230, buat: mengecor },
+};
+// Urutan petak di dashboard. Ubah di sini untuk mengganti animasinya.
+const PETAK = ['lembar', 'urut', 'cekung', 'kikir'];
+const JARAK = 415;
 
+// Semua petak digambar oleh satu renderer, masing-masing di daerah layarnya sendiri.
 export function pasangAnimasi(wadah) {
-  const layar = wadah.querySelector('.layar');
-  const pilihan = wadah.querySelector('.pilih-animasi');
+  const kisi = wadah.querySelector('.petak-animasi');
   const jeda = wadah.querySelector('.jeda');
-  const pg = panggung(layar, [0, 110, 400]);
-  pg.kendali.enabled = false;
-  const kanvas = layar.querySelector('canvas');
-  kanvas.style.touchAction = 'auto';
-  kanvas.setAttribute('aria-hidden', 'true');
-  const adegan = ADEGAN.map((a) => {
-    const g = new THREE.Group();
-    const luar = new THREE.Group();
-    luar.add(g); pg.scene.add(luar);
-    luar.visible = false;
-    return { ...a, luar, ubah: a.buat(g) };
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setScissorTest(true);
+  renderer.domElement.setAttribute('aria-hidden', 'true');
+  kisi.innerHTML = PETAK.map((id) => `<div class="petak" role="img" aria-label="${ADEGAN[id].kode}: ${ADEGAN[id].nama}"></div>`).join('');
+  const petak = PETAK.map((id, i) => {
+    const a = ADEGAN[id];
+    const scene = new THREE.Scene();
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x8aa3a0, 2));
+    const lampu = new THREE.DirectionalLight(0xffffff, 2);
+    lampu.position.set(300, 500, 400);
+    const grup = new THREE.Group();
+    const putaran = new THREE.Group();
+    putaran.add(grup);
+    scene.add(lampu, putaran);
+    const kamera = new THREE.PerspectiveCamera(40, 1, 1, 2000);
+    kamera.position.set(0, 110, 400);
+    kamera.lookAt(0, 0, 0);
+    return { ...a, id, el: kisi.children[i], scene, putaran, kamera, ubah: a.buat(grup) };
   });
-  pilihan.innerHTML = adegan.map((a) => `<button type="button" data-adegan="${a.id}"><b>${a.kode}</b> ${a.tombol}</button>`).join('');
-  let kini = null; let detik = 0; let lalu = null; let bingkai = 0; let terlihat = true;
+  kisi.append(renderer.domElement);
+  let detik = 0; let lalu = null; let bingkai = 0; let terlihat = true;
   let jalan = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!jalan) detik = 4.7;
 
-  function lukis() {
-    const t = detik / kini.lama;
-    kini.ubah(t);
-    kini.luar.rotation.y = (kini.pandang || 0) + 0.16 * Math.sin(t * Math.PI * 2);
-    pg.gambar();
+  function lukis(titik) {
+    for (const p of petak) {
+      const t = titik ?? (detik % p.lama) / p.lama;
+      p.ubah(t);
+      p.putaran.rotation.y = (p.pandang || 0) + 0.16 * Math.sin(t * Math.PI * 2);
+      const { offsetLeft: x, offsetTop: y, clientWidth: w, clientHeight: h } = p.el;
+      const bawah = kisi.clientHeight - y - h;
+      renderer.setViewport(x, bawah, w, h);
+      renderer.setScissor(x, bawah, w, h);
+      renderer.render(p.scene, p.kamera);
+    }
   }
-  function pilih(a) {
-    adegan.forEach((x) => { x.luar.visible = x === a; });
-    pilihan.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.adegan === a.id)));
-    wadah.querySelector('.narasi-kode').textContent = `${a.kode}: ${a.tombol}`;
-    wadah.querySelector('.narasi-teks').textContent = a.teks;
-    kini = a;
-    detik = jalan ? 0 : a.lama * 0.5;
+  function ukur() {
+    if (!kisi.clientWidth) return;
+    renderer.setSize(kisi.clientWidth, kisi.clientHeight);
+    for (const p of petak) {
+      p.kamera.aspect = p.el.clientWidth / p.el.clientHeight;
+      // Perlebar sudut pandang jika petak terlalu sempit untuk bendanya.
+      const setengah = Math.max(150, p.lebar / 2 / p.kamera.aspect);
+      p.kamera.fov = 2 * THREE.MathUtils.radToDeg(Math.atan(setengah / JARAK));
+      p.kamera.updateProjectionMatrix();
+    }
     lukis();
   }
   function putar(now) {
     detik += Math.min(0.1, (now - (lalu ?? now)) / 1000);
     lalu = now;
-    if (detik >= kini.lama) pilih(adegan[(adegan.indexOf(kini) + 1) % adegan.length]);
-    else lukis();
+    lukis();
     bingkai = requestAnimationFrame(putar);
   }
   function atur() {
     cancelAnimationFrame(bingkai);
     lalu = null;
-    jeda.textContent = jalan ? 'Jeda' : 'Putar';
+    jeda.textContent = jalan ? 'Jeda animasi' : 'Putar animasi';
     if (jalan && terlihat && !document.hidden) bingkai = requestAnimationFrame(putar);
   }
-  pilihan.addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (b) pilih(adegan.find((a) => a.id === b.dataset.adegan));
-  });
   jeda.addEventListener('click', () => { jalan = !jalan; atur(); });
-  const pengamat = new IntersectionObserver(([x]) => { terlihat = x.isIntersecting; atur(); });
-  pengamat.observe(layar);
+  const layar = new IntersectionObserver(([x]) => { terlihat = x.isIntersecting; atur(); });
+  layar.observe(kisi);
+  const ukuran = new ResizeObserver(ukur);
+  ukuran.observe(kisi);
   document.addEventListener('visibilitychange', atur);
   jeda.hidden = false;
-  pilih(adegan[0]);
+  ukur();
   atur();
-  // Dipakai pengujian untuk menggambar adegan di titik tertentu.
-  wadah.keTitik = (id, t) => { jalan = false; atur(); pilih(adegan.find((a) => a.id === id)); detik = t * kini.lama; lukis(); };
-  return () => { cancelAnimationFrame(bingkai); pengamat.disconnect(); document.removeEventListener('visibilitychange', atur); pg.hapus(); };
+  // Dipakai pengujian untuk menggambar semua petak di titik tertentu.
+  wadah.keTitik = (t) => { jalan = false; atur(); lukis(t); };
+  return () => {
+    cancelAnimationFrame(bingkai); layar.disconnect(); ukuran.disconnect();
+    document.removeEventListener('visibilitychange', atur);
+    for (const p of petak) p.scene.traverse((o) => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); });
+    renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove();
+  };
 }

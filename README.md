@@ -18,7 +18,7 @@ Buka lewat server web, misalnya `python3 -m http.server`, lalu buka `http://loca
 1. Ubah nama jurusan, laboratorium, praktikum, atau modul di `js/data.js`. Header, sidebar, dan kartu mengikuti berkas itu.
 2. `berkas` pada praktikum menunjuk ke `js/praktikum/`. Setiap `id` modul harus sama dengan `id` topik di berkas itu.
 3. Berkas praktikum mengekspor fungsi `pasang(wadah, id)` yang mengisi halaman modul dan, bila perlu, mengembalikan fungsi pembersih.
-4. Animasi 3D di dashboard ada di `js/animasi.js`, satu fungsi untuk tiap adegan.
+4. Animasi 3D di dashboard ada di `js/animasi.js`, satu fungsi untuk tiap adegan. Daftar `PETAK` menentukan empat animasi yang tampil.
 
 Rumus ada di `js/hitung.js` dan diuji dengan `node tests/hitung.mjs`. Materi AE ada di `js/praktikum/ae-materi.js`. Hasil penelusurannya dicocokkan dengan program C yang sebenarnya lewat `node tests/ae.mjs` (perlu gcc). Editor kode memakai layanan OneCompiler.
 
