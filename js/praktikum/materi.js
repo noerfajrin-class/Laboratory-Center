@@ -82,7 +82,7 @@ async function klik(e) {
   if (sama) return;
   const wadah = document.createElement('div');
   wadah.className = 'editor';
-  wadah.innerHTML = `<p class="catatan">Editor memakai layanan OneCompiler, jadi perlu sambungan internet.${/\bscanf\(/.test(kode) ? ' Program ini meminta masukan. Isi kolom STDIN sebelum menekan Run.' : ''}</p>`;
+  wadah.innerHTML = `<p class="catatan">Editor memakai layanan OneCompiler, jadi perlu sambungan internet.${/\bscanf\(/.test(kode) ? ' Setelah menekan Run, ketik masukan di Console, lalu tekan Enter.' : ''}</p>`;
   baris.after(wadah);
   pasangEditor(wadah)(kode);
   t.textContent = 'Tutup editor';
