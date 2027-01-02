@@ -1,0 +1,209 @@
+<h2>Bab 5. Perulangan</h2>
+<div class="tujuan">
+<p><strong>Pokok bahasan</strong></p><ol><li>Perulangan for, while, dan do while</li><li>Pernyataan break dan continue</li></ol>
+<p><strong>Tujuan pembelajaran</strong></p><ol><li>Memahami dan mampu membuat perulangan (looping)</li><li>Memilih jenis perulangan yang sesuai</li><li>Menulis program perulangan dengan baik dan benar</li></ol>
+</div>
+<p class="ajakan">Ingin melihat programnya berjalan langkah demi langkah? Buka simulasi <a href="#/ae/komputer-informatika/for">for</a> atau <a href="#/ae/komputer-informatika/while">while dan do-while</a>.</p>
+
+<h3>5.1 Pengertian Perulangan</h3>
+<h4>for</h4>
+<p>Struktur <code>for</code> digunakan untuk melakukan proses secara berulang sampai batas yang telah ditentukan.</p>
+<pre class="kode"><code>for (inisialisasi; kondisi; iterasi) {
+    statement;
+}</code></pre>
+<ol>
+<li>Inisialisasi menentukan nilai awal.
+</li>
+<li>Kondisi diperiksa sebelum setiap putaran. Statement terus dikerjakan selama kondisi bernilai benar.
+</li>
+<li>Iterasi mengubah nilai setelah setiap putaran.
+</li></ol>
+<h4>while</h4>
+<p>Perulangan <code>while</code> banyak digunakan bila jumlah perulangannya belum diketahui. Proses berlanjut selama kondisi bernilai benar dan berhenti bila kondisi bernilai salah.</p>
+<pre class="kode"><code>inisialisasi;
+while (kondisi) {
+    statement;
+}</code></pre>
+<h4>do while</h4>
+<p>Pada <code>do while</code>, kondisi diperiksa di akhir, sehingga statement dijalankan sekurang-kurangnya satu kali.</p>
+<pre class="kode"><code>inisialisasi;
+do {
+    statement;
+} while (kondisi);</code></pre>
+
+<h3>5.2 Program for</h3>
+<p>Tulis ulang setiap program berikut, lalu compile dan run. Perhatikan hasilnya.</p>
+<p class="judul-program">Program 5.1. Menampilkan deret angka 1 sampai 20</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int i;
+    for (i = 1; i &lt;= 20; i++) {
+        printf("%d ", i);
+    }
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 5.2. Deret angka dengan batas yang berubah</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int i, a, b, c;
+    a = 1;
+    b = 20;
+    c = 2;
+    for (i = a; i &lt;= b; i = i + c) {
+        printf("%d\n", i);
+        b = b + 1;
+    }
+    return 0;
+}</code></pre>
+<p>Catatan: nilai b ikut bertambah pada setiap putaran. Berapa kali perulangan dijalankan?</p>
+<p class="judul-program">Program 5.3. Bilangan 1 sampai 100 yang habis dibagi 2 dan 3</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int i;
+    for (i = 1; i &lt;= 100; i++) {
+        if (i % 2 == 0 &amp;&amp; i % 3 == 0) {
+            printf("%d ", i);
+        }
+    }
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 5.4. Mencari nilai terbesar dari 10 bilangan</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int i, n, max;
+    for (i = 1; i &lt;= 10; i++) {
+        printf("Masukkan nilai = ");
+        scanf("%d", &amp;n);
+        // Nilai pertama langsung menjadi nilai terbesar sementara
+        if (i == 1 || n &gt; max) {
+            max = n;
+        }
+    }
+    printf("Nilai terbesar adalah = %d", max);
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 5.5. Menjumlahkan deret</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int i, n;
+    n = 0;
+    for (i = 1; i &lt;= 10; i++) {
+        n = n + (i * 2);
+        printf("%d ", n);
+    }
+    return 0;
+}</code></pre>
+
+<h3>5.3 Program while dan do while</h3>
+<p class="judul-program">Program 5.6. Menampilkan angka 1 sampai 5 dengan while</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int i;
+    i = 1;
+    while (i &lt;= 5) { // pemeriksaan kondisi
+        printf("%d\n", i);
+        i++;
+    }
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 5.7. Menampilkan angka 1 sampai 5 dengan do while</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int i;
+    i = 1;
+    do {
+        printf("%d\n", i);
+        i++;
+    } while (i &lt;= 5);
+    return 0;
+}</code></pre>
+
+<h3>5.4 Pernyataan break dan continue</h3>
+<h4>break</h4>
+<p>Pernyataan <code>break</code> digunakan untuk memaksa keluar dari perulangan, walaupun kondisinya masih terpenuhi.</p>
+<figure><img src="materi/algoritma/gambar/f-break.png" alt="Alur perulangan dengan break" width="345" height="374" loading="lazy"><figcaption>Gambar 5.1. Alur perulangan dengan break</figcaption></figure>
+<p class="judul-program">Program 5.8. Menjumlahkan input sampai lebih dari 100</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int i, n, t;
+    t = 0;
+    i = 1;
+    for (i = 1; i &lt;= 10; i++) {
+        printf("n = ");
+        scanf("%d", &amp;n);
+        t = t + n;
+        if (t &gt; 100)
+            break;
+    }
+    printf("%d", t);
+    return 0;
+}</code></pre>
+<h4>continue</h4>
+<p>Pernyataan <code>continue</code> digunakan untuk melewati sisa statement pada putaran yang sedang berjalan, lalu melanjutkan ke putaran berikutnya.</p>
+<p class="judul-program">Program 5.9. Rata-rata lima nilai yang tidak kurang dari 60</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int i, n, t, r, count;
+    count = 0;
+    t = 0;
+    i = 1;
+    while (i &lt;= 5) {
+        scanf("%d", &amp;n);
+        if (n &lt; 60)
+            continue; // nilai di bawah 60 tidak dihitung
+        t = t + n;
+        count++;
+        i++;
+    }
+    r = t / count;
+    printf("%d", r);
+    return 0;
+}</code></pre>
+
+<h3>5.5 Studi Kasus</h3>
+<ol>
+<li>Ubah flowchart berikut ke dalam program, lalu tuliskan hasilnya pada tabel.
+</li></ol>
+<figure><img src="materi/algoritma/gambar/f-loop.png" alt="Flowchart perulangan dengan kondisi" width="391" height="396" loading="lazy"><figcaption>Gambar 5.2. Flowchart perulangan dengan kondisi</figcaption></figure>
+<div class="tabel"><table>
+<caption>Tabel 5.1. Hasil tampilan untuk setiap nilai i</caption>
+<thead><tr><th scope="col">i</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th><th scope="col">8</th><th scope="col">9</th><th scope="col">10</th></tr></thead>
+<tbody><tr><td>Tampilan</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+</tbody></table></div>
+<ol start="2">
+<li>Gunakan perulangan <code>for</code> dan kondisi <code>if</code> untuk menghasilkan keluaran berikut.
+</li></ol>
+<div class="tabel"><table>
+<caption>Tabel 5.2. Kombinasi keluaran</caption>
+<thead><tr><th scope="col">Kombinasi</th><th scope="col">Keluaran</th></tr></thead>
+<tbody><tr><td>1</td><td>1 * 3 * 5 * 7 * 9 *</td></tr>
+<tr><td>2</td><td>* 2 * 4 * 6 * 8 * 10</td></tr>
+<tr><td>3</td><td>* * * * * 6 7 8 9 10</td></tr>
+<tr><td>4</td><td>1 2 3 4 5 * * * * *</td></tr>
+</tbody></table></div>
+<ol start="3">
+<li>Bilangan Fibonacci adalah barisan yang didefinisikan secara rekursif sebagai berikut.
+</li></ol>
+<p class="rumus">f(0) = 0,   f(1) = 1,   f(n) = f(n - 1) + f(n - 2) untuk n &gt; 1</p>
+<ol type="a">
+<li>Buatlah program untuk menghasilkan barisan Fibonacci.
+</li>
+<li>Barisan ini berawal dari 0 dan 1. Angka berikutnya didapatkan dengan menambahkan kedua bilangan sebelumnya, sehingga barisannya adalah 0, 1, 1, 2, 3, 5, 8, 13, 21, 34, dan seterusnya.
+</li>
+<li>Banyaknya bilangan yang ditampilkan dimasukkan oleh pengguna. Contoh: untuk input 3, hasilnya adalah 0, 1, 1. Untuk input 5, hasilnya adalah 0, 1, 1, 2, 3.
+</li></ol>
+<ol start="4">
+<li>Gunakan <code>for</code> dan <code>if</code> untuk membaca 3 nilai mahasiswa. Bandingkan nilai tersebut untuk mencari nilai tertinggi, lalu konversikan ke nilai huruf berdasarkan Tabel 4.1.
+</li></ol>
+<pre class="keluaran-program"><samp>Nilai Mahasiswa ke-1 : 70
+Nilai Mahasiswa ke-2 : 85
+Nilai Mahasiswa ke-3 : 75
+NILAI ANGKA tertinggi adalah 85 dengan NILAI HURUF adalah A</samp></pre>
+<ol start="5">
+<li>Buatlah program untuk menghitung nilai faktorial dari bilangan bulat yang dimasukkan melalui keyboard. Contoh: 3! = 3 × 2 × 1 = 6, 4! = 4 × 3 × 2 × 1 = 24, dan 5! = 5 × 4 × 3 × 2 × 1 = 120.
+</li></ol>
+<h3>Sumber</h3>
+<ul class="sumber">
+<li>[6] Fajrin, N. Bahan Ajar Algoritma Pemrograman Dasar dengan Bahasa C. Politeknik Manufaktur Bandung.</li>
+<li>[7] Bhaskoro, S. B., dan Aminah, S. (2020). Praktik Logika dan Pemrograman Komputer, Modul 1 (16AE302). Politeknik Manufaktur Bandung.</li>
+</ul>

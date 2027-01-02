@@ -1,0 +1,743 @@
+<h2>Bab 10. Pointer</h2>
+<div class="tujuan">
+<p><strong>Pokok bahasan</strong></p><ol><li>Pengertian dan operator pointer</li><li>Operasi pointer</li><li>Pointer pada pointer, array, dan string</li></ol>
+<p><strong>Tujuan pembelajaran</strong></p><ol><li>Memahami dan mampu membuat pointer</li><li>Menulis program pointer</li><li>Menggunakan pointer untuk mengakses array dan string</li></ol>
+</div>
+
+<h3>10.1 Definisi Pointer</h3>
+<p>Pointer adalah suatu variabel penunjuk, berisi nilai yang menunjuk alamat suatu lokasi memori tertentu. Jadi pointer tidak berisi nilai data, melainkan berisi suatu alamat memori. Lokasi memori tersebut bisa diwakili sebuah variabel atau juga berupa alamat memori secara langsung. Contoh, jika sebuah variabel berisi alamat dari variabel lain, variabel pertama dikatakan menunjuk ke variabel kedua.</p>
+<ul>
+<li>Sebagai contoh suatu variabel bertipe int memiliki ukuran 4 byte dalam memori. Maka variabel tersebut akan menempati 4 lokasi dalam memori, misalkan 0x000001, 0x000002, 0x000003, dan 0x000004.
+</li>
+<li>Jika terdapat dua buah variabel bertipe int yang bersebelahan, maka alamat variabel pertama terletak di 0x000001 dan variabel kedua terletak di alamat 0x000005.
+</li>
+<li>Memori menggunakan bilangan heksadesimal yang ditandai dengan awalan ‘0x’, sehingga jika suatu variabel menempati blok kesepuluh dalam memori, maka alamatnya adalah 0x00000a
+</li></ul>
+<figure><img src="materi/algoritma/gambar/g-memori.png" alt="Dua variabel int yang bersebelahan di dalam memori" width="414" height="248" loading="lazy"><figcaption>Gambar 10.1. Dua variabel int yang bersebelahan di dalam memori</figcaption></figure>
+
+<h3>10.2 Operator Pointer</h3>
+<p>Ada dua operator yang digunakan pada pointer, yaitu operator alamat (&amp;) dan operator dereference (*). Keduanya bersifat unary, artinya hanya memerlukan satu operand.</p>
+<h4>Operator Alamat (&amp;)</h4>
+<p>Operator &amp; menghasilkan alamat dari operandnya. Operator ini digunakan untuk menanyakan alamat suatu variabel.</p>
+<p class="judul-program">Program 10.1. Menampilkan alamat variabel</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    // Membuat variabel a dan memberikan nilai 5
+    int a = 5;
+    // Menampilkan alamat memori variabel a
+    // Operator &amp; digunakan untuk mendapatkan alamat variabel
+    printf("Alamat Variabel a adalah : %p\n", (void *)&amp;a);
+    // Menampilkan nilai yang tersimpan dalam variabel a
+    printf("Nilai Variabel a adalah : %d\n", a);
+    return 0;
+}</code></pre>
+<p class="label-keluaran">Keluaran</p><pre class="keluaran-program"><samp>Alamat Variabel a adalah : 0x7ffccfbb8e64
+Nilai Variabel a adalah : 5</samp></pre>
+<p>Alamat variabel a pada setiap komputer akan berbeda-beda, bergantung pada compiler dan sistem dalam mengalokasikan memori. Hal ini berlaku untuk semua alamat yang ditampilkan pada bab ini.</p>
+<h4>Operator Dereference (*)</h4>
+<p>Pada deklarasi, tanda * menyatakan bahwa suatu variabel adalah variabel pointer, yaitu variabel untuk menampung alamat. Pada pernyataan lain, operator * menghasilkan nilai yang berada pada sebuah alamat.</p>
+<figure><img src="materi/algoritma/gambar/g-foo.png" alt="Perbedaan menyimpan alamat dan menyimpan nilai" width="414" height="207" loading="lazy"><figcaption>Gambar 10.2. Perbedaan menyimpan alamat dan menyimpan nilai</figcaption></figure>
+<p class="judul-program">Program 10.2. Mengakses nilai melalui pointer</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    // Membuat variabel a dan memberikan nilai 5
+    int a = 5;
+    // Mendeklarasikan variabel b sebagai pointer
+    int *b;
+    // Menyimpan alamat variabel a ke dalam pointer b
+    b = &amp;a;
+    // Menampilkan nilai yang tersimpan dalam variabel a
+    printf("Nilai variabel a adalah %d\n", a);
+    // Menampilkan alamat memori variabel a
+    // Operator &amp; digunakan untuk mendapatkan alamat variabel
+    printf("Alamat variabel a adalah %p\n", (void *)&amp;a);
+    // Menampilkan alamat yang tersimpan dalam pointer b
+    printf("Isi dari variabel b adalah %p\n", (void *)b);
+    // Operator * digunakan untuk mengambil nilai
+    // yang tersimpan pada alamat yang ditunjuk oleh pointer b
+    printf("Nilai yang tertampung dalam variabel b adalah %d\n", *b);
+    return 0;
+}</code></pre>
+<p class="label-keluaran">Keluaran</p><pre class="keluaran-program"><samp>Nilai variabel a adalah 5
+Alamat variabel a adalah 0x7ffed2cbe5ac
+Isi dari variabel b adalah 0x7ffed2cbe5ac
+Nilai yang tertampung dalam variabel b adalah 5</samp></pre>
+
+<h3>10.3 Mendeklarasikan Variabel Pointer</h3>
+<pre class="kode"><code>tipe_data *nama_variabel;</code></pre>
+<ul>
+<li>tipe_data dapat berupa sembarang tipe, seperti pada pendefinisian variabel bukan pointer.
+</li>
+<li>nama_variabel adalah nama variabel pointer.
+</li></ul>
+<p class="judul-program">Program 10.3. Mengubah nilai melalui pointer</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    // Mendeklarasikan variabel x dan y
+    int x, y;
+    // Mendeklarasikan pointer px yang menunjuk ke variabel integer
+    int *px;
+    // Memberikan nilai awal 89 pada variabel x
+    x = 89;
+    // Menyalin nilai x ke dalam variabel y
+    y = x;
+    // Menyimpan alamat variabel x ke dalam pointer px
+    px = &amp;x;
+    // =========================
+    // MENAMPILKAN DATA AWAL
+    // =========================
+    // Menampilkan nilai variabel x
+    printf("Nilai x = %d\n", x);
+    // Menampilkan nilai variabel y
+    printf("Nilai y = %d\n", y);
+    // Menampilkan alamat variabel x
+    printf("Alamat x = %p\n", (void *)&amp;x);
+    // Menampilkan alamat yang disimpan oleh pointer px
+    printf("Alamat px = %p\n", (void *)px);
+    // Menampilkan nilai x melalui pointer px
+    printf("Nilai px = %d\n", *px);
+    // =========================
+    // MENGUBAH NILAI MELALUI POINTER
+    // =========================
+    // Mengubah nilai x melalui pointer px
+    // *px menunjuk ke variabel x
+    // sehingga nilai x berubah menjadi 123
+    *px = 123;
+    // =========================
+    // MENAMPILKAN DATA SETELAH PERUBAHAN
+    // =========================
+    // Menampilkan nilai x setelah diubah melalui pointer
+    printf("\nNilai x = %d\n", x);
+    // Nilai y tetap 89 karena y menyimpan salinan nilai x sebelumnya
+    printf("Nilai y = %d\n", y);
+    // Alamat x tetap sama
+    printf("Alamat x = %p\n", (void *)&amp;x);
+    // Alamat yang disimpan px juga tetap menunjuk ke x
+    printf("Alamat px = %p\n", (void *)px);
+    // Menampilkan nilai x melalui pointer px
+    printf("Nilai px = %d\n", *px);
+    return 0;
+}</code></pre>
+<p class="label-keluaran">Keluaran</p><pre class="keluaran-program"><samp>Nilai x = 89
+Nilai y = 89
+Alamat x = 0x7ffea7489648
+Alamat px = 0x7ffea7489648
+Nilai px = 89
+
+Nilai x = 123
+Nilai y = 89
+Alamat x = 0x7ffea7489648
+Alamat px = 0x7ffea7489648
+Nilai px = 123</samp></pre>
+
+<h3>10.4 Operasi Pointer</h3>
+<h4>Operasi Penugasan</h4>
+<p>Seperti variabel lain, variabel pointer dapat dikenai operasi penugasan. Nilai suatu variabel pointer dapat disalin ke variabel pointer yang lain.</p>
+<p class="judul-program">Program 10.4. Menyalin pointer</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    // Mendeklarasikan x1 dan x2 sebagai pointer ke tipe float
+    float *x1, *x2;
+    // Mendeklarasikan variabel y bertipe float
+    float y;
+    // Memberikan nilai 13.45 pada variabel y
+    y = 13.45;
+    // Menyimpan alamat variabel y ke dalam pointer x1
+    x1 = &amp;y;
+    // Menyimpan isi pointer x1 ke dalam pointer x2
+    // Karena x1 berisi alamat y, maka x2 juga berisi alamat y
+    x2 = x1;
+    // Menampilkan nilai y dan alamat yang disimpan oleh x1
+    printf("Nilai variabel y = %.2f ada di alamat %p\n", y, (void *)x1);
+    // Menampilkan nilai y dan alamat yang disimpan oleh x2
+    printf("Nilai variabel y = %.2f ada di alamat %p\n", y, (void *)x2);
+    return 0;
+}</code></pre>
+<p class="label-keluaran">Keluaran</p><pre class="keluaran-program"><samp>Nilai variabel y = 13.45 ada di alamat 0x7fffc653b664
+Nilai variabel y = 13.45 ada di alamat 0x7fffc653b664</samp></pre>
+<h4>Operasi Aritmatika</h4>
+<p>Operasi aritmatika yang biasa dilakukan pada pointer adalah penambahan dan pengurangan dengan nilai integer. Operasi penambahan menunjuk ke lokasi data berikutnya (indeks selanjutnya) dalam memori.</p>
+<p class="judul-program">Program 10.5. Aritmatika pointer</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    // Membuat array dengan 3 elemen
+    int nilai[3] = {125, 345, 750};
+    // Membuat pointer yang menunjuk ke elemen pertama array
+    // nilai tanpa [indeks] menunjukkan alamat elemen pertama
+    int *p = nilai;
+    // Menampilkan nilai elemen pertama array
+    // *p mengambil nilai yang ditunjuk oleh pointer p
+    // p menunjuk ke nilai[0]
+    printf("nilai[0] = %d\n", *p);
+    // p + 1 membuat pointer berpindah ke elemen berikutnya
+    // Dari nilai[0] berpindah ke nilai[1]
+    // *(p + 1) mengambil nilai pada posisi tersebut
+    printf("nilai[1] = %d\n", *(p + 1));
+    // p + 2 membuat pointer berpindah dua elemen
+    // Dari nilai[0] berpindah ke nilai[2]
+    // *(p + 2) mengambil nilai pada posisi tersebut
+    printf("nilai[2] = %d\n", *(p + 2));
+    return 0;
+}</code></pre>
+<p class="label-keluaran">Keluaran</p><pre class="keluaran-program"><samp>nilai[0] = 125
+nilai[1] = 345
+nilai[2] = 750</samp></pre>
+<h4>Operasi Logika</h4>
+<p>Dua pointer dapat dibandingkan dengan operator relasional. Perbandingan lebih rendah (&lt;) dan lebih tinggi (&gt;) hanya pasti hasilnya jika kedua pointer menunjuk ke elemen array yang sama. Pada program berikut, pa dan pb menunjuk ke dua variabel yang terpisah, sehingga hasilnya dapat berbeda di setiap komputer.</p>
+<p class="judul-program">Program 10.6. Membandingkan pointer</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    // Membuat variabel a dan b
+    // Serta membuat pointer pa dan pb
+    int a = 100, b = 200;
+    int *pa, *pb;
+    // Menyimpan alamat variabel a ke dalam pointer pa
+    pa = &amp;a;
+    // Menyimpan alamat variabel b ke dalam pointer pb
+    pb = &amp;b;
+    // Menampilkan alamat yang ditunjuk oleh pa dan pb
+    printf("Nilai pa = %p, nilai pb = %p\n", (void *)pa, (void *)pb);
+    // Membandingkan apakah alamat pa lebih rendah dari pb
+    if (pa &lt; pb) {
+        printf("pa menunjuk ke memori lebih rendah dari pb\n");
+    }
+    // Membandingkan apakah pa dan pb menunjuk ke alamat yang sama
+    if (pa == pb) {
+        printf("pa menunjuk ke memori yang sama dengan pb\n");
+    }
+    // Membandingkan apakah alamat pa lebih tinggi dari pb
+    if (pa &gt; pb) {
+        printf("pa menunjuk ke memori lebih tinggi dari pb\n");
+    }
+    return 0;
+}</code></pre>
+<p class="label-keluaran">Keluaran</p><pre class="keluaran-program"><samp>Nilai pa = 0x7ffc48852e20, nilai pb = 0x7ffc48852e24
+pa menunjuk ke memori lebih rendah dari pb</samp></pre>
+
+<h3>10.5 Pointer pada Pointer</h3>
+<p>Selain menunjuk alamat suatu variabel, pointer dapat pula menunjuk ke pointer lainnya. Dalam pendeklarasiannya, tambahkan satu tanda * lagi.</p>
+<p class="judul-program">Program 10.7. Pointer yang menunjuk ke pointer</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    // Membuat variabel x
+    int x;
+    // Membuat pointer px yang menunjuk ke variabel x
+    int *px;
+    // Membuat pointer ppx yang menunjuk ke pointer px
+    int **ppx;
+    // Memberikan nilai 175 pada variabel x
+    x = 175;
+    // Menyimpan alamat variabel x ke dalam pointer px
+    px = &amp;x;
+    // Menyimpan alamat pointer px ke dalam pointer ppx
+    ppx = &amp;px;
+    // Menampilkan nilai secara langsung dari variabel x
+    printf("Nilai x = %d\n", x);
+    // *px mengambil nilai x melalui pointer px
+    printf("Nilai *px = %d\n", *px);
+    // **ppx mengambil nilai x melalui pointer ppx
+    // *ppx mendapatkan pointer px
+    // **ppx kemudian mendapatkan nilai yang ditunjuk oleh px
+    printf("Nilai **ppx = %d\n", **ppx);
+    return 0;
+}</code></pre>
+<p class="label-keluaran">Keluaran</p><pre class="keluaran-program"><samp>Nilai x = 175
+Nilai *px = 175
+Nilai **ppx = 175</samp></pre>
+
+<h3>10.6 Pointer pada Array dan String</h3>
+<p>Pada array, pointer hanya perlu menunjuk alamat elemen pertama karena elemen array disusun secara berurutan dalam memori.</p>
+<pre class="kode"><code>int a[] = {76, 67, 88, 98};
+int *pa;
+pa = a;</code></pre>
+<p>Pernyataan <code>pa = a</code> berarti pointer pa menyimpan alamat array a, yang diwakili alamat elemen pertama, yaitu a[0]. Perintah <code>pa = a</code> dapat juga ditulis <code>pa = &amp;a[0]</code>.</p>
+<p class="judul-program">Program 10.8. Mengisi dan menampilkan array dengan pointer</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+// Menentukan jumlah elemen array
+#define MAX 5
+int main() {
+    // Membuat array dengan 5 elemen
+    int a[MAX];
+    // Membuat pointer pa yang menunjuk ke elemen pertama array
+    int *pa = a;
+    // =========================
+    // INPUT DATA ARRAY
+    // =========================
+    // Perulangan untuk memasukkan 5 data
+    for (int i = 0; i &lt; MAX; i++) {
+        // Meminta pengguna memasukkan nilai
+        printf("Masukkan Nilai %d : ", i + 1);
+        // Menyimpan nilai ke alamat yang ditunjuk oleh pa
+        scanf("%d", pa);
+        // Memindahkan pointer ke elemen array berikutnya
+        pa++;
+    }
+    // =========================
+    // MENAMPILKAN DATA ARRAY
+    // =========================
+    printf("\n===== DATA ARRAY =====\n");
+    // Mengembalikan pointer ke elemen pertama array
+    pa = a;
+    // Perulangan untuk menampilkan seluruh data
+    for (int i = 0; i &lt; MAX; i++) {
+        // Menampilkan indeks, nilai, dan alamat setiap elemen
+        printf("Nilai a[%d] = %d, Alamat = %p\n", i, *pa, (void *)pa);
+        // Memindahkan pointer ke elemen array berikutnya
+        pa++;
+    }
+    return 0;
+}</code></pre>
+<p class="label-keluaran">Keluaran</p><pre class="keluaran-program"><samp>Masukkan Nilai 1 : 12
+Masukkan Nilai 2 : 24
+Masukkan Nilai 3 : 36
+Masukkan Nilai 4 : 48
+Masukkan Nilai 5 : 60
+
+===== DATA ARRAY =====
+Nilai a[0] = 12, Alamat = 0x7fff2270dbf0
+Nilai a[1] = 24, Alamat = 0x7fff2270dbf4
+Nilai a[2] = 36, Alamat = 0x7fff2270dbf8
+Nilai a[3] = 48, Alamat = 0x7fff2270dbfc
+Nilai a[4] = 60, Alamat = 0x7fff2270dc00</samp></pre>
+<p class="judul-program">Program 10.9. Pointer yang menunjuk setiap elemen array</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    // Membuat array x berisi angka 0 sampai 9
+    int x[10] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
+    // Mendeklarasikan pointer px
+    int *px;
+    // Variabel i digunakan untuk perulangan
+    int i;
+    // Perulangan untuk mengakses setiap elemen array
+    for (i = 0; i &lt; 10; i++) {
+        // Pointer px menunjuk ke alamat elemen x[i]
+        px = &amp;x[i];
+        // Menampilkan indeks, nilai, dan alamat elemen array
+        printf("Nilai x[%d] = %d, *px = %d, alamat = %p\n", i, x[i], *px, (void *)px);
+    }
+    return 0;
+}</code></pre>
+<p class="label-keluaran">Keluaran</p><pre class="keluaran-program"><samp>Nilai x[0] = 0, *px = 0, alamat = 0x7fffdfa6fd30
+Nilai x[1] = 1, *px = 1, alamat = 0x7fffdfa6fd34
+Nilai x[2] = 2, *px = 2, alamat = 0x7fffdfa6fd38
+Nilai x[3] = 3, *px = 3, alamat = 0x7fffdfa6fd3c
+Nilai x[4] = 4, *px = 4, alamat = 0x7fffdfa6fd40
+Nilai x[5] = 5, *px = 5, alamat = 0x7fffdfa6fd44
+Nilai x[6] = 6, *px = 6, alamat = 0x7fffdfa6fd48
+Nilai x[7] = 7, *px = 7, alamat = 0x7fffdfa6fd4c
+Nilai x[8] = 8, *px = 8, alamat = 0x7fffdfa6fd50
+Nilai x[9] = 9, *px = 9, alamat = 0x7fffdfa6fd54</samp></pre>
+<p class="judul-program">Program 10.10. Memberi nilai array dengan pointer</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    // Membuat array x, pointer p, dan variabel k
+    int x[5], *p, k;
+    // Pointer p menunjuk ke elemen pertama array x
+    p = x;
+    // Memberikan nilai 5 ke elemen pertama array
+    x[0] = 5;
+    // Nilai x[0] disalin ke x[1]
+    x[1] = x[0];
+    // *p menunjuk ke x[0]
+    // p + 2 menunjuk ke x[2]
+    // sehingga x[2] = 5 + 2 = 7
+    x[2] = *p + 2;
+    // p + 1 menunjuk ke x[1]
+    // Nilai x[1] dikurangi 3
+    // sehingga x[3] = 5 - 3 = 2
+    x[3] = *(p + 1) - 3;
+    // p + 2 menunjuk ke x[2]
+    // sehingga x[4] mendapatkan nilai 7
+    x[4] = *(p + 2);
+    // Perulangan untuk menampilkan seluruh elemen array
+    for (k = 0; k &lt; 5; k++) {
+        // Menampilkan indeks dan nilai array
+        printf("x[%d] = %d\n", k, x[k]);
+    }
+    return 0;
+}</code></pre>
+<p class="label-keluaran">Keluaran</p><pre class="keluaran-program"><samp>x[0] = 5
+x[1] = 5
+x[2] = 7
+x[3] = 2
+x[4] = 7</samp></pre>
+<p class="judul-program">Program 10.11. Pointer pada string</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    // Membuat string dan menyimpan nama
+    char nama[] = "Albert Einstein";
+    // Membuat pointer yang menunjuk ke karakter pertama string
+    char *pNama = nama;
+    // Menampilkan seluruh isi string
+    printf("Nama = %s\n", nama);
+    // Menampilkan string mulai dari posisi yang ditunjuk pNama
+    printf("pNama = %s\n", pNama);
+    // Memindahkan pointer sebanyak 7 karakter
+    // Dari karakter 'A' berpindah ke karakter 'E'
+    pNama += 7;
+    // Menampilkan keterangan setelah pointer berpindah
+    printf("\nSetelah pNama += 7\n");
+    // String asli tetap tidak berubah
+    printf("Nama = %s\n", nama);
+    // pNama sekarang menunjuk ke karakter 'E'
+    // sehingga yang ditampilkan adalah "Einstein"
+    printf("pNama = %s\n", pNama);
+    return 0;
+}</code></pre>
+<p class="label-keluaran">Keluaran</p><pre class="keluaran-program"><samp>Nama = Albert Einstein
+pNama = Albert Einstein
+
+Setelah pNama += 7
+Nama = Albert Einstein
+pNama = Einstein</samp></pre>
+
+<h3>10.7 Rangkuman Operasi Pointer</h3>
+<p class="judul-program">Program 10.12. Rangkuman operasi pointer</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    // =========================================
+    // 1. VARIABEL DAN POINTER
+    // =========================================
+    // Membuat variabel x dengan nilai 100
+    int x = 100;
+    // Membuat pointer p yang menunjuk ke variabel x
+    int *p = &amp;x;
+    // Menampilkan nilai x
+    printf("Nilai x : %d\n", x);
+    // Menampilkan alamat x
+    // Operator &amp; digunakan untuk mendapatkan alamat variabel
+    printf("Alamat x : %p\n", (void *)&amp;x);
+    // Menampilkan alamat yang disimpan pointer p
+    printf("Isi pointer p : %p\n", (void *)p);
+    // Operator * digunakan untuk mengambil nilai
+    // dari alamat yang ditunjuk oleh pointer p
+    printf("Nilai *p : %d\n", *p);
+    // =========================================
+    // 2. MENGUBAH NILAI MELALUI POINTER
+    // =========================================
+    // Mengubah nilai x melalui pointer p
+    *p = 150;
+    // Nilai x ikut berubah menjadi 150
+    printf("\nSetelah *p = 150\n");
+    printf("Nilai x : %d\n", x);
+    printf("Nilai *p : %d\n", *p);
+    // =========================================
+    // 3. POINTER PADA ARRAY
+    // =========================================
+    // Membuat array dengan 4 elemen
+    int nilai[4] = {10, 20, 30, 40};
+    // Pointer menunjuk ke elemen pertama array
+    int *pa = nilai;
+    printf("\nData Array\n");
+    // Menampilkan elemen array menggunakan pointer
+    for (int i = 0; i &lt; 4; i++) {
+        // *pa mengambil nilai pada posisi yang ditunjuk pointer
+        printf("nilai[%d] = %d\n", i, *pa);
+        // Pointer berpindah ke elemen berikutnya
+        pa++;
+    }
+    // =========================================
+    // 4. OPERASI ARITMATIKA POINTER
+    // =========================================
+    // Mengembalikan pointer ke elemen pertama array
+    pa = nilai;
+    // Mengakses elemen kedua
+    printf("\nElemen kedua : %d\n", *(pa + 1));
+    // Mengakses elemen ketiga
+    printf("Elemen ketiga : %d\n", *(pa + 2));
+    // Memindahkan pointer ke elemen keempat
+    pa = pa + 3;
+    printf("Elemen keempat: %d\n", *pa);
+    // =========================================
+    // 5. PERBANDINGAN POINTER
+    // =========================================
+    // Pointer p1 menunjuk ke elemen pertama array
+    int *p1 = &amp;nilai[0];
+    // Pointer p2 menunjuk ke elemen ketiga array
+    int *p2 = &amp;nilai[2];
+    // Membandingkan posisi pointer dalam array
+    if (p1 &lt; p2) {
+        printf("\np1 berada sebelum p2 dalam array\n");
+    }
+    // Mengecek apakah dua pointer menunjuk alamat yang sama
+    if (p1 == p2) {
+        printf("p1 dan p2 menunjuk alamat yang sama\n");
+    }
+    // =========================================
+    // 6. POINTER PADA POINTER
+    // =========================================
+    // Pointer pp menunjuk ke pointer p
+    int **pp = &amp;p;
+    // Menampilkan nilai x melalui pointer p
+    printf("\nNilai melalui *p : %d\n", *p);
+    // Menampilkan nilai x melalui pointer-to-pointer
+    printf("Nilai melalui **pp : %d\n", **pp);
+    // =========================================
+    // 7. POINTER PADA STRING
+    // =========================================
+    // Membuat string
+    char nama[] = "Polman Bandung";
+    // Pointer menunjuk ke karakter pertama string
+    char *pNama = nama;
+    // Menampilkan seluruh string
+    printf("\nNama : %s\n", nama);
+    // Menampilkan string melalui pointer
+    printf("Melalui pNama : %s\n", pNama);
+    // Memindahkan pointer ke posisi tertentu
+    pNama += 7;
+    // Menampilkan string mulai dari posisi pointer
+    printf("Setelah pNama += 7 : %s\n", pNama);
+    return 0;
+}</code></pre>
+<p class="label-keluaran">Keluaran</p><pre class="keluaran-program"><samp>Nilai x : 100
+Alamat x : 0x7ffff8844a88
+Isi pointer p : 0x7ffff8844a88
+Nilai *p : 100
+
+Setelah *p = 150
+Nilai x : 150
+Nilai *p : 150
+
+Data Array
+nilai[0] = 10
+nilai[1] = 20
+nilai[2] = 30
+nilai[3] = 40
+
+Elemen kedua : 20
+Elemen ketiga : 30
+Elemen keempat: 40
+
+p1 berada sebelum p2 dalam array
+
+Nilai melalui *p : 150
+Nilai melalui **pp : 150
+
+Nama : Polman Bandung
+Melalui pNama : Polman Bandung
+Setelah pNama += 7 : Bandung</samp></pre>
+<div class="tabel"><table>
+<caption>Tabel 10.1. Rangkuman operasi pointer</caption>
+<thead><tr><th scope="col">Operasi</th><th scope="col">Contoh</th><th scope="col">Fungsi</th></tr></thead>
+<tbody><tr><td>Mendapatkan alamat</td><td>&amp;x</td><td>Mengambil alamat variabel</td></tr>
+<tr><td>Deklarasi pointer</td><td>int *p</td><td>Membuat variabel pointer</td></tr>
+<tr><td>Menyimpan alamat</td><td>p = &amp;x</td><td>Pointer menunjuk ke x</td></tr>
+<tr><td>Dereference</td><td>*p</td><td>Mengambil nilai yang ditunjuk pointer</td></tr>
+<tr><td>Mengubah nilai</td><td>*p = 150</td><td>Mengubah nilai melalui pointer</td></tr>
+<tr><td>Pointer ke array</td><td>int *pa = nilai</td><td>Menunjuk elemen pertama array</td></tr>
+<tr><td>Pointer maju</td><td>pa++</td><td>Berpindah ke elemen berikutnya</td></tr>
+<tr><td>Pointer + angka</td><td>pa + 2</td><td>Berpindah 2 elemen</td></tr>
+<tr><td>Dereference + operasi</td><td>*(pa + 1)</td><td>Mengambil nilai pada posisi tertentu</td></tr>
+<tr><td>Perbandingan</td><td>p1 &lt; p2</td><td>Membandingkan posisi pointer dalam array</td></tr>
+<tr><td>Pointer-to-pointer</td><td>int **pp</td><td>Pointer yang menunjuk ke pointer</td></tr>
+<tr><td>Dereference 2 tingkat</td><td>**pp</td><td>Mengambil nilai melalui dua pointer</td></tr>
+<tr><td>Pointer string</td><td>char *pNama</td><td>Menunjuk karakter dalam string</td></tr>
+<tr><td>Pointer string maju</td><td>pNama += 7</td><td>Memindahkan posisi pointer dalam string</td></tr>
+</tbody></table></div>
+
+<h3>10.8 Latihan Membaca Program Pointer</h3>
+<p>Tulis ulang setiap program berikut. Tebak hasilnya terlebih dahulu, lalu compile dan run untuk memeriksa jawaban Anda.</p>
+<p class="judul-program">Program 10.13. Mencetak nilai yang ditunjuk pointer</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int a = 25, *p; //*p adalah pointer
+    p = &amp;a;
+    printf("%d", *p);
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 10.14. Mencetak isi pointer sebagai alamat</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int a = 25, *p; //*p adalah pointer
+    p = &amp;a;
+    printf("%p", (void *)p);
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 10.15. Satu alamat ditunjuk dua pointer</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int a = 25;
+    int b = 12;
+    int *p, *q;
+    p = &amp;a;
+    q = p;
+    printf("%d", *p);
+    printf("%d", *q);
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 10.16. Pointer menunjuk elemen pertama array</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int a[5] = {1, 5, 7, 2, 10};
+    int i;
+    int *p;
+    p = a;
+    printf("%d\n", *p);
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 10.17. Pointer bergerak ke elemen berikutnya</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int a[5] = {1, 5, 7, 2, 10};
+    int i;
+    int *p;
+    p = a;
+    printf("%d\n", *p);
+    p++;
+    printf("%d\n", *p);
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 10.18. Mencetak array dengan pointer</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int a[5] = {1, 5, 7, 2, 10};
+    int i;
+    int *p;
+    p = a;
+    for (i = 1; i &lt;= 5; i++) {
+        printf("%d\n", *p);
+        p++;
+    }
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 10.19. Menjumlahkan dua nilai melalui pointer</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int a, b, t, *p, *q, *r;
+    a = 25;
+    b = 12;
+    p = &amp;a;
+    q = &amp;b;
+    r = &amp;t;
+    *r = *p + *q;
+    printf("%d", *r);
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 10.20. Pointer ditambah 2</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int i, *p, a[5] = {15, 12, 25, 17, 21};
+    p = a;
+    p = p + 2;
+    printf("%d", *p);
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 10.21. Pre-increment pada pointer</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int i, *p, a[5] = {15, 12, 25, 17, 21};
+    p = &amp;a[2];
+    printf("%d\n", *++p);
+    printf("%d", *p);
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 10.22. Pre-decrement pada pointer</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int i, *p, a[5] = {15, 12, 25, 17, 21};
+    p = &amp;a[2];
+    printf("%d\n", *--p);
+    printf("%d", *p);
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 10.23. Increment nilai dan pointer sekaligus</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int i, *p, a[5] = {15, 12, 25, 17, 21};
+    p = &amp;a[2];
+    printf("%d\n", ++*p++);
+    printf("%d", *p);
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 10.24. Decrement nilai dan pointer sekaligus</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int i, *p, a[5] = {15, 12, 25, 17, 21};
+    p = &amp;a[2];
+    printf("%d\n", --*p--);
+    printf("%d", *p);
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 10.25. Pointer bergerak satu, indeks bertambah tiga</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int i, *p, a[5] = {15, 12, 25, 17, 21};
+    p = a;
+    i = 0;
+    while (i &lt;= 4) {
+        printf("%d", *p);
+        p = p + 1;
+        i = i + 2;
+        i++;
+    }
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 10.26. Pointer bergerak dua, indeks bertambah dua</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int i, *p, a[5] = {15, 12, 25, 17, 21};
+    p = a;
+    i = 0;
+    while (i &lt;= 4) {
+        printf("%d", *p);
+        p = p + 2;
+        i = i + 1;
+        i++;
+    }
+    return 0;
+}</code></pre>
+
+<h3>10.9 Latihan dan Tugas</h3>
+<h4>Tugas Kelompok</h4>
+<p>Buatlah program C yang menggabungkan operasi pointer berikut, dengan array <code>int angka[5] = {15, 25, 35, 45, 55};</code>. Program harus mencakup:</p>
+<ol>
+<li>Membuat pointer yang menunjuk ke angka.
+</li>
+<li>Menampilkan alamat elemen pertama menggunakan &amp;.
+</li>
+<li>Menampilkan nilai elemen pertama menggunakan *.
+</li>
+<li>Mengubah nilai angka[0] melalui pointer menjadi 20.
+</li>
+<li>Menggunakan pa++ untuk berpindah antar-elemen array.
+</li>
+<li>Menggunakan *(pa + 2) untuk mengambil elemen ketiga.
+</li>
+<li>Membuat dua pointer yang menunjuk ke elemen berbeda dalam array.
+</li>
+<li>Membandingkan posisi kedua pointer.
+</li>
+<li>Membuat pointer pada pointer.
+</li>
+<li>Mengambil nilai array menggunakan **pp.
+</li>
+<li>Membuat string: char teks[] = "Pemrograman C";
+</li>
+<li>Membuat pointer ke string tersebut.
+</li>
+<li>Memindahkan pointer menggunakan +=.
+</li>
+<li>Menampilkan string dari posisi pointer yang baru.
+</li></ol>
+<h4>Studi Kasus</h4>
+<p>Buatlah program kalkulator sederhana dengan menggunakan pointer. Operator yang digunakan adalah penjumlahan, pengurangan, perkalian, dan pembagian. Gunakan tipe data yang paling sesuai. Petunjuk pengerjaan:</p>
+<ol>
+<li>Masukkan nilai pertama.
+</li>
+<li>Masukkan nilai kedua.
+</li>
+<li>Simpan alamat kedua nilai ke dalam pointer.
+</li>
+<li>Tampilkan hasil penjumlahan.
+</li>
+<li>Tampilkan hasil pengurangan.
+</li>
+<li>Tampilkan hasil perkalian.
+</li>
+<li>Tampilkan hasil pembagian.
+</li></ol>
+<h3>Sumber</h3>
+<ul class="sumber">
+<li>[6] Fajrin, N. Bahan Ajar Algoritma Pemrograman Dasar dengan Bahasa C. Politeknik Manufaktur Bandung.</li>
+<li>[7] Bhaskoro, S. B., dan Aminah, S. (2020). Praktik Logika dan Pemrograman Komputer, Modul 1 (16AE302). Politeknik Manufaktur Bandung.</li>
+</ul>

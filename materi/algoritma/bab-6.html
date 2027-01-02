@@ -1,0 +1,214 @@
+<h2>Bab 6. Perulangan Bersarang</h2>
+<div class="tujuan">
+<p><strong>Pokok bahasan</strong></p><ol><li>Perulangan di dalam perulangan (nested loop)</li></ol>
+<p><strong>Tujuan pembelajaran</strong></p><ol><li>Memahami dan mampu membuat nested loop</li><li>Menulis program nested loop dengan baik dan benar</li></ol>
+</div>
+
+<h3>6.1 Pengertian Nested Loop</h3>
+<p>Nested loop adalah struktur loop di dalam loop, atau dikenal juga sebagai loop bersarang. Nested loop terdiri atas dua bagian, yaitu outer loop (loop bagian luar) dan inner loop (loop bagian dalam). Program menyelesaikan seluruh putaran inner loop terlebih dahulu, baru kemudian melanjutkan ke putaran outer loop berikutnya.</p>
+<pre class="kode"><code>for (inisialisasi; kondisi; iterasi) {     // outer loop
+    for (inisialisasi; kondisi; iterasi) { // inner loop
+        statement;
+    }
+}</code></pre>
+<ol>
+<li>Outer loop digunakan untuk menghasilkan keluaran per baris.
+</li>
+<li>Inner loop digunakan untuk menghasilkan keluaran per kolom di dalam setiap baris.
+</li></ol>
+
+<h3>6.2 Program Nested Loop</h3>
+<p>Tulis ulang setiap program berikut, lalu compile dan run. Bandingkan hasil setiap program dengan program sebelumnya.</p>
+<p class="judul-program">Program 6.1. Menampilkan nilai j, satu angka per baris</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int i, j;
+    for (i = 1; i &lt;= 3; i++) {
+        for (j = 1; j &lt;= 5; j++) {
+            printf("%d\n", j);
+        }
+    }
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 6.2. Menampilkan nilai j dalam baris dan kolom</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int i, j;
+    for (i = 1; i &lt;= 3; i++) {
+        for (j = 1; j &lt;= 5; j++) {
+            printf("%3d", j);
+        }
+        printf("\n");
+    }
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 6.3. Menampilkan nilai i tanpa pindah baris</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int i, j;
+    for (i = 1; i &lt;= 3; i++) {
+        for (j = 1; j &lt;= 5; j++) {
+            printf("%3d", i);
+        }
+    }
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 6.4. Menampilkan nilai i dalam baris dan kolom</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int i, j;
+    for (i = 1; i &lt;= 3; i++) {
+        for (j = 1; j &lt;= 5; j++) {
+            printf("%3d", i);
+        }
+        printf("\n");
+    }
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 6.5. Nilai awal j mengikuti i, tanpa pindah baris</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int i, j;
+    for (i = 1; i &lt;= 3; i++) {
+        for (j = i; j &lt;= 5; j++) {
+            printf("%3d", j);
+        }
+    }
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 6.6. Nilai awal j mengikuti i, dengan pindah baris</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int i, j;
+    for (i = 1; i &lt;= 3; i++) {
+        for (j = i; j &lt;= 5; j++) {
+            printf("%3d", j);
+        }
+        printf("\n");
+    }
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 6.7. Angka berurutan dengan rumus</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int i, j;
+    for (i = 1; i &lt;= 3; i++) {
+        for (j = 1; j &lt;= 5; j++) {
+            printf("%3d", (i - 1) * 5 + j);
+        }
+        printf("\n");
+    }
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 6.8. Angka berurutan dengan variabel tambahan</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int i, j, n;
+    n = 1;
+    for (i = 1; i &lt;= 3; i++) {
+        for (j = 1; j &lt;= 5; j++) {
+            printf("%3d", n);
+            n++;
+        }
+        printf("\n");
+    }
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 6.9. Huruf berurutan dari kode ASCII</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int i, j, k;
+    k = 65; // kode ASCII 65 adalah huruf A besar
+    for (i = 1; i &lt;= 3; i++) {
+        for (j = 1; j &lt;= 5; j++) {
+            printf("%3c", k);
+            k++;
+        }
+        printf("\n");
+    }
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 6.10. Huruf berurutan dengan tipe char</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int i, j;
+    char k;
+    k = 'A';
+    for (i = 1; i &lt;= 3; i++) {
+        for (j = 1; j &lt;= 5; j++) {
+            printf("%3c", k);
+            k++;
+        }
+        printf("\n");
+    }
+    return 0;
+}</code></pre>
+
+<h3>6.3 Studi Kasus</h3>
+<p>Pada studi kasus nomor 1, 2, 4, dan 5, jumlah baris dimasukkan oleh pengguna satu kali saja.</p>
+<ol>
+<li>Buatlah program untuk menampilkan kotak dengan perulangan <code>for</code>. Contoh keluaran untuk nilai 5:
+</li></ol>
+<pre class="keluaran-program"><samp>+ + + + +
++ + + + +
++ + + + +
++ + + + +
++ + + + +</samp></pre>
+<ol start="2">
+<li>Buatlah program untuk menampilkan kotak angka dengan perulangan <code>for</code>. Perhatikan perbedaan baris ganjil dan genap. Contoh keluaran untuk nilai 5:
+</li></ol>
+<pre class="keluaran-program"><samp>1 2 3 4 5
+5 4 3 2 1
+1 2 3 4 5
+5 4 3 2 1
+1 2 3 4 5</samp></pre>
+<ol start="3">
+<li>Buatlah program dengan nested loop untuk menghasilkan segitiga berikut.
+</li></ol>
+<pre class="keluaran-program"><samp>**********
+*********
+********
+*******
+******
+*****
+****
+***
+**
+*</samp></pre>
+<ol start="4">
+<li>Buatlah program untuk menampilkan segitiga huruf. Contoh keluaran untuk nilai 5:
+</li></ol>
+<pre class="keluaran-program"><samp>A
+B C
+D E F
+G H I J
+K L M N O</samp></pre>
+<ol start="5">
+<li>Buatlah program untuk menampilkan segitiga huruf rata kanan. Contoh keluaran untuk nilai 5:
+</li></ol>
+<pre class="keluaran-program"><samp>              A
+           B  C
+        D  E  F
+     G  H  I  J
+  K  L  M  N  O</samp></pre>
+<p>Lengkapi dan modifikasi program berikut untuk nomor 5.</p>
+<pre class="kode"><code>#include &lt;stdio.h&gt;
+int main() {
+    int i, j, k, c;
+    c = 65;
+    for (i = 1; i &lt;= 5; i++) {
+        for (j = 1; j &lt;= (5 - i) * 3; j++) { // membuat spasi
+            printf(" ");
+        }
+        for (k = 1; /* lengkapi */; k++) {
+            /* lengkapi */
+        }
+        printf("\n");
+    }
+    return 0;
+}</code></pre>
+<h3>Sumber</h3>
+<ul class="sumber">
+<li>[6] Fajrin, N. Bahan Ajar Algoritma Pemrograman Dasar dengan Bahasa C. Politeknik Manufaktur Bandung.</li>
+<li>[7] Bhaskoro, S. B., dan Aminah, S. (2020). Praktik Logika dan Pemrograman Komputer, Modul 1 (16AE302). Politeknik Manufaktur Bandung.</li>
+</ul>

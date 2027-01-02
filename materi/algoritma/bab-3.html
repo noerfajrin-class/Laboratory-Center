@@ -1,0 +1,562 @@
+<h2>Bab 3. Dasar Bahasa C</h2>
+<div class="tujuan">
+<p><strong>Pokok bahasan</strong></p><ol><li>Struktur bahasa C, keyword, dan library</li><li>Variabel dan tipe data</li><li>Operator</li><li>Input dan output</li></ol>
+<p><strong>Tujuan pembelajaran</strong></p><ol><li>Memahami struktur program bahasa C</li><li>Memilih tipe data yang sesuai</li><li>Menggunakan printf() dan scanf() dengan format yang benar</li><li>Menulis program dasar dengan baik dan benar</li></ol>
+</div>
+
+<h3>3.1 Struktur Bahasa C</h3>
+<p>Instruksi dalam bahasa C ditulis secara berkelompok. Setiap kelompok disebut function (fungsi) karena disiapkan untuk melakukan pekerjaan tertentu. Program bahasa C minimal harus memiliki satu fungsi utama, yaitu <code>main()</code>.</p>
+<pre class="kode"><code>#include &lt;library yang akan digunakan&gt;
+
+int main() {
+    statement;
+    statement;
+    return 0;
+}</code></pre>
+<p>Catatan:</p>
+<ol>
+<li>Library yang digunakan dapat lebih dari satu.
+</li>
+<li>Di dalam sebuah program hanya terdapat satu <code>main()</code>.
+</li>
+<li>Program ditulis di bagian statement, yaitu di antara kurung kurawal buka dan kurung kurawal tutup. Setiap statement diakhiri dengan titik koma (;).
+</li>
+<li><code>return 0;</code> menandakan bahwa program selesai tanpa kesalahan.
+</li></ol>
+<h4>Keyword Bahasa C</h4>
+<p>Perhatikan program berikut.</p>
+<p class="judul-program">Program 3.1. Menjumlahkan dua bilangan</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int A, B, T;
+    printf("Masukkan nilai A = ");
+    scanf("%d", &amp;A);
+    printf("Masukkan nilai B = ");
+    scanf("%d", &amp;B);
+    T = A + B;
+    printf("\n");
+    printf("%d", T);
+    return 0;
+}</code></pre>
+<p>Dari kata yang muncul pada program di atas, ada yang disebut keyword, misalnya <code>int</code> dan <code>return</code>, dan ada yang disebut function, misalnya <code>main()</code>, <code>scanf()</code>, dan <code>printf()</code>. Berikut daftar keyword bahasa C menurut ANSI (American National Standards Institute).</p>
+<div class="tabel"><table>
+<caption>Tabel 3.1. Daftar keyword bahasa C</caption>
+<tbody><tr><td>auto</td><td>break</td><td>case</td><td>char</td><td>const</td><td>continue</td><td>default</td><td>do</td></tr>
+<tr><td>double</td><td>else</td><td>enum</td><td>extern</td><td>float</td><td>for</td><td>goto</td><td>if</td></tr>
+<tr><td>int</td><td>long</td><td>register</td><td>return</td><td>short</td><td>signed</td><td>sizeof</td><td>static</td></tr>
+<tr><td>struct</td><td>switch</td><td>typedef</td><td>union</td><td>unsigned</td><td>void</td><td>volatile</td><td>while</td></tr>
+</tbody></table></div>
+<h4>Library Bahasa C</h4>
+<p>Beberapa fungsi sudah tersedia di bahasa C. Fungsi tersebut disimpan di dalam file berekstensi .h. Fungsi bertanda bintang (*) bukan bagian dari standar C, sehingga hanya tersedia pada compiler tertentu, misalnya compiler di Windows.</p>
+<div class="tabel"><table>
+<caption>Tabel 3.2. Fungsi yang tersedia di library bahasa C</caption>
+<thead><tr><th scope="col">Library</th><th scope="col">Fungsi</th></tr></thead>
+<tbody><tr><td>stdio.h</td><td>clearerr(), fclose(), fcloseall()*, fdopen()*, fflush(), fgetc(), fgetchar()*, fgetpos(), fgets(), flushall()*, fopen(), fprintf(), fputc(), fputchar()*, fputs(), fread(), freopen(), fscanf(), fseek(), fsetpos(), ftell(), fwrite(), getw()*, perror(), printf(), puts(), putw()*, rename(), rewind(), scanf(), unlink()*</td></tr>
+<tr><td>math.h</td><td>acos(), acosh(), asin(), atan(), atan2(), ceil(), cos(), cosh(), exp(), fabs(), floor(), fmod(), ldexp(), log(), log10(), pow(), sin(), sinh(), sqrt(), tan(), tanh()</td></tr>
+<tr><td>stdlib.h</td><td>abs(), atof(), atoi(), atol(), div(), exit(), free(), labs(), ldiv(), malloc(), rand(), srand(), system()</td></tr>
+<tr><td>string.h</td><td>strcat(), strchr(), strcmp(), strcpy(), strlen()</td></tr>
+<tr><td>conio.h*</td><td>clrscr()*, getch()*, getche()*, gotoxy()*, kbhit()*, putch()*</td></tr>
+<tr><td>ctype.h</td><td>isdigit(), islower(), isupper(), tolower(), toupper()</td></tr>
+</tbody></table></div>
+
+<h3>3.2 Variabel</h3>
+<p>Variabel adalah alokasi tempat di dalam memori komputer yang digunakan untuk menyimpan suatu nilai atau data. Setiap variabel harus memiliki nama sebagai identitas agar dapat digunakan dan dibedakan dari variabel lainnya dalam program.</p>
+<p>Nama variabel disebut juga pengenal (identifier). Ketentuan penulisannya adalah sebagai berikut:</p>
+<ol>
+<li>Tidak boleh sama dengan keyword dan nama function yang digunakan.
+</li>
+<li>Sebaiknya tidak lebih dari 31 karakter.
+</li>
+<li>Case sensitive, artinya huruf besar dan huruf kecil dibedakan. Contoh: <code>Variabel</code> berbeda dengan <code>variabel</code> dan <code>VARIABEL</code>.
+</li>
+<li>Karakter pertama harus berupa huruf atau garis bawah (_).
+</li>
+<li>Tidak boleh mengandung spasi.
+</li></ol>
+<p>Contoh penulisan nama variabel yang benar: <code>A</code>, <code>A1</code>, <code>_1</code>, <code>_A</code>, <code>Nilai</code>, <code>NILAI</code>, <code>nilai</code>, dan <code>SWITCH</code>.</p>
+<p>Pada Program 3.1, baris <code>int A, B, T;</code> memerintahkan komputer menyiapkan 3 variabel bertipe int (integer) dengan nama A, B, dan T.</p>
+
+<h3>3.3 Tipe Data</h3>
+<p>Berdasarkan jenisnya, data dibagi menjadi lima kelompok tipe dasar, yaitu bilangan bulat (int), bilangan real presisi tunggal (float), bilangan real presisi ganda (double), karakter (char), dan tak bertipe (void).</p>
+<div class="tabel"><table>
+<caption>Tabel 3.3. Tipe data pada bahasa C</caption>
+<thead><tr><th scope="col">Tipe Data</th><th scope="col">Deklarasi</th><th scope="col">printf()</th><th scope="col">scanf()</th><th scope="col">Contoh Nilai</th><th scope="col">Keterangan</th></tr></thead>
+<tbody><tr><td>char</td><td>char</td><td>%c</td><td>%c</td><td>'A'</td><td>Menyimpan satu karakter</td></tr>
+<tr><td>int</td><td>int</td><td>%d / %i</td><td>%d / %i</td><td>25</td><td>Menyimpan bilangan bulat</td></tr>
+<tr><td>unsigned int</td><td>unsigned int</td><td>%u</td><td>%u</td><td>25</td><td>Bilangan bulat tanpa nilai negatif</td></tr>
+<tr><td>short int</td><td>short int</td><td>%hd</td><td>%hd</td><td>25</td><td>Bilangan bulat dengan ukuran lebih kecil</td></tr>
+<tr><td>unsigned short int</td><td>unsigned short int</td><td>%hu</td><td>%hu</td><td>25</td><td>Bilangan bulat pendek tanpa nilai negatif</td></tr>
+<tr><td>long int</td><td>long int</td><td>%ld</td><td>%ld</td><td>100000</td><td>Bilangan bulat dengan ukuran lebih besar</td></tr>
+<tr><td>unsigned long int</td><td>unsigned long int</td><td>%lu</td><td>%lu</td><td>100000</td><td>Bilangan bulat panjang tanpa nilai negatif</td></tr>
+<tr><td>long long int</td><td>long long int</td><td>%lld</td><td>%lld</td><td>10000000000</td><td>Bilangan bulat dengan kapasitas sangat besar</td></tr>
+<tr><td>unsigned long long int</td><td>unsigned long long int</td><td>%llu</td><td>%llu</td><td>10000000000</td><td>Bilangan bulat besar tanpa nilai negatif</td></tr>
+<tr><td>float</td><td>float</td><td>%f</td><td>%f</td><td>3.14</td><td>Menyimpan bilangan pecahan</td></tr>
+<tr><td>double</td><td>double</td><td>%f</td><td>%lf</td><td>3.141592</td><td>Bilangan pecahan dengan presisi lebih tinggi</td></tr>
+<tr><td>long double</td><td>long double</td><td>%Lf</td><td>%Lf</td><td>3.141592</td><td>Bilangan pecahan dengan presisi lebih tinggi</td></tr>
+<tr><td>_Bool</td><td>_Bool</td><td>%d</td><td>%d</td><td>0 / 1</td><td>Menyimpan nilai logika benar atau salah</td></tr>
+<tr><td>String</td><td>char[]</td><td>%s</td><td>%s</td><td>"Budi"</td><td>Menyimpan kumpulan karakter</td></tr>
+<tr><td>Pointer</td><td>type *</td><td>%p</td><td>%p</td><td>0x7ff...</td><td>Menyimpan alamat memori</td></tr>
+</tbody></table></div>
+<p>Tipe <code>_Bool</code> dapat juga ditulis <code>bool</code> setelah menambahkan <code>#include &lt;stdbool.h&gt;</code>.</p>
+<div class="tabel"><table>
+<caption>Tabel 3.4. Ukuran dan rentang tipe data bilangan bulat pada compiler modern</caption>
+<thead><tr><th scope="col">Tipe Data</th><th scope="col">Ukuran (bit)</th><th scope="col">Rentang</th></tr></thead>
+<tbody><tr><td>short int</td><td>16</td><td>-32.768 sampai 32.767</td></tr>
+<tr><td>unsigned short int</td><td>16</td><td>0 sampai 65.535</td></tr>
+<tr><td>int</td><td>32</td><td>-2.147.483.648 sampai 2.147.483.647</td></tr>
+<tr><td>unsigned int</td><td>32</td><td>0 sampai 4.294.967.295</td></tr>
+<tr><td>long int</td><td>32 (Windows) atau 64 (Linux)</td><td>Sama dengan int atau long long int, bergantung pada sistem</td></tr>
+<tr><td>long long int</td><td>64</td><td>Sekitar -9,2 × 10<sup>18</sup> sampai 9,2 × 10<sup>18</sup></td></tr>
+</tbody></table></div>
+
+<h3>3.4 Format Data dan Karakter Escape</h3>
+<div class="tabel"><table>
+<caption>Tabel 3.5. Kode format data</caption>
+<thead><tr><th scope="col">Kode</th><th scope="col">Kegunaan</th></tr></thead>
+<tbody><tr><td>%d, %i</td><td>Bilangan bulat bertanda (signed) dalam bentuk desimal</td></tr>
+<tr><td>%u</td><td>Bilangan bulat tak bertanda (unsigned) dalam bentuk desimal</td></tr>
+<tr><td>%o</td><td>Bilangan bulat tak bertanda dalam bentuk oktal</td></tr>
+<tr><td>%x, %X</td><td>Bilangan bulat tak bertanda dalam bentuk heksadesimal. %x memakai notasi a sampai f, %X memakai notasi A sampai F</td></tr>
+<tr><td>%f</td><td>Bilangan real dalam notasi dddd.dddddd</td></tr>
+<tr><td>%e, %E</td><td>Bilangan real dalam notasi eksponensial</td></tr>
+<tr><td>%g, %G</td><td>Bilangan real dalam bentuk %f atau %e, bergantung pada kepresisian data. Digit 0 yang tak berarti tidak ditampilkan</td></tr>
+<tr><td>%c</td><td>Satu karakter</td></tr>
+<tr><td>%s</td><td>Kumpulan karakter (string)</td></tr>
+<tr><td>%p</td><td>Alamat memori</td></tr>
+<tr><td>l</td><td>Awalan untuk %d, %u, %x, %X, %o yang menyatakan long int, misalnya %ld. Pada scanf(), %lf menyatakan double</td></tr>
+<tr><td>L</td><td>Awalan untuk %f, %e, %E, %g, %G yang menyatakan long double</td></tr>
+<tr><td>h</td><td>Awalan untuk %d, %i, %o, %u, %x, %X yang menyatakan short int</td></tr>
+</tbody></table></div>
+<p>Pada materi ini, bilangan bulat ditulis dengan <code>%d</code>.</p>
+<div class="tabel"><table>
+<caption>Tabel 3.6. Mengatur lebar dan jumlah desimal</caption>
+<thead><tr><th scope="col">Format</th><th scope="col">Arti</th><th scope="col">Contoh</th><th scope="col">Hasil</th></tr></thead>
+<tbody><tr><td>%d</td><td>Bilangan bulat biasa</td><td>printf("%d", 25)</td><td>25</td></tr>
+<tr><td>%2d</td><td>Lebar minimum 2 karakter</td><td>printf("%2d", 5)</td><td><code> 5</code></td></tr>
+<tr><td>%5d</td><td>Lebar minimum 5 karakter</td><td>printf("%5d", 25)</td><td><code>   25</code></td></tr>
+<tr><td>%f</td><td>Pecahan, default 6 angka desimal</td><td>printf("%f", 3.14)</td><td>3.140000</td></tr>
+<tr><td>%.2f</td><td>2 angka di belakang koma</td><td>printf("%.2f", 3.14159)</td><td>3.14</td></tr>
+<tr><td>%6.2f</td><td>Lebar minimum 6, 2 angka desimal</td><td>printf("%6.2f", 3.14)</td><td><code>  3.14</code></td></tr>
+<tr><td>%8.2f</td><td>Lebar minimum 8, 2 angka desimal</td><td>printf("%8.2f", 3.14)</td><td><code>    3.14</code></td></tr>
+</tbody></table></div>
+<div class="tabel"><table>
+<caption>Tabel 3.7. Contoh penggunaan variabel</caption>
+<thead><tr><th scope="col">Contoh Program</th><th scope="col">Hasil</th><th scope="col">Keterangan</th></tr></thead>
+<tbody><tr><td>int a = 21; printf("%d", a);</td><td>21</td><td>Menampilkan bilangan bulat</td></tr>
+<tr><td>int a = 21; printf("%2d", a);</td><td>21</td><td>Lebar minimum 2 karakter</td></tr>
+<tr><td>int a = 5; printf("%5d", a);</td><td><code>    5</code></td><td>Lebar minimum 5 karakter</td></tr>
+<tr><td>float a = 21.5678; printf("%f", a);</td><td>21.567800</td><td>Menampilkan bilangan pecahan dengan 6 angka desimal</td></tr>
+<tr><td>float a = 21.5678; printf("%.2f", a);</td><td>21.57</td><td>Menampilkan 2 angka di belakang koma</td></tr>
+<tr><td>float a = 21.5678; printf("%6.2f", a);</td><td><code> 21.57</code></td><td>Lebar minimum 6 karakter dan 2 angka di belakang koma</td></tr>
+<tr><td>double a = 21.5678; printf("%.2f", a);</td><td>21.57</td><td>Menampilkan nilai double dengan 2 angka di belakang koma</td></tr>
+<tr><td>char a = 'A'; printf("%c", a);</td><td>A</td><td>Menampilkan satu karakter</td></tr>
+<tr><td>char a[] = "Budi"; printf("%s", a);</td><td>Budi</td><td>Menampilkan kumpulan karakter (string)</td></tr>
+<tr><td>unsigned int a = 21; printf("%u", a);</td><td>21</td><td>Menampilkan bilangan bulat tanpa tanda negatif</td></tr>
+<tr><td>long int a = 100000; printf("%ld", a);</td><td>100000</td><td>Menampilkan bilangan bulat bertipe long</td></tr>
+<tr><td>long long a = 10000000000; printf("%lld", a);</td><td>10000000000</td><td>Menampilkan bilangan bulat bertipe long long</td></tr>
+<tr><td>int a = 10; printf("%p", (void*)&amp;a);</td><td>0x...</td><td>Menampilkan alamat memori variabel</td></tr>
+<tr><td>int a; scanf("%d", &amp;a);</td><td>Input: 21</td><td>Membaca bilangan bulat</td></tr>
+<tr><td>float a; scanf("%f", &amp;a);</td><td>Input: 21.5</td><td>Membaca bilangan pecahan float</td></tr>
+<tr><td>double a; scanf("%lf", &amp;a);</td><td>Input: 21.5</td><td>Membaca bilangan pecahan double</td></tr>
+<tr><td>char a; scanf("%c", &amp;a);</td><td>Input: A</td><td>Membaca satu karakter</td></tr>
+<tr><td>char a[20]; scanf("%s", a);</td><td>Input: Budi</td><td>Membaca string</td></tr>
+<tr><td>unsigned int a; scanf("%u", &amp;a);</td><td>Input: 21</td><td>Membaca bilangan bulat tanpa tanda negatif</td></tr>
+<tr><td>long int a; scanf("%ld", &amp;a);</td><td>Input: 100000</td><td>Membaca bilangan long</td></tr>
+<tr><td>long long a; scanf("%lld", &amp;a);</td><td>Input: 10000000000</td><td>Membaca bilangan long long</td></tr>
+</tbody></table></div>
+<div class="tabel"><table>
+<caption>Tabel 3.8. Karakter escape</caption>
+<thead><tr><th scope="col">Karakter</th><th scope="col">Kegunaan</th></tr></thead>
+<tbody><tr><td>\a</td><td>Bunyi bel (alert)</td></tr>
+<tr><td>\b</td><td>Kursor pindah mundur satu spasi (backspace)</td></tr>
+<tr><td>\f</td><td>Ganti halaman (form feed)</td></tr>
+<tr><td>\n</td><td>Kursor pindah ke baris baru (new line)</td></tr>
+<tr><td>\r</td><td>Kursor pindah ke kolom pertama pada baris yang sama (carriage return)</td></tr>
+<tr><td>\t</td><td>Kursor pindah ke posisi tabulasi berikutnya</td></tr>
+<tr><td>\v</td><td>Kursor pindah ke tabulasi vertikal</td></tr>
+<tr><td>\0</td><td>Nilai kosong (null)</td></tr>
+<tr><td>\'</td><td>Karakter petik tunggal</td></tr>
+<tr><td>\"</td><td>Karakter petik ganda</td></tr>
+<tr><td>\\</td><td>Karakter garis miring terbalik</td></tr>
+</tbody></table></div>
+
+<h3>3.5 Operator</h3>
+<p>Operator adalah simbol atau karakter yang digunakan untuk melakukan suatu operasi atau manipulasi, misalnya menjumlahkan, mengurangi, membandingkan, dan memberi nilai.</p>
+<div class="tabel"><table>
+<caption>Tabel 3.9. Operator aritmatika, increment, dan decrement</caption>
+<thead><tr><th scope="col">Operator</th><th scope="col">Fungsi</th><th scope="col">Contoh</th></tr></thead>
+<tbody><tr><td>*</td><td>Perkalian</td><td>x * y</td></tr>
+<tr><td>/</td><td>Pembagian</td><td>x / y</td></tr>
+<tr><td>%</td><td>Sisa pembagian (modulus)</td><td>x % y</td></tr>
+<tr><td>+</td><td>Penjumlahan</td><td>x + y</td></tr>
+<tr><td>-</td><td>Pengurangan</td><td>x - y</td></tr>
+<tr><td>++</td><td>Increment, sama dengan x = x + 1</td><td>x++ atau ++x</td></tr>
+<tr><td>--</td><td>Decrement, sama dengan y = y - 1</td><td>y-- atau --y</td></tr>
+</tbody></table></div>
+<div class="tabel"><table>
+<caption>Tabel 3.10. Operator penugasan</caption>
+<thead><tr><th scope="col">Operasi</th><th scope="col">Arti</th></tr></thead>
+<tbody><tr><td>x += y</td><td>x = x + y</td></tr>
+<tr><td>x -= y</td><td>x = x - y</td></tr>
+<tr><td>x *= y</td><td>x = x * y</td></tr>
+<tr><td>x /= y</td><td>x = x / y</td></tr>
+<tr><td>x %= y</td><td>x = x % y (modulus atau sisa bagi)</td></tr>
+</tbody></table></div>
+<div class="tabel"><table>
+<caption>Tabel 3.11. Operator relasional, logika, dan kondisional</caption>
+<thead><tr><th scope="col">Operator</th><th scope="col">Arti</th><th scope="col">Contoh</th></tr></thead>
+<tbody><tr><td>&lt;</td><td>Kurang dari</td><td>if (a &lt; 0)</td></tr>
+<tr><td>&lt;=</td><td>Kurang dari atau sama dengan</td><td>if (a &lt;= 0)</td></tr>
+<tr><td>&gt;</td><td>Lebih dari</td><td>if (a &gt; 100)</td></tr>
+<tr><td>&gt;=</td><td>Lebih dari atau sama dengan</td><td>if (a &gt;= 85)</td></tr>
+<tr><td>==</td><td>Sama dengan</td><td>if (a == 0)</td></tr>
+<tr><td>!=</td><td>Tidak sama dengan</td><td>if (a != '\n')</td></tr>
+<tr><td>&amp;&amp;</td><td>AND, benar jika kedua kondisi benar</td><td>if (a &gt; 0 &amp;&amp; a &lt; 10)</td></tr>
+<tr><td>||</td><td>OR, benar jika salah satu kondisi benar</td><td>if (a &lt; 0 || a &gt; 10)</td></tr>
+<tr><td>!</td><td>NOT, membalik nilai kondisi</td><td>if (!(a &gt; 0 &amp;&amp; a &lt; 10))</td></tr>
+<tr><td>?:</td><td>Penugasan kondisional</td><td>a = (x &lt; 1) ? 1 : 0;</td></tr>
+</tbody></table></div>
+
+<h3>3.6 Menampilkan Output</h3>
+<p>Untuk menampilkan sesuatu, gunakan fungsi <code>printf()</code> yang disediakan library stdio.h. Tulis ulang setiap program berikut, lalu compile dan run. Perhatikan hasilnya.</p>
+<p class="judul-program">Program 3.2. Menampilkan Hello World</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    printf("Hello World!");
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 3.3. Pindah baris dengan dua printf()</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    printf("Hello World!");
+    printf("\n");
+    printf("Nama Saya");
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 3.4. Pindah baris dengan satu printf()</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    printf("Hello World!\n");
+    printf("Nama Saya");
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 3.5. Menampilkan tabulasi</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    printf("Hello World!\t");
+    printf("Nama Saya");
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 3.6. Menampilkan string</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    printf("Bandung");
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 3.7. Menampilkan string dengan format %s</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    printf("%s", "Bandung");
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 3.8. Mengatur lebar string</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    printf("%10s", "Bandung");
+    printf("%s", "Surabaya");
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 3.9. Membandingkan lebar string dengan penggaris angka</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    printf("12345678901234567890\n");
+    printf("%10s", "Bandung");
+    printf("%s", "Surabaya");
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 3.10. Menampilkan karakter dengan format %c</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    printf("%c", 'A');
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 3.11. Menampilkan huruf besar dari kode ASCII</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    printf("%c", 65);
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 3.12. Menampilkan huruf kecil dari kode ASCII</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    printf("%c", 97);
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 3.13. Menampilkan bilangan bulat</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    printf("%d", 65);
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 3.14. Menampilkan bilangan pecahan dengan format %f</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    printf("%f", 65.0);
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 3.15. Menampilkan tipe data dan format data</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int var_bulat = 32767;
+    float var_pecahan1 = 339.2345678f;
+    double var_pecahan2 = 3.4567e+40;
+    char var_karakter = 'S';
+    printf("Variabel bulat = %d\n", var_bulat);
+    printf("Variabel pecahan1 = %f\n", var_pecahan1);
+    printf("Variabel pecahan2 = %le\n", var_pecahan2);
+    printf("Variabel karakter = %c\n", var_karakter);
+
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 3.16. Menampilkan isi variabel</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int a;
+    a = 75;
+    printf("%d", a);
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 3.17. Menampilkan isi dua variabel</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int a;
+    int b;
+    a = 75;
+    b = 5;
+    printf("%d\n", a);
+    printf("%d", b);
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 3.18. Menampilkan hasil penjumlahan</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int a;
+    int b;
+    int tambah;
+    a = 75;
+    b = 5;
+    tambah = a + b;
+    printf("nilai %d + nilai %d= %d", a, b, tambah);
+    return 0;
+}</code></pre>
+<p>Catatan: tambahkan variabel untuk menghitung proses kurang, kali, dan bagi, lalu tampilkan hasilnya.</p>
+<p class="judul-program">Program 3.19. Menampilkan sisa pembagian</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int a = 14, b = 2, c = 3, d = 4;
+    printf("a = %d, b=%d, c=%d, d = %d\n\n", a, b, c, d);
+    printf("Hasil a %% b = %d\n", a % b);
+    printf("Hasil a %% c = %d\n", a % c);
+    printf("Hasil a %% d = %d\n", a % d);
+    printf("Hasil a/d*d + a %% d= %d\n", a / d * d + a % d);
+
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 3.20. Menghitung diskriminan</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    float a, b, c, d = 0;
+    a = 3.0f;
+    b = 4.0f;
+    c = 7.0f;
+    d = b * b - 4 * a * c;
+    printf("Hasil Diskriminan = %f\n", d);
+
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 3.21. Menghitung keliling dan luas lingkaran</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    float radius, keliling, luas;
+    radius = 10;
+    keliling = 2 * 3.14f * radius;
+    luas = 3.14f * radius * radius;
+    printf("Data lingkaran\n");
+    printf("Jari-jari = %8.2f\n", radius);
+    printf("Keliling  = %8.2f\n", keliling);
+    printf("Luas      = %8.2f\n", luas);
+    return 0;
+}</code></pre>
+<h4>Mengubah Warna Tampilan</h4>
+<p>Perintah <code>system("COLOR 07")</code> mengubah warna pada Command Prompt di Windows. Angka pertama (0) adalah warna latar belakang dan angka kedua (7) adalah warna teks. Perintah ini tidak berlaku pada compiler online atau sistem operasi lain.</p>
+<div class="tabel"><table>
+<caption>Tabel 3.12. Kode warna latar dan teks</caption>
+<tbody><tr><td>0 = Black</td><td>1 = Blue</td><td>2 = Green</td><td>3 = Aqua</td></tr>
+<tr><td>4 = Red</td><td>5 = Purple</td><td>6 = Yellow</td><td>7 = White</td></tr>
+<tr><td>8 = Gray</td><td>9 = Light Blue</td><td>A = Light Green</td><td>B = Light Aqua</td></tr>
+<tr><td>C = Light Red</td><td>D = Light Purple</td><td>E = Light Yellow</td><td>F = Bright White</td></tr>
+</tbody></table></div>
+<p class="judul-program">Program 3.22. Mengubah warna latar dan teks</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+int main() {
+    system("COLOR 07");
+    printf("Hello World dengan warna");
+    return 0;
+}</code></pre>
+
+<h3>3.7 Memasukkan Input</h3>
+<p>Untuk memasukkan nilai dari pengguna, gunakan fungsi <code>scanf()</code> yang juga disediakan library stdio.h. Setelah format tipe data, tuliskan tanda &amp; sebelum nama variabel. Tanda &amp; tidak diperlukan untuk string karena nama array sudah menunjukkan alamatnya.</p>
+<p class="judul-program">Program 3.23. Keliling dan luas lingkaran dari input pengguna</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    float radius, keliling, luas;
+    printf("Masukkan jari-jari = ");
+    scanf("%f", &amp;radius);
+    keliling = 2 * 3.14f * radius;
+    luas = 3.14f * radius * radius;
+    printf("Data lingkaran\n");
+    printf("Jari-jari = %8.2f\n", radius);
+    printf("Keliling  = %8.2f\n", keliling);
+    printf("Luas      = %8.2f\n", luas);
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 3.24. Luas persegi panjang</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int p, l, luas;
+    printf("Masukkan panjang: ");
+    scanf("%d", &amp;p);
+    printf("Masukkan lebar: ");
+    scanf("%d", &amp;l);
+    luas = p * l;
+    printf("Luas persegi panjang %d * %d adalah: %d", p, l, luas);
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 3.25. Membandingkan format %e, %f, dan %g</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    float x;
+    printf("Masukkan nilai = ");
+    scanf("%f", &amp;x);
+    printf("Format e = %e\n", x);
+    printf("Format f = %f\n", x);
+    printf("Format g = %g\n", x);
+
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 3.26. Memasukkan umur dan tinggi badan</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int umur;
+    float tinggi;
+    printf("Masukkan umur : ");
+    scanf("%d", &amp;umur);
+    printf("Masukkan tinggi : ");
+    scanf("%f", &amp;tinggi);
+    printf("Umur = %d tahun\n", umur);
+    printf("Tinggi = %.2f cm\n", tinggi);
+    return 0;
+}</code></pre>
+<ol>
+<li>Apa tipe data variabel umur?
+</li>
+<li>Apa tipe data variabel tinggi?
+</li>
+<li>Mengapa <code>scanf()</code> pada umur menggunakan %d?
+</li>
+<li>Mengapa <code>scanf()</code> pada tinggi menggunakan %f?
+</li>
+<li>Apa fungsi &amp;umur dan &amp;tinggi?
+</li>
+<li>Mengapa <code>printf()</code> menggunakan %.2f untuk tinggi?
+</li></ol>
+<textarea rows="5" aria-label="Jawaban" placeholder="Tulis jawaban di sini"></textarea>
+
+<h3>3.8 Latihan dan Tugas</h3>
+<h4>Tugas Individu: Tipe Data dan Variabel</h4>
+<p>Tentukan tipe data yang paling sesuai untuk masing-masing data berikut! Nomor 1 dan 6 adalah contoh jawaban.</p>
+<div class="tabel"><table>
+<caption>Tabel 3.13. Menentukan tipe data</caption>
+<thead><tr><th scope="col">No.</th><th scope="col">Data</th><th scope="col">Jawaban</th></tr></thead>
+<tbody><tr><td>1</td><td>Umur seseorang, misalnya 21</td><td>int umur = 21;</td></tr>
+<tr><td>2</td><td>Tinggi badan, misalnya 170.5</td><td></td></tr>
+<tr><td>3</td><td>Nilai huruf, misalnya A</td><td></td></tr>
+<tr><td>4</td><td>Jumlah mahasiswa dalam kelas, misalnya 32</td><td></td></tr>
+<tr><td>5</td><td>Nama mahasiswa, misalnya "Budi"</td><td></td></tr>
+<tr><td>6</td><td>Status kelulusan, misalnya 1 untuk lulus dan 0 untuk tidak lulus</td><td>bool lulus = true;</td></tr>
+</tbody></table></div>
+<p>Perhatikan potongan program berikut, lalu jawab pertanyaannya.</p>
+<pre class="kode"><code>int a = 21;
+float b = 21.5678;
+char c = 'A';
+printf("%d\n", a);
+printf("%.2f\n", b);
+printf("%c\n", c);</code></pre>
+<ol>
+<li>Apa output dari program tersebut?
+</li>
+<li>Apa fungsi %d?
+</li>
+<li>Apa fungsi %.2f?
+</li>
+<li>Apa fungsi %c?
+</li></ol>
+<textarea rows="3" aria-label="Jawaban" placeholder="Tulis jawaban di sini"></textarea>
+<p>Lengkapi program berikut agar pengguna dapat memasukkan umur, tinggi badan, dan nama.</p>
+<pre class="kode"><code>#include &lt;stdio.h&gt;
+int main() {
+    int umur;
+    float tinggi;
+    char nama[20];
+    // Lengkapi bagian berikut
+    scanf(...);
+    scanf(...);
+    scanf(...);
+    return 0;
+}</code></pre>
+<p>Buatlah program sederhana yang meminta input nama mahasiswa, NIM, umur, dan IPK. Kemudian tampilkan kembali seluruh data tersebut dengan format yang rapi seperti berikut.</p>
+<pre class="keluaran-program"><samp>===== DATA MAHASISWA =====
+Nama : Budi
+NIM  : 2101234
+Umur : 20 tahun
+IPK  : 3.75
+==========================</samp></pre>
+<h4>Studi Kasus</h4>
+<p>Selesaikan studi kasus berikut dengan analisis masing-masing.</p>
+<ol>
+<li>Buatlah algoritma untuk menghitung luas segitiga dan ubah ke dalam program.
+</li>
+<li>Buatlah algoritma untuk menghitung luas persegi dan ubah ke dalam program.
+</li>
+<li>Buatlah program untuk mengevaluasi polinomial 3x<sup>2</sup> - 5x + 6 dengan nilai x dimasukkan oleh pengguna.
+</li>
+<li>Buatlah program untuk mengonversi suhu dari Celcius ke Fahrenheit dengan rumus F = C × 1,8 + 32. Suhu dalam Celcius dimasukkan oleh pengguna, dan hasilnya ditampilkan dalam Fahrenheit.
+</li>
+<li>Buatlah program untuk menghitung jumlah liter Pertamax, Pertalite, dan Solar yang diperoleh dari sejumlah uang:
+<ol type="a">
+<li>Masukkan sebuah nilai dari pengguna dan simpan di variabel <code>uang</code>.
+</li>
+<li>Buat variabel <code>pertamax</code> dan isi dengan nilai 1500.
+</li>
+<li>Buat variabel <code>pertalite</code> dan isi dengan nilai 1000.
+</li>
+<li>Buat variabel <code>solar</code> dan isi dengan nilai 800.
+</li>
+<li>Bagi <code>uang</code> dengan <code>pertamax</code>, lalu simpan hasilnya di variabel <code>l_pertamax</code>.
+</li>
+<li>Bagi <code>uang</code> dengan <code>pertalite</code>, lalu simpan hasilnya di variabel <code>l_pertalite</code>.
+</li>
+<li>Bagi <code>uang</code> dengan <code>solar</code>, lalu simpan hasilnya di variabel <code>l_solar</code>.
+</li>
+<li>Tampilkan isi variabel <code>l_pertamax</code>, <code>l_pertalite</code>, dan <code>l_solar</code>.
+</li></ol>
+</li>
+<li>Terjemahkan flowchart berikut ke dalam sebuah program dengan nilai dimasukkan oleh pengguna.
+</li></ol>
+<figure><img src="materi/algoritma/gambar/f-tukar.png" alt="Flowchart menukar nilai A dan B" width="368" height="459" loading="lazy"><figcaption>Gambar 3.1. Flowchart menukar nilai A dan B</figcaption></figure>
+<h3>Sumber</h3>
+<ul class="sumber">
+<li>[6] Fajrin, N. Bahan Ajar Algoritma Pemrograman Dasar dengan Bahasa C. Politeknik Manufaktur Bandung.</li>
+<li>[7] Bhaskoro, S. B., dan Aminah, S. (2020). Praktik Logika dan Pemrograman Komputer, Modul 1 (16AE302). Politeknik Manufaktur Bandung.</li>
+</ul>

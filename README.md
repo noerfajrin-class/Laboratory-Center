@@ -4,7 +4,7 @@ Kerangka laboratorium virtual untuk jurusan AE, DE, FE, dan ME. Dibuat dengan HT
 
 | Jurusan | Praktikum yang sudah bisa diakses |
 |---|---|
-| AE | Algoritma dan Pemrograman (percabangan dan perulangan, dengan penelusuran alur) |
+| AE | Algoritma dan Pemrograman (pre test, 12 bab materi, dan empat simulasi alur percabangan dan perulangan) |
 | DE | CAD Basic Modeling, dibagi menjadi Matematika (balok dan lembaran, jaring-jaring) dan Gambar Teknik (3D ke 2D, 2D ke 3D) |
 | ME | Kerja Bangku dan Pemesinan Dasar (jangka sorong, mengebor dan mengetap, membubut, mengefrais) |
 | FE | Perancangan Tuangan (ukuran pola, kemiringan, saluran tuang, penambah) |
@@ -21,6 +21,8 @@ Buka lewat server web, misalnya `python3 -m http.server`, lalu buka `http://loca
 4. Animasi 3D di dashboard ada di `js/animasi.js`, satu fungsi untuk tiap adegan. Daftar `PETAK` menentukan empat animasi yang tampil.
 
 Rumus ada di `js/hitung.js` dan diuji dengan `node tests/hitung.mjs`. Materi AE ada di `js/praktikum/ae-materi.js`. Hasil penelusurannya dicocokkan dengan program C yang sebenarnya lewat `node tests/ae.mjs` (perlu gcc). Editor kode memakai layanan OneCompiler.
+
+Bab materi AE ada di `materi/algoritma/`, satu berkas HTML per bab, jadi isinya bisa diubah langsung di GitHub tanpa `node versi.mjs`. Tulis program lengkap di dalam `<pre class="kode" data-program><code>` supaya tombol Coba di editor dan Salin kode muncul. Untuk bab baru, tambahkan juga `id`-nya di `js/data.js`. Semua programnya dikompilasi lewat `node tests/materi.mjs` (perlu gcc). Materinya gabungan dari bahan ajar Noer Fajrin serta modul Susetyo Bagas Bhaskoro dan Siti Aminah (2020). Sumbernya tertulis di akhir setiap bab.
 
 Tiap topik ME dan FE ada di berkas sendiri, misalnya `js/praktikum/me-bor.js`. Ruang kerja DE ada di `modul/bentuk/`, disalin dari [Halaman Bentuk](https://github.com/noerfajrin-class/Halaman-Bentuk) pada 2 Januari 2027 dengan warna dan navigasi yang disesuaikan. Perubahan di repositori asalnya tidak ikut otomatis. Ujinya dijalankan satu per satu dengan jalur Three.js, misalnya `node tests/bentuk/net-hinges.mjs vendor/three/three.module.min.js`.
 

@@ -359,6 +359,190 @@
   cursor: pointer;
 }
 
+/* ---------- Materi bab ---------- */
+
+.materi h3 {
+  margin: 2rem 0 .5rem;
+  scroll-margin-top: calc(var(--bar) + 1rem);
+}
+
+.materi h3:focus {
+  outline: none;
+}
+
+.materi h4 {
+  margin: 1.4rem 0 .4rem;
+}
+
+.materi > .kode,
+.materi > .keluaran-program,
+.materi > .tabel,
+.materi > .editor {
+  max-width: 820px;
+}
+
+.materi li {
+  margin: .2rem 0;
+}
+
+.tujuan {
+  margin: 1rem 0;
+  padding: .9rem 1.1rem;
+  background: var(--lembut);
+  border: 1px solid var(--garis);
+  border-radius: 12px;
+}
+
+.tujuan p {
+  margin: 0;
+}
+
+.tujuan ol {
+  margin: .25rem 0 .75rem;
+}
+
+.daftar-isi ul {
+  padding: 0;
+  list-style: none;
+}
+
+.daftar-isi button {
+  padding: .35rem 0;
+  font: inherit;
+  text-align: left;
+  color: var(--tosca-tua);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.daftar-isi button:hover {
+  text-decoration: underline;
+}
+
+.judul-program {
+  margin: 1.5rem 0 .4rem;
+  font-weight: 600;
+}
+
+.kode,
+.keluaran-program {
+  margin: .5rem 0;
+  padding: .85rem 1rem;
+  overflow-x: auto;
+  border-radius: 8px;
+  font: .88rem/1.55 Consolas, Menlo, monospace;
+  tab-size: 8;
+}
+
+.kode {
+  color: var(--kode-teks);
+  background: var(--kode-latar);
+}
+
+.kode code,
+.keluaran-program samp {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+}
+
+.kode .kunci {
+  color: var(--kode-kunci);
+}
+
+.kode .kutip {
+  color: var(--kode-kutip);
+}
+
+.kode .komentar {
+  color: var(--kode-komentar);
+}
+
+.keluaran-program {
+  background: var(--keluaran-latar);
+  border: 1px solid var(--garis);
+}
+
+.label-keluaran {
+  margin: 1rem 0 0;
+  font-size: .9rem;
+  font-weight: 600;
+}
+
+.tabel {
+  margin: 1.25rem 0;
+  overflow-x: auto;
+}
+
+.tabel table {
+  border-collapse: collapse;
+  font-size: .94rem;
+}
+
+.tabel caption {
+  padding-bottom: .5rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.tabel th,
+.tabel td {
+  padding: .45rem .75rem;
+  text-align: left;
+  vertical-align: top;
+  border: 1px solid var(--garis);
+}
+
+.tabel th {
+  background: var(--lembut);
+}
+
+.tabel pre {
+  margin: 0;
+  font: .88rem/1.5 Consolas, Menlo, monospace;
+}
+
+.materi figure {
+  margin: 1.25rem 0;
+}
+
+.materi img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.materi figcaption {
+  margin-top: .5rem;
+  font-size: .9rem;
+  color: var(--redup);
+}
+
+.materi textarea {
+  display: block;
+  width: 100%;
+  margin: .5rem 0 1.25rem;
+  padding: .6rem .75rem;
+  font: inherit;
+  color: inherit;
+  background: var(--permukaan);
+  border: 1px solid var(--garis-kolom);
+  border-radius: 8px;
+  resize: vertical;
+}
+
+.rumus {
+  margin: 1rem 0;
+  font-size: 1.1rem;
+}
+
+.sumber {
+  font-size: .9rem;
+  overflow-wrap: anywhere;
+}
+
 /* ---------- Tablet dan layar kecil ---------- */
 
 @media (max-width: 900px) {

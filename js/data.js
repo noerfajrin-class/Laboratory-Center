@@ -1,15 +1,29 @@
 // Satu-satunya tempat untuk mengubah menu: jurusan, laboratorium, praktikum, dan modul.
 // `berkas` menunjuk ke js/praktikum/, dan `id` modul harus sama dengan id topik di berkas itu.
+// Modul AE dengan id `bab-...` dan `pre-test` memuat materi/algoritma/<id>.html.
 export const JURUSAN = [
   {
     id: 'ae', kode: 'AE', nama: 'Teknik Otomasi Manufaktur dan Mekatronika',
     lab: [
       { id: 'komputer-informatika', nama: 'Lab. Komputer dan Informatika', praktikum: [
         { id: 'algoritma-pemrograman', nama: 'Algoritma dan Pemrograman', berkas: 'ae', modul: [
-          { id: 'if', bagian: 'Percabangan', nama: 'if dan else' },
-          { id: 'switch', bagian: 'Percabangan', nama: 'switch dan case' },
-          { id: 'for', bagian: 'Perulangan', nama: 'for' },
-          { id: 'while', bagian: 'Perulangan', nama: 'while dan do-while' },
+          { id: 'pre-test', bagian: 'Materi', nama: 'Pre Test' },
+          { id: 'bab-1', bagian: 'Materi', nama: 'Bab 1. Pengantar Algoritma' },
+          { id: 'bab-2', bagian: 'Materi', nama: 'Bab 2. Struktur Dasar Algoritma' },
+          { id: 'bab-3', bagian: 'Materi', nama: 'Bab 3. Dasar Bahasa C' },
+          { id: 'bab-4', bagian: 'Materi', nama: 'Bab 4. Percabangan' },
+          { id: 'if', bagian: 'Simulasi', nama: 'Simulasi if dan else' },
+          { id: 'switch', bagian: 'Simulasi', nama: 'Simulasi switch dan case' },
+          { id: 'bab-5', bagian: 'Materi', nama: 'Bab 5. Perulangan' },
+          { id: 'for', bagian: 'Simulasi', nama: 'Simulasi for' },
+          { id: 'while', bagian: 'Simulasi', nama: 'Simulasi while dan do-while' },
+          { id: 'bab-6', bagian: 'Materi', nama: 'Bab 6. Perulangan Bersarang' },
+          { id: 'bab-7', bagian: 'Materi', nama: 'Bab 7. Array (Larik)' },
+          { id: 'bab-8', bagian: 'Materi', nama: 'Bab 8. Fungsi dan Prosedur' },
+          { id: 'bab-9', bagian: 'Materi', nama: 'Bab 9. Structure' },
+          { id: 'bab-10', bagian: 'Materi', nama: 'Bab 10. Pointer' },
+          { id: 'bab-11', bagian: 'Materi', nama: 'Bab 11. Stack dan Queue' },
+          { id: 'bab-12', bagian: 'Materi', nama: 'Bab 12. Linked List' },
         ] } ] },
       { id: 'otomasi-kendali', nama: 'Lab. Otomasi dan Sistem Kendali' },
       { id: 'elektrik-mikroelektronik', nama: 'Lab. Elektrik dan Mikroelektronik' },

@@ -84,6 +84,10 @@
   --kode-teks: #e2e8f0;
   --kode-nomor: #94a3b8;
   --kode-aktif-teks: #0f172a;
+  --kode-kunci: #7be495;     /* kata kunci, misalnya int dan return */
+  --kode-kutip: #fcd34d;     /* teks di dalam tanda kutip */
+  --kode-komentar: #a8bac9;
+  --keluaran-latar: var(--lembut);
 
   /* 6. Benda 3D */
   --3d-latar: #f1faf7;

@@ -1,0 +1,552 @@
+<h2>Bab 7. Array (Larik)</h2>
+<div class="tujuan">
+<p><strong>Pokok bahasan</strong></p><ol><li>Array 1 dimensi</li><li>Array 2 dimensi</li></ol>
+<p><strong>Tujuan pembelajaran</strong></p><ol><li>Memahami dan mampu membuat array 1 dimensi</li><li>Memahami dan mampu membuat array 2 dimensi</li><li>Mencari, menghitung, dan mengurutkan data di dalam array</li></ol>
+</div>
+
+<h3>7.1 Array 1 Dimensi</h3>
+<p>Array adalah alokasi beberapa tempat di memori yang tersusun secara berurutan dan digunakan untuk menyimpan beberapa nilai dengan tipe data yang sama.</p>
+<ol>
+<li>Array harus memiliki nama sebagai identitas.
+</li>
+<li>Setiap nilai dalam array disebut elemen.
+</li>
+<li>Setiap elemen dapat diakses menggunakan indeks.
+</li>
+<li>Indeks array dalam bahasa C dimulai dari 0.
+</li></ol>
+<p>Bentuk umum penulisan array 1 dimensi:</p>
+<pre class="kode"><code>tipe_data nama_array[jumlah_elemen];</code></pre>
+<p>Contoh:</p>
+<pre class="kode"><code>int nilai[5] = {80, 75, 90, 65, 85};
+printf("%d", nilai[0]); // 80</code></pre>
+<div class="tabel"><table>
+<caption>Tabel 7.1. Indeks array</caption>
+<thead><tr><th scope="col">Indeks</th><th scope="col">Elemen</th><th scope="col">Nilai</th><th scope="col">Akses dalam C</th></tr></thead>
+<tbody><tr><td>0</td><td>Elemen pertama</td><td>80</td><td>nilai[0]</td></tr>
+<tr><td>1</td><td>Elemen kedua</td><td>75</td><td>nilai[1]</td></tr>
+<tr><td>2</td><td>Elemen ketiga</td><td>90</td><td>nilai[2]</td></tr>
+<tr><td>3</td><td>Elemen keempat</td><td>65</td><td>nilai[3]</td></tr>
+<tr><td>4</td><td>Elemen kelima</td><td>85</td><td>nilai[4]</td></tr>
+</tbody></table></div>
+<p>Untuk mengakses semua elemen, gunakan perulangan <code>for</code> dengan memanfaatkan indeks array.</p>
+<pre class="kode"><code>int nilai[5] = {80, 75, 90, 65, 85};
+for (int i = 0; i &lt; 5; i++) {
+    printf("%d\n", nilai[i]);
+}</code></pre>
+<div class="tabel"><table>
+<caption>Tabel 7.2. Bagian perulangan pada array</caption>
+<thead><tr><th scope="col">Bagian</th><th scope="col">Fungsi</th></tr></thead>
+<tbody><tr><td>int i = 0</td><td>Menentukan indeks awal</td></tr>
+<tr><td>i &lt; 5</td><td>Perulangan berjalan selama i kurang dari 5</td></tr>
+<tr><td>i++</td><td>Menambah nilai i sebesar 1 setiap perulangan</td></tr>
+<tr><td>nilai[i]</td><td>Mengakses elemen array berdasarkan indeks</td></tr>
+</tbody></table></div>
+<div class="tabel"><table>
+<caption>Tabel 7.3. Menampilkan array dengan dan tanpa for</caption>
+<thead><tr><th scope="col">Dengan for</th><th scope="col">Tanpa for</th></tr></thead>
+<tbody><tr><td><pre>for (int i = 0; i &lt; 5; i++) {
+    printf("%d\n", nilai[i]);
+}</pre></td><td><pre>printf("%d\n", nilai[0]);
+printf("%d\n", nilai[1]);
+printf("%d\n", nilai[2]);
+printf("%d\n", nilai[3]);
+printf("%d\n", nilai[4]);</pre></td></tr>
+</tbody></table></div>
+
+<h3>7.2 Program Array 1 Dimensi</h3>
+<p>Tulis ulang setiap program berikut, lalu compile dan run. Perhatikan hasilnya.</p>
+<p class="judul-program">Program 7.1. Melihat alamat memori array int</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int a[5];
+    int i;
+    for (i = 0; i &lt;= 4; i++) {
+        printf("%d - %p\n", i, (void *)&amp;a[i]);
+    }
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 7.2. Melihat alamat memori array char</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    char a[5];
+    int i;
+    for (i = 0; i &lt;= 4; i++) {
+        printf("%d - %p\n", i, (void *)&amp;a[i]);
+    }
+    return 0;
+}</code></pre>
+<p>Bandingkan selisih alamat antarelemen pada kedua program di atas. Mengapa berbeda?</p>
+<p class="judul-program">Program 7.3. Mengisi satu nilai awal</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int a[5] = {5};
+    int i;
+    for (i = 0; i &lt;= 4; i++) {
+        printf("%2d", a[i]);
+    }
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 7.4. Mengisi dua nilai awal</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int a[5] = {2, 5};
+    int i;
+    for (i = 0; i &lt;= 4; i++) {
+        printf("%2d", a[i]);
+    }
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 7.5. Kode ASCII huruf besar</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    char a[5] = "ABCDE";
+    int i;
+    for (i = 0; i &lt;= 4; i++) {
+        printf("%2d ", a[i]);
+    }
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 7.6. Kode ASCII huruf kecil</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    char a[5] = "abcde";
+    int i;
+    for (i = 0; i &lt;= 4; i++) {
+        printf("%2d ", a[i]);
+    }
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 7.7. Mengisi array dengan hasil pangkat</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+#include &lt;math.h&gt;
+int main() {
+    int a[10];
+    int i, n;
+    for (i = 0; i &lt;= 9; i++) {
+        n = pow(2, i);
+        a[i] = n;
+        printf("%d ", a[i]);
+    }
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 7.8. Mengisi array dari input pengguna</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int a[10];
+    int x, i, j, n;
+    // masukkan nilai
+    printf("Masukkan jumlah perulangan = ");
+    scanf("%d", &amp;x);
+    for (i = 0; i &lt; x; i++) {
+        printf("Masukkan nilai ke %d= ", i);
+        scanf("%d", &amp;a[i]);
+    }
+    // tampilkan nilai
+    for (j = 0; j &lt; x; j++) {
+        printf("Nilai ke - %d = %d\n", j, a[j]);
+    }
+    return 0;
+}</code></pre>
+<p>Catatan: array pada program ini hanya memiliki 10 elemen, jadi jumlah perulangan tidak boleh lebih dari 10.</p>
+<p class="judul-program">Program 7.9. Mencari sebuah nilai</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int a[10] = {11, 12, 13, 14, 15, 16, 17, 18, 19, 20};
+    int i, n;
+    int jum;
+    printf("Masukkan nilai yang dicari = ");
+    scanf("%d", &amp;n);
+    jum = 0;
+    i = 0;
+    while (i &lt; 10) {
+        if (a[i] == n) {
+            jum = jum + 1;
+        }
+        i++;
+    }
+    if (jum &gt; 0) {
+        printf("ADA");
+    } else {
+        printf("TIDAK ADA");
+    }
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 7.10. Mencari nilai maksimum</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int a[10] = {22, 32, 5, 17, 21, 26, 29, 55, 19, 20};
+    int i, max;
+    max = a[0];
+    i = 1;
+    while (i &lt; 10) {
+        if (a[i] &gt; max) {
+            max = a[i];
+        }
+        i++;
+    }
+    printf("%d", max);
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 7.11. Satu putaran pengurutan</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int a[10] = {22, 32, 5, 17, 21, 26, 29, 55, 19, 20};
+    int i, x;
+    // Tukar dua elemen bersebelahan jika urutannya salah
+    for (i = 0; i &lt; 9; i++) {
+        if (a[i] &gt; a[i + 1]) {
+            x = a[i];
+            a[i] = a[i + 1];
+            a[i + 1] = x;
+        }
+    }
+    for (i = 0; i &lt; 10; i++) {
+        printf("%d ", a[i]);
+    }
+    return 0;
+}</code></pre>
+<p>Apakah seluruh data sudah urut setelah satu putaran? Nilai mana yang pasti sudah berada di posisi yang benar?</p>
+<p class="judul-program">Program 7.12. Bubble sort</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int a[10] = {22, 32, 5, 17, 21, 26, 29, 55, 19, 20};
+    int i, j, k, n, x;
+    n = 10;
+    for (i = 0; i &lt;= n - 2; i++) {
+        for (j = 0; j &lt;= n - 2 - i; j++) {
+            if (a[j] &gt; a[j + 1]) {
+                x = a[j];
+                a[j] = a[j + 1];
+                a[j + 1] = x;
+            }
+        }
+    }
+    for (k = 0; k &lt; n; k++) {
+        printf("%d ", a[k]);
+    }
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 7.13. Menampilkan isi array beberapa kali</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int a[10];
+    int x, i, j, n, m;
+    // masukkan nilai
+    printf("Masukkan jumlah nilai = ");
+    scanf("%d", &amp;x);
+    for (i = 0; i &lt; x; i++) {
+        printf("Masukkan nilai ke %d= ", i);
+        scanf("%d", &amp;a[i]);
+    }
+    // tampilkan nilai
+    for (j = 0; j &lt; x; j++) {
+        printf("Nilai ke - %d = %d\n", j, a[j]);
+    }
+    // cetak nilai
+    for (n = 0; n &lt;= 2; n++) {
+        for (m = 0; m &lt; x; m++) {
+            printf("%2d", a[m]);
+        }
+        printf("\n");
+    }
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 7.14. Menampilkan bilangan genap saja</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int a[10];
+    int x, i, j, n;
+    // masukkan nilai
+    printf("Masukkan jumlah perulangan (batas 10)= ");
+    scanf("%d", &amp;x);
+    for (i = 0; i &lt; x; i++) {
+        printf("Masukkan nilai ke %d= ", i);
+        scanf("%d", &amp;a[i]);
+    }
+    // tampilkan nilai
+    for (j = 0; j &lt; x; j++) {
+        if (a[j] % 2 == 0) {
+            printf("%d ", a[j]);
+        } else {
+            printf("* ");
+        }
+    }
+    return 0;
+}</code></pre>
+
+<h3>7.3 Array 2 Dimensi</h3>
+<p>Array 2 dimensi adalah array yang memiliki dua indeks, yaitu indeks baris dan indeks kolom. Jumlah elemennya adalah jumlah baris dikalikan jumlah kolom.</p>
+<pre class="kode"><code>tipe_data nama_array[jumlah_baris][jumlah_kolom];</code></pre>
+<figure><img src="materi/algoritma/gambar/a-009.png" alt="Array 2 dimensi" width="368" height="245" loading="lazy"><figcaption>Gambar 7.1. Array 2 dimensi</figcaption></figure>
+<p>Jika indeksnya ditambah satu lagi, terbentuk array 3 dimensi seperti gambar berikut.</p>
+<figure><img src="materi/algoritma/gambar/a-010.png" alt="Array 3 dimensi" width="690" height="460" loading="lazy"><figcaption>Gambar 7.2. Array 3 dimensi</figcaption></figure>
+<pre class="kode"><code>int angka[3][3] = {{10, 20, 30}, {40, 50, 60}, {70, 80, 90}};</code></pre>
+<p>Array tersebut memiliki 3 baris, 3 kolom, dan 9 elemen.</p>
+<div class="tabel"><table>
+<caption>Tabel 7.4. Indeks pada array 2 dimensi</caption>
+<thead><tr><th scope="col">Baris</th><th scope="col">Kolom</th><th scope="col">Indeks</th><th scope="col">Elemen</th></tr></thead>
+<tbody><tr><td>0</td><td>0</td><td>angka[0][0]</td><td>10</td></tr>
+<tr><td>0</td><td>1</td><td>angka[0][1]</td><td>20</td></tr>
+<tr><td>0</td><td>2</td><td>angka[0][2]</td><td>30</td></tr>
+<tr><td>1</td><td>0</td><td>angka[1][0]</td><td>40</td></tr>
+<tr><td>1</td><td>1</td><td>angka[1][1]</td><td>50</td></tr>
+<tr><td>1</td><td>2</td><td>angka[1][2]</td><td>60</td></tr>
+<tr><td>2</td><td>0</td><td>angka[2][0]</td><td>70</td></tr>
+<tr><td>2</td><td>1</td><td>angka[2][1]</td><td>80</td></tr>
+<tr><td>2</td><td>2</td><td>angka[2][2]</td><td>90</td></tr>
+</tbody></table></div>
+<p>Sebagai contoh, <code>printf("%d", angka[1][2]);</code> menampilkan 60.</p>
+<p class="judul-program">Program 7.15. Menampilkan array 2 dimensi</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int angka[3][3] = {{10, 20, 30}, {40, 50, 60}, {70, 80, 90}};
+    for (int i = 0; i &lt; 3; i++) {
+        for (int j = 0; j &lt; 3; j++) {
+            printf("%d ", angka[i][j]);
+        }
+        printf("\n");
+    }
+    return 0;
+}</code></pre>
+<p class="label-keluaran">Keluaran</p><pre class="keluaran-program"><samp>10 20 30 
+40 50 60 
+70 80 90 </samp></pre>
+<p>Perulangan <code>for</code> pertama digunakan untuk berpindah baris, sedangkan <code>for</code> kedua digunakan untuk berpindah kolom.</p>
+<div class="tabel"><table>
+<caption>Tabel 7.5. Urutan akses elemen array 2 dimensi</caption>
+<thead><tr><th scope="col">i</th><th scope="col">j = 0</th><th scope="col">j = 1</th><th scope="col">j = 2</th></tr></thead>
+<tbody><tr><td>0</td><td>angka[0][0] → 10</td><td>angka[0][1] → 20</td><td>angka[0][2] → 30</td></tr>
+<tr><td>1</td><td>angka[1][0] → 40</td><td>angka[1][1] → 50</td><td>angka[1][2] → 60</td></tr>
+<tr><td>2</td><td>angka[2][0] → 70</td><td>angka[2][1] → 80</td><td>angka[2][2] → 90</td></tr>
+</tbody></table></div>
+<p class="judul-program">Program 7.16. Menampilkan huruf per baris</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    char a[3][5] = {{'A', 'B', 'C', 'D', 'E'},
+                    {'F', 'G', 'H', 'I', 'J'},
+                    {'K', 'L', 'M', 'N', 'O'}};
+    int i, j;
+    i = 0;
+    while (i &lt;= 2) {
+        j = 0;
+        while (j &lt;= 4) {
+            printf("%3c", a[i][j]);
+            j++;
+        }
+        printf("\n");
+        i++;
+    }
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 7.17. Menampilkan huruf per kolom</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    char a[3][5] = {{'A', 'B', 'C', 'D', 'E'},
+                    {'F', 'G', 'H', 'I', 'J'},
+                    {'K', 'L', 'M', 'N', 'O'}};
+    int i, j;
+    j = 0;
+    while (j &lt;= 4) {
+        i = 0;
+        while (i &lt;= 2) {
+            printf("%3c", a[i][j]);
+            i++;
+        }
+        printf("\n");
+        j++;
+    }
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 7.18. Menghitung total isi array</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int a[3][5] = {
+        {12, 15, 16, 17, 20}, {1, 2, 3, 4, 5}, {11, 15, 16, 21, 22}};
+    int i, j, tot = 0;
+    i = 0;
+    while (i &lt;= 2) {
+        j = 0;
+        while (j &lt;= 4) {
+            tot = tot + a[i][j];
+            j++;
+        }
+        i++;
+    }
+    printf("%d\n", tot);
+    return 0;
+}</code></pre>
+<p class="judul-program">Program 7.19. Mencari nilai maksimum pada array 2 dimensi</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int a[3][5] = {
+        {12, 15, 16, 17, 20}, {1, 2, 3, 4, 5}, {11, 15, 16, 21, 22}};
+    int i, j, max;
+    max = a[0][0];
+    i = 0;
+    while (i &lt;= 2) {
+        j = 0;
+        while (j &lt;= 4) {
+            if (a[i][j] &gt; max) {
+                max = a[i][j];
+            }
+            j++;
+        }
+        i++;
+    }
+    printf("%d\n", max);
+    return 0;
+}</code></pre>
+
+<h3>7.4 Latihan dan Tugas</h3>
+<h4>Latihan Array 1 Dimensi</h4>
+<ol>
+<li>Perhatikan program berikut.
+</li></ol>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int nilai[5] = {72, 88, 91, 67, 79};
+    for (int i = 0; i &lt; 5; i++) {
+        printf("%d\n", nilai[i]);
+    }
+    return 0;
+}</code></pre>
+<ol type="a">
+<li>Berapa kali perulangan dilakukan?
+</li>
+<li>Tuliskan nilai i pada setiap perulangan.
+</li>
+<li>Tuliskan elemen array yang diakses.
+</li>
+<li>Apa output program?
+</li></ol>
+<textarea rows="3" aria-label="Jawaban" placeholder="Tulis jawaban di sini"></textarea>
+<ol start="2">
+<li>Bagaimana output program berikut?
+</li></ol>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int angka[6] = {14, 27, 35, 42, 56, 63};
+    for (int i = 0; i &lt; 6; i++) {
+        printf("Indeks %d = %d\n", i, angka[i]);
+    }
+    return 0;
+}</code></pre>
+<textarea rows="3" aria-label="Jawaban" placeholder="Tulis jawaban di sini"></textarea>
+<ol start="3">
+<li>Perhatikan program berikut.
+</li></ol>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int nilai[7] = {65, 78, 84, 92, 76, 89, 95};
+    for (int i = 2; i &lt; 6; i++) {
+        printf("%d\n", nilai[i]);
+    }
+    return 0;
+}</code></pre>
+<ol type="a">
+<li>Berapa nilai awal i?
+</li>
+<li>Berapa nilai terakhir i yang diproses?
+</li>
+<li>Elemen array mana saja yang diakses?
+</li>
+<li>Apa output program?
+</li></ol>
+<textarea rows="3" aria-label="Jawaban" placeholder="Tulis jawaban di sini"></textarea>
+<ol start="4">
+<li>Buat program untuk menampilkan seluruh elemen array <code>int suhu[5] = {26, 29, 31, 28, 30};</code> menggunakan <code>for</code>.
+</li></ol>
+<textarea rows="7" aria-label="Jawaban" placeholder="Tulis jawaban di sini"></textarea>
+<h4>Latihan Array 2 Dimensi</h4>
+<ol>
+<li>Perhatikan program berikut. Berapa jumlah baris, jumlah kolom, dan total elemennya? Apa output programnya?
+</li></ol>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int angka[3][3] = {{12, 25, 38}, {41, 54, 67}, {73, 86, 99}};
+    for (int i = 0; i &lt; 3; i++) {
+        for (int j = 0; j &lt; 3; j++) {
+            printf("%d ", angka[i][j]);
+        }
+        printf("\n");
+    }
+    return 0;
+}</code></pre>
+<textarea rows="3" aria-label="Jawaban" placeholder="Tulis jawaban di sini"></textarea>
+<ol start="2">
+<li>Tentukan nilai dari <code>nilai[0][2]</code>, <code>nilai[1][3]</code>, <code>nilai[2][0]</code>, dan <code>nilai[2][2]</code> pada array berikut.
+</li></ol>
+<pre class="kode"><code>int nilai[3][4] = {{72, 81, 90, 76}, {65, 88, 79, 93}, {84, 71, 95, 87}};</code></pre>
+<textarea rows="3" aria-label="Jawaban" placeholder="Tulis jawaban di sini"></textarea>
+<ol start="3">
+<li>Buat program untuk menampilkan array berikut dengan perulangan <code>for</code>.
+</li></ol>
+<pre class="kode"><code>int angka[3][4] = {{11, 22, 33, 44}, {55, 66, 77, 88}, {99, 10, 20, 30}};</code></pre>
+<textarea rows="7" aria-label="Jawaban" placeholder="Tulis jawaban di sini"></textarea>
+<ol start="4">
+<li>Buat program yang menampilkan hanya elemen pada baris ke-2 dari array berikut menggunakan <code>for</code>.
+</li></ol>
+<pre class="kode"><code>int nilai[3][3] = {{78, 85, 92}, {67, 74, 88}, {90, 81, 76}};</code></pre>
+<textarea rows="7" aria-label="Jawaban" placeholder="Tulis jawaban di sini"></textarea>
+<h4>Studi Kasus</h4>
+<ol>
+<li>Coba program berikut dan perhatikan keluarannya.
+</li></ol>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int a[10] = {22, 32, 5, 17, 21, 26, 29, 55, 19, 20};
+    int i, j, n, x;
+    i = 0;
+    n = 0;
+    while (i &lt; 5) {
+        j = 0;
+        while (j &lt; 4 - i) {
+            printf("%3d ", a[n]);
+            n = n + 1;
+            j++;
+        }
+        printf("\n");
+        i++;
+    }
+    return 0;
+}</code></pre>
+<p>Setelah dipahami, sesuaikan program tersebut agar menghasilkan tampilan berikut.</p>
+<pre class="keluaran-program"><samp> 22
+ 32   5
+ 17  21  26
+ 29  55  19  20</samp></pre>
+<ol start="2">
+<li>Coba program berikut untuk menghitung banyaknya nilai yang sama di dalam array.
+</li></ol>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int a[10] = {22, 21, 5, 21, 21, 26, 29, 55, 20, 20};
+    int i, jum, x;
+    jum = 0;
+    printf("Masukkan nilai yang dicari = ");
+    scanf("%d", &amp;x);
+    for (i = 0; i &lt; 10; i++) {
+        if (a[i] == x) {
+            jum = jum + 1;
+        }
+    }
+    printf("Nilai %d, ada %d buah", x, jum);
+    return 0;
+}</code></pre>
+<p>Setelah dipahami, ubah program agar pengguna memasukkan 15 nilai array, lalu memasukkan sebuah nilai yang ingin dicari.</p>
+<ol start="3">
+<li>Buatlah program dengan array 2 dimensi <code>a[baris][kolom]</code>. Masukkan nilai array melalui keyboard, gunakan perulangan <code>for</code>, dan tampilkan hasil seperti tabel berikut.
+</li></ol>
+<div class="tabel"><table>
+<caption>Tabel 7.6. Nilai praktik mahasiswa</caption>
+<thead><tr><th scope="col">MAHASISWA</th><th scope="col">PRAKTEK 1</th><th scope="col">PRAKTEK 2</th><th scope="col">PRAKTEK 3</th></tr></thead>
+<tbody><tr><td>1</td><td>90</td><td>70</td><td>70</td></tr>
+<tr><td>2</td><td>70</td><td>80</td><td>60</td></tr>
+<tr><td>3</td><td>60</td><td>90</td><td>80</td></tr>
+</tbody></table></div>
+<h3>Sumber</h3>
+<ul class="sumber">
+<li>[6] Fajrin, N. Bahan Ajar Algoritma Pemrograman Dasar dengan Bahasa C. Politeknik Manufaktur Bandung.</li>
+<li>[7] Bhaskoro, S. B., dan Aminah, S. (2020). Praktik Logika dan Pemrograman Komputer, Modul 1 (16AE302). Politeknik Manufaktur Bandung.</li>
+</ul>

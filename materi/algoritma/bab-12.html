@@ -1,0 +1,260 @@
+<h2>Bab 12. Linked List</h2>
+<div class="tujuan">
+<p><strong>Pokok bahasan</strong></p><ol><li>Definisi linked list</li><li>Single linked list</li><li>Double linked list</li></ol>
+<p><strong>Tujuan pembelajaran</strong></p><ol><li>Menjelaskan node, head, tail, next, dan prev</li><li>Membuat single linked list dan double linked list</li><li>Membandingkan linked list dengan array</li></ol>
+</div>
+
+<h3>12.1 Definisi Linked List</h3>
+<p>Linked List (Senarai Berantai) adalah jenis struktur data yang berisi kumpulan data yang disusun secara linear dengan setiap data disimpan dalam sebuah simpul dan antara satu simpul dengan simpul lain dihubungkan melalui pointer.</p>
+<p>Pada linked list, memori dapat dialokasikan secara dinamis. Node dialokasikan hanya pada saat dibutuhkan, dan memorinya dapat dibebaskan kembali sesudah tidak dibutuhkan.</p>
+<p>Jika setiap data memerlukan satu variabel pointer tersendiri, akan dibutuhkan banyak sekali pointer. Dengan linked list, cukup satu variabel pointer yang menunjuk ke node pertama untuk menjangkau semua data.</p>
+<p>Setiap elemen dalam Linked List disebut node. Sebuah node umumnya terdiri dari dua bagian:</p>
+<ul>
+<li>Data: menyimpan nilai atau informasi.
+</li>
+<li>Pointer: menyimpan alamat node berikutnya.
+</li></ul>
+<figure><img src="materi/algoritma/gambar/g-ll.png" alt="Linked list" width="644" height="112" loading="lazy"><figcaption>Gambar 12.1. Linked list</figcaption></figure>
+<p>Istilah yang digunakan pada linked list:</p>
+<ul>
+<li>HEAD adalah pointer yang menunjuk ke node pertama.
+</li>
+<li>Data menyimpan nilai.
+</li>
+<li>Next menyimpan alamat node berikutnya.
+</li>
+<li>NULL menunjukkan bahwa tidak ada node berikutnya.
+</li></ul>
+
+<h3>12.2 Single Linked List</h3>
+<p>Bagian data disebut medan informasi, yaitu tempat informasi yang akan disimpan dan diolah. Bagian pointer disebut medan penyambung (link field), yaitu tempat alamat simpul berikutnya.</p>
+<p>Pada gambar di atas, HEAD menunjuk ke simpul pertama. Jika sebuah simpul tidak menunjuk ke simpul lain, pointernya diisi NULL, yaitu nilai khusus yang berarti tidak menunjuk ke mana pun. Dengan satu pointer HEAD saja, kita dapat membaca semua informasi yang tersimpan dalam senarai.</p>
+<p class="judul-program">Program 12.1. Single linked list dengan tiga node</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+// Membuat struktur node
+struct Node {
+    int data;          // Menyimpan data
+    struct Node *next; // Menyimpan alamat node berikutnya
+};
+int main() {
+    // Membuat tiga node
+    struct Node node1;
+    struct Node node2;
+    struct Node node3;
+    // Mengisi data pada setiap node
+    node1.data = 10;
+    node2.data = 20;
+    node3.data = 30;
+    // Menghubungkan node pertama ke node kedua
+    node1.next = &amp;node2;
+    // Menghubungkan node kedua ke node ketiga
+    node2.next = &amp;node3;
+    // Node terakhir tidak memiliki node berikutnya
+    node3.next = NULL;
+    // Membuat pointer head yang menunjuk ke node pertama
+    struct Node *head = &amp;node1;
+    // Menampilkan data menggunakan pointer
+    while (head != NULL) {
+        // Menampilkan data pada node
+        printf("%d\n", head-&gt;data);
+        // Berpindah ke node berikutnya
+        head = head-&gt;next;
+    }
+    return 0;
+}</code></pre>
+<p class="label-keluaran">Keluaran</p><pre class="keluaran-program"><samp>10
+20
+30</samp></pre>
+<div class="tabel"><table>
+<caption>Tabel 12.1. Pembahasan program single linked list</caption>
+<thead><tr><th scope="col">No.</th><th scope="col">Pertanyaan</th><th scope="col">Jawaban</th></tr></thead>
+<tbody><tr><td>1</td><td>Berapa jumlah node?</td><td>3 node</td></tr>
+<tr><td>2</td><td>Apa nilai node1.data?</td><td>10</td></tr>
+<tr><td>3</td><td>Apa nilai node2.data?</td><td>20</td></tr>
+<tr><td>4</td><td>node1.next menunjuk ke mana?</td><td>node2</td></tr>
+<tr><td>5</td><td>node2.next menunjuk ke mana?</td><td>node3</td></tr>
+<tr><td>6</td><td>node3.next berisi apa?</td><td>NULL</td></tr>
+<tr><td>7</td><td>Node mana yang menjadi HEAD?</td><td>node1</td></tr>
+<tr><td>8</td><td>Apa output program?</td><td>10, 20, 30</td></tr>
+</tbody></table></div>
+
+<h3>12.3 Double Linked List</h3>
+<p>Pada dasarnya, penggunaan Double Linked List hampir sama dengan penggunaan Single Linked List yang telah kita pelajari pada materi sebelumnya. Hanya saja Double Linked List menerapkan sebuah pointer baru, yaitu prev, yang digunakan untuk menggeser mundur selain tetap mempertahankan pointer next.</p>
+<p>Keberadaan 2 pointer penunjuk (next dan prev) menjadikan Double Linked List menjadi lebih fleksibel dibandingkan Single Linked List, namun membutuhkan memori tambahan dengan adanya pointer tambahan tersebut.</p>
+<figure><img src="materi/algoritma/gambar/g-dll.png" alt="Double linked list" width="690" height="116" loading="lazy"><figcaption>Gambar 12.2. Double linked list</figcaption></figure>
+<p class="judul-program">Program 12.2. Menampilkan data dari depan dan dari belakang</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+// Membuat struktur node
+struct Node {
+    int data;          // Menyimpan data
+    struct Node *prev; // Menunjuk ke node sebelumnya
+    struct Node *next; // Menunjuk ke node berikutnya
+};
+int main() {
+    // Membuat tiga node
+    struct Node node1;
+    struct Node node2;
+    struct Node node3;
+    // Mengisi data setiap node
+    node1.data = 10;
+    node2.data = 20;
+    node3.data = 30;
+    // Node pertama tidak memiliki node sebelumnya
+    node1.prev = NULL;
+    // Menghubungkan node pertama dengan node kedua
+    node1.next = &amp;node2;
+    node2.prev = &amp;node1;
+    // Menghubungkan node kedua dengan node ketiga
+    node2.next = &amp;node3;
+    node3.prev = &amp;node2;
+    // Node terakhir tidak memiliki node berikutnya
+    node3.next = NULL;
+    // Membuat pointer head yang menunjuk ke node pertama
+    struct Node *head = &amp;node1;
+    // Menampilkan data dari depan ke belakang
+    printf("Dari depan:\n");
+    while (head != NULL) {
+        // Menampilkan data pada node
+        printf("%d\n", head-&gt;data);
+        // Berpindah ke node berikutnya
+        head = head-&gt;next;
+    }
+    // Membuat pointer tail yang menunjuk ke node terakhir
+    struct Node *tail = &amp;node3;
+    // Menampilkan data dari belakang ke depan
+    printf("\nDari belakang:\n");
+    while (tail != NULL) {
+        // Menampilkan data pada node
+        printf("%d\n", tail-&gt;data);
+        // Berpindah ke node sebelumnya
+        tail = tail-&gt;prev;
+    }
+    return 0;
+}</code></pre>
+<p class="label-keluaran">Keluaran</p><pre class="keluaran-program"><samp>Dari depan:
+10
+20
+30
+
+Dari belakang:
+30
+20
+10</samp></pre>
+<p class="judul-program">Program 12.3. Double linked list dengan empat node</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+struct Node {
+    int data;
+    struct Node *prev;
+    struct Node *next;
+};
+int main() {
+    // Membuat 4 node
+    struct Node node1;
+    struct Node node2;
+    struct Node node3;
+    struct Node node4;
+    // Mengisi data
+    node1.data = 20;
+    node2.data = 40;
+    node3.data = 60;
+    node4.data = 80;
+    // Menghubungkan node pertama
+    node1.prev = NULL;
+    node1.next = &amp;node2;
+    // Menghubungkan node kedua
+    node2.prev = &amp;node1;
+    node2.next = &amp;node3;
+    // Menghubungkan node ketiga
+    node3.prev = &amp;node2;
+    node3.next = &amp;node4;
+    // Menghubungkan node keempat
+    node4.prev = &amp;node3;
+    node4.next = NULL;
+    // Menentukan HEAD dan TAIL
+    struct Node *head = &amp;node1;
+    struct Node *tail = &amp;node4;
+    // Menampilkan data dari HEAD ke TAIL
+    while (head != NULL) {
+        printf("%d\n", head-&gt;data);
+        head = head-&gt;next;
+    }
+    return 0;
+}</code></pre>
+<p class="label-keluaran">Keluaran</p><pre class="keluaran-program"><samp>20
+40
+60
+80</samp></pre>
+<div class="tabel"><table>
+<caption>Tabel 12.2. Pembahasan program double linked list</caption>
+<thead><tr><th scope="col">No.</th><th scope="col">Pertanyaan</th><th scope="col">Jawaban</th></tr></thead>
+<tbody><tr><td>1</td><td>Berapa jumlah node?</td><td>4</td></tr>
+<tr><td>2</td><td>Nilai node1.data?</td><td>20</td></tr>
+<tr><td>3</td><td>Nilai node3.data?</td><td>60</td></tr>
+<tr><td>4</td><td>node1.prev berisi?</td><td>NULL</td></tr>
+<tr><td>5</td><td>node2.prev menunjuk ke?</td><td>node1</td></tr>
+<tr><td>6</td><td>node2.next menunjuk ke?</td><td>node3</td></tr>
+<tr><td>7</td><td>node4.prev menunjuk ke?</td><td>node3</td></tr>
+<tr><td>8</td><td>node4.next berisi?</td><td>NULL</td></tr>
+<tr><td>9</td><td>Node yang menjadi HEAD?</td><td>node1</td></tr>
+<tr><td>10</td><td>Node yang menjadi TAIL?</td><td>node4</td></tr>
+<tr><td>11</td><td>Output program?</td><td>20, 40, 60, 80</td></tr>
+</tbody></table></div>
+
+<h3>12.4 Latihan dan Tugas</h3>
+<h4>Tugas Individu: Single Linked List</h4>
+<p>Buatlah program dan gambarkan struktur linked list-nya berdasarkan data 15 → 25 → 35 → 45. Gunakan 4 node dan hubungkan setiap node menggunakan next. Program harus:</p>
+<ol>
+<li>Membuat struct Node.
+</li>
+<li>Membuat 4 node.
+</li>
+<li>Mengisi data 15, 25, 35, 45.
+</li>
+<li>Menghubungkan setiap node.
+</li>
+<li>Menentukan HEAD.
+</li>
+<li>Menampilkan seluruh data menggunakan while.
+</li></ol>
+<p>Pertanyaan:</p>
+<ol>
+<li>Berapa jumlah node?
+</li>
+<li>Node mana yang menjadi HEAD?
+</li>
+<li>node1.next menunjuk ke node mana?
+</li>
+<li>node3.next menunjuk ke node mana?
+</li>
+<li>node4.next berisi apa?
+</li>
+<li>Apa output program?
+</li></ol>
+<textarea rows="5" aria-label="Jawaban" placeholder="Tulis jawaban di sini"></textarea>
+<h4>Tugas Individu: Double Linked List</h4>
+<p>Buat program double linked list dengan data 15 ⇄ 30 ⇄ 45 ⇄ 60 ⇄ 75, lalu jawab pertanyaan berikut.</p>
+<ol>
+<li>Berapa jumlah node?
+</li>
+<li>Node mana yang menjadi HEAD?
+</li>
+<li>Node mana yang menjadi TAIL?
+</li>
+<li>node1.prev berisi apa?
+</li>
+<li>node2.prev menunjuk ke mana?
+</li>
+<li>node3.next menunjuk ke mana?
+</li>
+<li>node5.prev menunjuk ke mana?
+</li>
+<li>node5.next berisi apa?
+</li>
+<li>Apa output program?
+</li></ol>
+<textarea rows="8" aria-label="Jawaban" placeholder="Tulis jawaban di sini"></textarea>
+<h3>Sumber</h3>
+<ul class="sumber">
+<li>[6] Fajrin, N. Bahan Ajar Algoritma Pemrograman Dasar dengan Bahasa C. Politeknik Manufaktur Bandung.</li>
+<li>[7] Bhaskoro, S. B., dan Aminah, S. (2020). Praktik Logika dan Pemrograman Komputer, Modul 1 (16AE302). Politeknik Manufaktur Bandung.</li>
+</ul>

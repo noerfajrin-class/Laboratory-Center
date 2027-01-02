@@ -1,0 +1,312 @@
+<h2>Bab 9. Structure</h2>
+<div class="tujuan">
+<p><strong>Pokok bahasan</strong></p><ol><li>Definisi structure</li><li>Nested structure</li><li>Array of structure</li></ol>
+<p><strong>Tujuan pembelajaran</strong></p><ol><li>Mendefinisikan dan menggunakan structure</li><li>Menggabungkan structure dengan structure lain dan dengan array</li><li>Membuat program yang mengelola data dengan array of structure</li></ol>
+</div>
+<p>Bab ini membahas structure (struct) pada bahasa C, yaitu cara membuat tipe data yang dapat menggabungkan beberapa data dengan tipe yang berbeda dalam satu kesatuan.</p>
+
+<h3>9.1 Definisi Struct</h3>
+<p>Structure (struktur) adalah kumpulan atau kelompok elemen-elemen data yang digabungkan menjadi satu kesatuan. Setiap elemen data dalam Structure disebut field. Field dapat memiliki tipe data yang sama maupun berbeda. Meskipun berada dalam satu kesatuan, setiap field tetap dapat diakses secara individual. Dalam bahasa pemrograman lain, Structure dapat disebut sebagai record, sedangkan setiap bagian data di dalamnya disebut field. Secara sederhana, Structure dapat dipahami sebagai sekumpulan variabel yang memiliki tipe data berbeda dan dikelompokkan dalam satu nama. Tipe data yang dapat digunakan sebagai anggota Structure dapat berupa tipe data dasar maupun tipe data bentukan, seperti array dan pointer.</p>
+<pre class="kode"><code>struct Mahasiswa {
+    int nim;
+    char nama[30];
+    float ipk;
+};</code></pre>
+<div class="tabel"><table>
+<caption>Tabel 9.1. Field pada struct Mahasiswa</caption>
+<thead><tr><th scope="col">Field</th><th scope="col">Tipe Data</th><th scope="col">Keterangan</th></tr></thead>
+<tbody><tr><td>nim</td><td>int</td><td>Menyimpan nomor mahasiswa</td></tr>
+<tr><td>nama</td><td>char[30]</td><td>Menyimpan nama mahasiswa</td></tr>
+<tr><td>ipk</td><td>float</td><td>Menyimpan nilai IPK</td></tr>
+</tbody></table></div>
+<p class="judul-program">Program 9.1. Menampilkan data mahasiswa</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    // Membuat structure untuk menyimpan data mahasiswa
+    struct Mahasiswa {
+        int nim;
+        char nama[30];
+        float nilaiTugas;
+        float nilaiUTS;
+        float nilaiUAS;
+        float nilaiAkhir;
+    };
+    // Membuat variabel mahasiswa dari structure Mahasiswa
+    struct Mahasiswa mhs = {23101, "Andi", 80.00, 75.00, 90.00, 82.50};
+    // Menampilkan data mahasiswa
+    printf("NIM : %d\n", mhs.nim);
+    printf("Nama : %s\n", mhs.nama);
+    printf("Nilai Tugas : %.2f\n", mhs.nilaiTugas);
+    printf("Nilai UTS : %.2f\n", mhs.nilaiUTS);
+    printf("Nilai UAS : %.2f\n", mhs.nilaiUAS);
+    printf("Nilai Akhir : %.2f\n", mhs.nilaiAkhir);
+    return 0;
+}</code></pre>
+<p class="label-keluaran">Keluaran</p><pre class="keluaran-program"><samp>NIM : 23101
+Nama : Andi
+Nilai Tugas : 80.00
+Nilai UTS : 75.00
+Nilai UAS : 90.00
+Nilai Akhir : 82.50</samp></pre>
+
+<h3>9.2 Nested Structure</h3>
+<p>Nested Structure adalah structure yang di dalamnya terdapat structure lain sebagai salah satu field/anggotanya. Dengan kata lain, sebuah structure dapat memiliki anggota yang juga merupakan structure.</p>
+<p>Misalnya, data mahasiswa memiliki data alamat. Kita dapat membuat structure Alamat terlebih dahulu, kemudian menggunakannya di dalam structure Mahasiswa.</p>
+<p class="judul-program">Program 9.2. Structure di dalam structure</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    // Membuat structure Alamat
+    struct Alamat {
+        char jalan[50];
+        char kota[30];
+        int kodePos;
+    };
+    // Membuat structure Mahasiswa
+    struct Mahasiswa {
+        int nim;
+        char nama[30];
+        // Structure Alamat menjadi salah satu field
+        struct Alamat alamat;
+    };
+    // Membuat data mahasiswa
+    struct Mahasiswa mhs = {
+        23101, "Andi", {"Jl. Merdeka No. 10", "Bandung", 40123}};
+    // Menampilkan data mahasiswa
+    printf("NIM : %d\n", mhs.nim);
+    printf("Nama : %s\n", mhs.nama);
+    // Mengakses field dari structure Alamat
+    printf("Jalan : %s\n", mhs.alamat.jalan);
+    printf("Kota : %s\n", mhs.alamat.kota);
+    printf("Kode Pos : %d\n", mhs.alamat.kodePos);
+    return 0;
+}</code></pre>
+<p class="label-keluaran">Keluaran</p><pre class="keluaran-program"><samp>NIM : 23101
+Nama : Andi
+Jalan : Jl. Merdeka No. 10
+Kota : Bandung
+Kode Pos : 40123</samp></pre>
+
+<h3>9.3 Array of Structure</h3>
+<p>Array of Structure adalah array yang setiap elemennya berupa sebuah structure. Dengan Array of Structure, kita dapat menyimpan data beberapa objek yang memiliki struktur data yang sama, misalnya data beberapa mahasiswa.</p>
+<p class="judul-program">Program 9.3. Memasukkan dan menampilkan data beberapa mahasiswa</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    // Membuat structure Mahasiswa
+    struct Mahasiswa {
+        int npm;
+        char nama[30];
+        char alamat[30];
+        int angkatan;
+        float ipk;
+    };
+    // Membuat array of structure
+    // Array dapat menyimpan data 100 mahasiswa
+    struct Mahasiswa mhs[100];
+    // Menentukan jumlah mahasiswa yang akan diinput
+    int jumlah;
+    printf("Jumlah mahasiswa yang ingin diinput (1-100): ");
+    scanf("%d", &amp;jumlah);
+    // Input data mahasiswa
+    for (int i = 0; i &lt; jumlah; i++) {
+        printf("\n===== Data Mahasiswa ke-%d =====\n", i + 1);
+        // Menginput NPM
+        printf("NPM : ");
+        scanf("%d", &amp;mhs[i].npm);
+        // Menginput nama
+        printf("Nama : ");
+        scanf("%s", mhs[i].nama);
+        // Menginput alamat
+        printf("Alamat : ");
+        scanf("%s", mhs[i].alamat);
+        // Menginput angkatan
+        printf("Angkatan : ");
+        scanf("%d", &amp;mhs[i].angkatan);
+        // Menginput IPK
+        printf("IPK : ");
+        scanf("%f", &amp;mhs[i].ipk);
+    }
+    // Menampilkan seluruh data mahasiswa
+    printf("\n========== DATA MAHASISWA ==========\n");
+    for (int i = 0; i &lt; jumlah; i++) {
+        printf("\nMahasiswa ke-%d\n", i + 1);
+        // Menampilkan NPM
+        printf("NPM : %d\n", mhs[i].npm);
+        // Menampilkan nama
+        printf("Nama : %s\n", mhs[i].nama);
+        // Menampilkan alamat
+        printf("Alamat : %s\n", mhs[i].alamat);
+        // Menampilkan angkatan
+        printf("Angkatan : %d\n", mhs[i].angkatan);
+        // Menampilkan IPK dengan 2 angka di belakang koma
+        printf("IPK : %.2f\n", mhs[i].ipk);
+    }
+    return 0;
+}</code></pre>
+<p class="label-keluaran">Keluaran</p><pre class="keluaran-program"><samp>Jumlah mahasiswa yang ingin diinput (1-100): 2
+
+===== Data Mahasiswa ke-1 =====
+NPM : 23101
+Nama : Andi
+Alamat : Bandung
+Angkatan : 2024
+IPK : 3.50
+
+===== Data Mahasiswa ke-2 =====
+NPM : 23102
+Nama : Budi
+Alamat : Cimahi
+Angkatan : 2025
+IPK : 3.75
+
+========== DATA MAHASISWA ==========
+
+Mahasiswa ke-1
+NPM : 23101
+Nama : Andi
+Alamat : Bandung
+Angkatan : 2024
+IPK : 3.50
+
+Mahasiswa ke-2
+NPM : 23102
+Nama : Budi
+Alamat : Cimahi
+Angkatan : 2025
+IPK : 3.75</samp></pre>
+<p>Catatan: <code>%s</code> pada <code>scanf()</code> hanya membaca satu kata. Agar dapat membaca teks yang mengandung spasi, gunakan <code>scanf(" %29[^\n]", mhs[i].nama);</code>.</p>
+<div class="tabel"><table>
+<caption>Tabel 9.2. Bagian-bagian array of structure</caption>
+<thead><tr><th scope="col">Konsep</th><th scope="col">Penjelasan</th><th scope="col">Contoh</th></tr></thead>
+<tbody><tr><td>Structure</td><td>Mengelompokkan beberapa field menjadi satu kesatuan</td><td>struct Mahasiswa</td></tr>
+<tr><td>Field</td><td>Variabel yang menjadi anggota dari structure</td><td>npm, nama, ipk</td></tr>
+<tr><td>Array</td><td>Menyimpan beberapa data dengan tipe yang sama</td><td>mhs[3]</td></tr>
+<tr><td>Array of Structure</td><td>Array yang setiap elemennya berupa structure</td><td>struct Mahasiswa mhs[3]</td></tr>
+<tr><td>Indeks</td><td>Menunjukkan posisi data dalam array</td><td>mhs[0], mhs[1]</td></tr>
+<tr><td>Akses field</td><td>Mengakses field menggunakan tanda titik (.)</td><td>mhs[0].nama</td></tr>
+<tr><td>Perulangan</td><td>Digunakan untuk mengakses atau menampilkan beberapa data</td><td>for (int i = 0; i &lt; 3; i++)</td></tr>
+</tbody></table></div>
+<p class="judul-program">Program 9.4. Menampilkan isi array of structure</p>
+<p>Pahami program berikut.</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    // Membuat structure Mahasiswa
+    // Structure terdiri dari beberapa field
+    struct Mahasiswa {
+        int npm;
+        char nama[30];
+        float ipk;
+    };
+    // Membuat Array of Structure
+    // Dapat menyimpan 3 data mahasiswa
+    struct Mahasiswa mhs[3] = {
+        {101, "Andi", 3.50}, {102, "Budi", 3.75}, {103, "Citra", 3.90}};
+    // Menampilkan seluruh data mahasiswa
+    // i digunakan sebagai indeks array
+    for (int i = 0; i &lt; 3; i++) {
+        // Menampilkan nomor mahasiswa
+        printf("NPM : %d\n", mhs[i].npm);
+        // Menampilkan nama mahasiswa
+        printf("Nama: %s\n", mhs[i].nama);
+        // Menampilkan IPK mahasiswa
+        printf("IPK : %.2f\n", mhs[i].ipk);
+        // Memberikan jarak antar data mahasiswa
+        printf("\n");
+    }
+    return 0;
+}</code></pre>
+<p class="label-keluaran">Keluaran</p><pre class="keluaran-program"><samp>NPM : 101
+Nama: Andi
+IPK : 3.50
+
+NPM : 102
+Nama: Budi
+IPK : 3.75
+
+NPM : 103
+Nama: Citra
+IPK : 3.90</samp></pre>
+
+<h3>9.4 Latihan dan Tugas</h3>
+<h4>Latihan Individu</h4>
+<p>Perhatikan program berikut, lalu jawab pertanyaannya.</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    // Membuat structure Mahasiswa
+    struct Mahasiswa {
+        int npm;
+        char nama[30];
+        int angkatan;
+        float ipk;
+    };
+    // Membuat array yang dapat menyimpan 3 data mahasiswa
+    struct Mahasiswa mhs[3];
+    // Mengisi data mahasiswa pertama
+    mhs[0].npm = 101;
+    sprintf(mhs[0].nama, "Andi");
+    mhs[0].angkatan = 2024;
+    mhs[0].ipk = 3.50;
+    // Mengisi data mahasiswa kedua
+    mhs[1].npm = 102;
+    sprintf(mhs[1].nama, "Budi");
+    mhs[1].angkatan = 2025;
+    mhs[1].ipk = 3.75;
+    // Mengisi data mahasiswa ketiga
+    mhs[2].npm = 103;
+    sprintf(mhs[2].nama, "Citra");
+    mhs[2].angkatan = 2024;
+    mhs[2].ipk = 3.90;
+    // Menampilkan data mahasiswa
+    for (int i = 0; i &lt; 3; i++) {
+        printf("\nMahasiswa ke-%d\n", i + 1);
+        printf("NPM : %d\n", mhs[i].npm);
+        printf("Nama : %s\n", mhs[i].nama);
+        printf("Angkatan : %d\n", mhs[i].angkatan);
+        printf("IPK : %.2f\n", mhs[i].ipk);
+    }
+    return 0;
+}</code></pre>
+<ol>
+<li>Berapa jumlah data mahasiswa yang dapat disimpan oleh array mhs?
+</li>
+<li>Berapa nilai mhs[0].npm?
+</li>
+<li>Siapa nama mahasiswa pada mhs[1]?
+</li>
+<li>Berapa nilai mhs[2].ipk?
+</li>
+<li>Berapa nilai mhs[1].angkatan?
+</li>
+<li>Apa output mhs[0].nama?
+</li>
+<li>Jika i = 2, data mahasiswa keberapa yang ditampilkan?
+</li>
+<li>Apa urutan nama mahasiswa yang ditampilkan program?
+</li></ol>
+<textarea rows="7" aria-label="Jawaban" placeholder="Tulis jawaban di sini"></textarea>
+<h4>Tugas Kelompok</h4>
+<p>Buatlah sebuah program sederhana yang menggunakan Structure dan Array of Structure untuk menyimpan dan mengelola data sesuai dengan kebutuhan yang dipilih oleh kelompok.</p>
+<p>Setiap kelompok bebas menentukan tema dan jenis data yang akan dibuat.</p>
+<p>Contoh tema: data mahasiswa, buku perpustakaan, barang, kendaraan, karyawan, produk, pasien, film, makanan, nilai mahasiswa, atau tema lain yang disepakati kelompok.</p>
+<p>Program yang dibuat harus:</p>
+<ol>
+<li>Menentukan minimal 4 field dalam structure.
+</li>
+<li>Field harus menggunakan minimal 3 tipe data yang berbeda.
+</li>
+<li>Membuat Array of Structure untuk menyimpan beberapa data.
+</li>
+<li>Menentukan sendiri jumlah data yang dapat disimpan.
+</li>
+<li>Memiliki proses input data.
+</li>
+<li>Memiliki proses menampilkan seluruh data.
+</li>
+<li>Menggunakan perulangan untuk mengolah atau menampilkan data.
+</li>
+<li>Menggunakan konsep struct, array of struct, akses field dengan operator titik (.), dan for.
+</li></ol>
+<h3>Sumber</h3>
+<ul class="sumber">
+<li>[6] Fajrin, N. Bahan Ajar Algoritma Pemrograman Dasar dengan Bahasa C. Politeknik Manufaktur Bandung.</li>
+<li>[7] Bhaskoro, S. B., dan Aminah, S. (2020). Praktik Logika dan Pemrograman Komputer, Modul 1 (16AE302). Politeknik Manufaktur Bandung.</li>
+</ul>

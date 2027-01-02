@@ -1,0 +1,239 @@
+<h2>Bab 11. Stack dan Queue</h2>
+<div class="tujuan">
+<p><strong>Pokok bahasan</strong></p><ol><li>Stack dengan prinsip LIFO</li><li>Queue dengan prinsip FIFO</li></ol>
+<p><strong>Tujuan pembelajaran</strong></p><ol><li>Membedakan prinsip LIFO dan FIFO</li><li>Menggunakan operasi push dan pop pada stack</li><li>Menggunakan operasi enqueue dan dequeue pada queue</li></ol>
+</div>
+<p>Pada bab ini, stack dan queue dibuat menggunakan array yang telah dipelajari pada Bab 7.</p>
+
+<h3>11.1 Stack</h3>
+<p>Stack adalah struktur data yang bekerja dengan prinsip LIFO (Last In, First Out), yaitu data yang terakhir dimasukkan akan menjadi data yang pertama dikeluarkan.</p>
+<ul>
+<li>Stack bekerja seperti tumpukan. Data ditambahkan dan diambil dari bagian atas tumpukan.
+</li>
+<li>Stack memiliki nama sebagai identitas agar dapat dibedakan dan digunakan dalam program.
+</li>
+<li>Data pada stack dikelola menggunakan operasi push dan pop. Push digunakan untuk menambahkan data, sedangkan pop digunakan untuk mengambil atau menghapus data dari bagian atas stack.
+</li></ul>
+<figure><img src="materi/algoritma/gambar/g-stack.png" alt="Operasi push dan pop pada stack" width="460" height="209" loading="lazy"><figcaption>Gambar 11.1. Operasi push dan pop pada stack</figcaption></figure>
+<p class="judul-program">Program 11.1. Push pada stack</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt; // Memanggil library untuk menggunakan printf()
+int main() {       // Fungsi utama program
+    int stack[5];  // Membuat array stack dengan kapasitas 5 data
+    int top = -1;  // Menandai bahwa stack masih kosong
+    // Push data ke dalam stack
+    stack[++top] = 10; // top menjadi 0, lalu 10 disimpan pada stack[0]
+    stack[++top] = 20; // top menjadi 1, lalu 20 disimpan pada stack[1]
+    stack[++top] = 30; // top menjadi 2, lalu 30 disimpan pada stack[2]
+    // Menampilkan isi stack dari bagian atas
+    for (int i = top; i &gt;= 0; i--) {
+        // i dimulai dari posisi top
+        // selama i &gt;= 0, perulangan terus dilakukan
+        // i-- mengurangi nilai i sebanyak 1
+        printf("%d\n", stack[i]); // Menampilkan data dari indeks paling atas
+    }
+    return 0; // Mengakhiri program
+}</code></pre>
+<p class="label-keluaran">Keluaran</p><pre class="keluaran-program"><samp>30
+20
+10</samp></pre>
+<p>Karena stack menggunakan prinsip LIFO, isi stack ditampilkan mulai dari indeks top menuju indeks 0. Oleh karena itu, nilai i bergerak dari besar ke kecil menggunakan <code>i--</code>.</p>
+<p class="judul-program">Program 11.2. Push dan pop pada stack</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int stack[5]; // Membuat array stack dengan kapasitas 5 data
+    int top = -1; // Menandai bahwa stack masih kosong
+    // Push data ke dalam stack
+    stack[++top] = 10; // top = 0, data 10 masuk ke stack[0]
+    stack[++top] = 20; // top = 1, data 20 masuk ke stack[1]
+    stack[++top] = 30; // top = 2, data 30 masuk ke stack[2]
+    // Menampilkan data yang akan diambil
+    printf("Data yang diambil: %d\n", stack[top]);
+    // Pop: mengurangi posisi top
+    top--;
+    // Menampilkan data teratas setelah pop
+    printf("Data teratas sekarang: %d\n", stack[top]);
+    return 0;
+}</code></pre>
+<p class="label-keluaran">Keluaran</p><pre class="keluaran-program"><samp>Data yang diambil: 30
+Data teratas sekarang: 20</samp></pre>
+<div class="tabel"><table>
+<caption>Tabel 11.1. Pembahasan program push dan pop</caption>
+<thead><tr><th scope="col">No.</th><th scope="col">Pertanyaan</th><th scope="col">Jawaban</th><th scope="col">Penjelasan</th></tr></thead>
+<tbody><tr><td>1</td><td>top setelah seluruh data di-push</td><td>2</td><td>10 → top=0, 20 → top=1, 30 → top=2</td></tr>
+<tr><td>2</td><td>Output sebelum pop</td><td>30</td><td>stack[top] → stack[2] → 30</td></tr>
+<tr><td>3</td><td>Data yang diambil saat pop</td><td>30</td><td>Data terakhir yang masuk menjadi data pertama yang keluar</td></tr>
+<tr><td>4</td><td>top setelah pop</td><td>1</td><td>top-- mengubah 2 menjadi 1</td></tr>
+<tr><td>5</td><td>Output setelah pop</td><td>20</td><td>stack[top] → stack[1] → 20</td></tr>
+</tbody></table></div>
+
+<h3>11.2 Queue</h3>
+<p>Queue adalah struktur data yang bekerja dengan prinsip FIFO (First In, First Out), yaitu data yang pertama masuk akan menjadi data yang pertama keluar.</p>
+<ul>
+<li>Queue bekerja seperti antrean. Data yang datang lebih dahulu akan dilayani lebih dahulu.
+</li>
+<li>Queue memiliki nama sebagai identitas agar dapat digunakan dan dibedakan dalam program.
+</li>
+<li>Data pada queue dikelola menggunakan operasi enqueue dan dequeue. Enqueue digunakan untuk menambahkan data, sedangkan dequeue digunakan untuk mengambil data.
+</li></ul>
+<figure><img src="materi/algoritma/gambar/g-queue.png" alt="Operasi enqueue dan dequeue pada queue" width="552" height="144" loading="lazy"><figcaption>Gambar 11.2. Operasi enqueue dan dequeue pada queue</figcaption></figure>
+<p class="judul-program">Program 11.3. Enqueue pada queue</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    // Membuat array queue dengan kapasitas maksimal 5 data
+    int queue[5];
+    // Menentukan posisi data paling depan (front)
+    // Nilai 0 berarti queue dimulai dari indeks 0
+    int front = 0;
+    // Menentukan posisi data paling belakang (rear)
+    // Nilai -1 berarti belum ada data yang dimasukkan
+    int rear = -1;
+    // =========================
+    // ENQUEUE
+    // =========================
+    // Memasukkan data 10 ke dalam queue
+    // ++rear membuat nilai rear bertambah dari -1 menjadi 0
+    // Kemudian 10 disimpan pada queue[0]
+    queue[++rear] = 10;
+    // Memasukkan data 20 ke dalam queue
+    // rear bertambah dari 0 menjadi 1
+    // Kemudian 20 disimpan pada queue[1]
+    queue[++rear] = 20;
+    // Memasukkan data 30 ke dalam queue
+    // rear bertambah dari 1 menjadi 2
+    // Kemudian 30 disimpan pada queue[2]
+    queue[++rear] = 30;
+    // =========================
+    // MENAMPILKAN ISI QUEUE
+    // =========================
+    // Perulangan dimulai dari posisi front
+    // dan berjalan sampai posisi rear
+    // i++ digunakan untuk berpindah ke posisi berikutnya
+    for (int i = front; i &lt;= rear; i++) {
+        // Menampilkan data pada posisi i
+        // queue[i] mengambil data berdasarkan indeks i
+        printf("%d\n", queue[i]);
+    }
+    return 0;
+}</code></pre>
+<p class="label-keluaran">Keluaran</p><pre class="keluaran-program"><samp>10
+20
+30</samp></pre>
+<div class="tabel"><table>
+<caption>Tabel 11.2. Posisi data di dalam queue</caption>
+<thead><tr><th scope="col">Data</th><th scope="col">Posisi</th><th scope="col">Keterangan</th></tr></thead>
+<tbody><tr><td>10</td><td>queue[0]</td><td>Data pertama masuk</td></tr>
+<tr><td>20</td><td>queue[1]</td><td>Data kedua masuk</td></tr>
+<tr><td>30</td><td>queue[2]</td><td>Data ketiga masuk</td></tr>
+</tbody></table></div>
+<p class="judul-program">Program 11.4. Contoh soal queue</p>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    // Membuat array queue dengan kapasitas 5 data
+    int queue[5];
+    // Menentukan posisi data paling depan
+    int front = 0;
+    // Menentukan posisi data paling belakang
+    // -1 berarti queue masih kosong
+    int rear = -1;
+    // Enqueue: memasukkan data ke dalam queue
+    queue[++rear] = 15;
+    queue[++rear] = 25;
+    queue[++rear] = 35;
+    queue[++rear] = 45;
+    // Menampilkan isi queue
+    for (int i = front; i &lt;= rear; i++) {
+        // Menampilkan data pada posisi i
+        printf("%d\n", queue[i]);
+    }
+    return 0;
+}</code></pre>
+<div class="tabel"><table>
+<caption>Tabel 11.3. Pembahasan contoh soal queue</caption>
+<thead><tr><th scope="col">No.</th><th scope="col">Pertanyaan</th><th scope="col">Jawaban</th><th scope="col">Penjelasan</th></tr></thead>
+<tbody><tr><td>1</td><td>Berapa nilai front setelah seluruh data dimasukkan?</td><td>0</td><td>front tidak berubah selama proses enqueue.</td></tr>
+<tr><td>2</td><td>Berapa nilai rear setelah seluruh data dimasukkan?</td><td>3</td><td>Data masuk ke indeks 0, 1, 2, dan 3.</td></tr>
+<tr><td>3</td><td>Apa isi queue[0]?</td><td>15</td><td>Data pertama masuk ke indeks 0.</td></tr>
+<tr><td>4</td><td>Apa isi queue[2]?</td><td>35</td><td>Data ketiga masuk ke indeks 2.</td></tr>
+<tr><td>5</td><td>Data apa yang pertama kali keluar jika dilakukan dequeue?</td><td>15</td><td>Queue menggunakan prinsip FIFO.</td></tr>
+<tr><td>6</td><td>Data apa yang berada paling belakang?</td><td>45</td><td>Data terakhir yang dimasukkan berada di rear.</td></tr>
+<tr><td>7</td><td>Apa output program?</td><td>15 25 35 45</td><td>Data ditampilkan dari front sampai rear.</td></tr>
+</tbody></table></div>
+
+<h3>11.3 Latihan</h3>
+<h4>Latihan Stack</h4>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    int stack[5];
+    int top = -1;
+    // Push data
+    stack[++top] = 15;
+    stack[++top] = 25;
+    stack[++top] = 35;
+    stack[++top] = 45;
+    // Menampilkan isi stack
+    for (int i = top; i &gt;= 0; i--) {
+        printf("%d\n", stack[i]);
+    }
+    // Pop satu data
+    printf("Data yang diambil: %d\n", stack[top]);
+    top--;
+    // Menampilkan isi stack setelah pop
+    printf("Stack setelah pop:\n");
+    for (int i = top; i &gt;= 0; i--) {
+        printf("%d\n", stack[i]);
+    }
+    return 0;
+}</code></pre>
+<ol>
+<li>Berapa nilai top setelah seluruh data di-push?
+</li>
+<li>Apa output sebelum pop?
+</li>
+<li>Data apa yang diambil saat pop?
+</li>
+<li>Berapa nilai top setelah pop?
+</li>
+<li>Apa output setelah pop?
+</li></ol>
+<textarea rows="4" aria-label="Jawaban" placeholder="Tulis jawaban di sini"></textarea>
+<h4>Latihan Queue</h4>
+<pre class="kode" data-program><code>#include &lt;stdio.h&gt;
+int main() {
+    // Membuat array queue dengan kapasitas 5 data
+    int queue[5];
+    // Menentukan posisi data paling depan
+    int front = 0;
+    // Menentukan posisi data paling belakang
+    // -1 berarti queue masih kosong
+    int rear = -1;
+    // Enqueue: memasukkan data ke dalam queue
+    queue[++rear] = 12;
+    queue[++rear] = 24;
+    queue[++rear] = 36;
+    queue[++rear] = 48;
+    // Menampilkan isi queue
+    for (int i = front; i &lt;= rear; i++) {
+        // Menampilkan data pada posisi i
+        printf("%d\n", queue[i]);
+    }
+    return 0;
+}</code></pre>
+<ol>
+<li>Berapa nilai front setelah seluruh data dimasukkan?
+</li>
+<li>Berapa nilai rear setelah seluruh data dimasukkan?
+</li>
+<li>Data apa yang tersimpan pada queue[1]?
+</li>
+<li>Data apa yang tersimpan pada queue[3]?
+</li>
+<li>Apa output program?
+</li>
+<li>Jika dilakukan dequeue, data mana yang akan keluar terlebih dahulu?
+</li></ol>
+<textarea rows="5" aria-label="Jawaban" placeholder="Tulis jawaban di sini"></textarea>
+<h3>Sumber</h3>
+<ul class="sumber">
+<li>[6] Fajrin, N. Bahan Ajar Algoritma Pemrograman Dasar dengan Bahasa C. Politeknik Manufaktur Bandung.</li>
+<li>[7] Bhaskoro, S. B., dan Aminah, S. (2020). Praktik Logika dan Pemrograman Komputer, Modul 1 (16AE302). Politeknik Manufaktur Bandung.</li>
+</ul>

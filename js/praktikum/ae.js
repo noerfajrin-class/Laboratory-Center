@@ -1,7 +1,8 @@
 import { TOPIK, programC } from './ae-materi.js';
+import { pasangEditor } from './editor.js';
+import { pasangMateri } from './materi.js';
 import { pasangTopik } from './umum.js';
 
-const ASAL = 'https://onecompiler.com';
 const aman = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const rapikan = (s) => s.trim().replace(/\s+/g, ' ').toLowerCase();
 
@@ -20,6 +21,7 @@ function gambarDiagram(d, aktif) {
 }
 
 export function pasang(wadah, id) {
+  if (!TOPIK.some((t) => t.id === id)) return pasangMateri(wadah, `materi/algoritma/${id}.html`);
   return pasangTopik(wadah, id, TOPIK, (t, isi) => {
     isi.innerHTML = `
       <section class="bacaan"><h2>${t.nama}</h2>${t.teks}</section>
@@ -52,8 +54,7 @@ export function pasang(wadah, id) {
     const soal = $('.soal');
     let langkah = [];
     let ke = 0;
-    let bingkai = null;
-    let kodeTerbuka = '';
+    const buka = pasangEditor($('.editor'));
 
     const nilai = () => Object.fromEntries(t.kontrol.map((k) => [k.id, k.jenis === 'cek' ? atur.elements[k.id].checked : Number(atur.elements[k.id].value)]));
     function tampil() {
@@ -73,7 +74,6 @@ export function pasang(wadah, id) {
       ke = 0;
       tampil();
     }
-    const kirimKode = () => bingkai?.contentWindow.postMessage({ eventType: 'populateCode', language: 'c', files: [{ name: 'Main.c', content: kodeTerbuka }] }, ASAL);
 
     atur.addEventListener('submit', (e) => e.preventDefault());
     atur.addEventListener('input', () => { mulai(); soal.elements.jawaban.value = ''; $('.umpan').hidden = true; });
@@ -93,13 +93,7 @@ export function pasang(wadah, id) {
       if (aksi === 'mundur' && ke > 0) { ke -= 1; tampil(); }
       if (aksi === 'ulang') { ke = 0; tampil(); }
       if (aksi === 'editor') {
-        kodeTerbuka = programC(t, nilai());
-        if (bingkai) { kirimKode(); return; }
-        bingkai = document.createElement('iframe');
-        bingkai.title = 'Editor kode C';
-        bingkai.src = `${ASAL}/embed/c?hideNew=true&hideTitle=true&hideLanguageSelection=true&listenToEvents=true`;
-        bingkai.addEventListener('load', () => setTimeout(kirimKode, 800));
-        $('.editor').append(bingkai);
+        buka(programC(t, nilai()));
         $('.status').textContent = 'Jika editor masih menampilkan kode lain, tekan tombol Buka kode ini di editor sekali lagi.';
       }
       if (aksi === 'salin') {
